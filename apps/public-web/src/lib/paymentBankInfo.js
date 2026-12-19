@@ -6,7 +6,7 @@
 // (구: 카카오뱅크 3333-37-5878066, 그 전: 카카오뱅크 3333-36-3268506 / 박영제 개인)
 export const BANK_NAME = "토스뱅크";
 export const BANK_ACCOUNT = "1002-3065-1460";
-export const BANK_HOLDER = "박영제(수북(SUBOOK))";
+export const BANK_HOLDER = "박영제";
 
 // 주문 후 입금 마감 시간(시간 단위). 이 시간을 넘기면 주문이 자동 취소된다.
 export const PAYMENT_DEADLINE_HOURS = 24;
