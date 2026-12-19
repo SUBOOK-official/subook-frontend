@@ -51,7 +51,9 @@ pending→preparing + books=reserved (RPC는 토스와 공용, `p_provider='nice
 
 ## 운영 전환 절차
 
-1. 상점관리자(<https://npg.nicepay.co.kr>) → 개발정보 → 클라이언트/시크릿 키 발급.
+1. 상점관리자(<https://start.nicepay.co.kr/merchant/login/main.do>) → 개발정보 → 클라이언트/시크릿 키 발급.
+   로그인 주소는 `start.nicepay.co.kr`이다(`npg.nicepay.co.kr` 아님, 2026-12-19 확인).
+   영업일 업무시간이 아니면 "운영시간 안내" 화면이 뜨고 로그인이 막힌다.
 2. Vercel env 4종을 Production 범위로 설정 (`VITE_NICEPAY_ENABLED=true` + 키 3종).
 3. `npm run deploy:public` 재배포(VITE_ 값은 빌드타임이라 재배포 필수).
 4. 소액 실결제 → 즉시 어드민에서 결제취소로 검증 (임시오픈 기간이라 승인 즉시 가능).
