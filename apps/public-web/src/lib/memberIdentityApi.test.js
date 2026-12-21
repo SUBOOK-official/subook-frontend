@@ -63,3 +63,34 @@ test('전화 연결 API는 JWT 확인 후 DB에서 증명한 번호만 사용한
   assert.deepEqual(calls.at(-1).body,{phone:'821011111111',phone_confirm:true});
   assert.deepEqual(calls[1].body,{p_user_id:'fixture-user'});
 });
+// 2026-12-18 운영 발생: 원 계정 번호를 Auth 관리 API에 빈 값으로 보내 비우려 했으나 Auth가 무시해 연결이 번호 중복으로 실패했다.
+test('통합된 원 계정이 번호를 쥐고 있으면 DB에서 먼저 비운 뒤 대표 계정에 연결한다',async(t)=>{
+  const saved={url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY};
+  process.env.SUPABASE_URL='https://fixture.invalid';process.env.SUPABASE_SERVICE_ROLE_KEY='fixture-service';
+  t.after(()=>{if(saved.url===undefined)delete process.env.SUPABASE_URL;else process.env.SUPABASE_URL=saved.url;if(saved.key===undefined)delete process.env.SUPABASE_SERVICE_ROLE_KEY;else process.env.SUPABASE_SERVICE_ROLE_KEY=saved.key;});
+  const calls=[];let releaseFails=false;
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    const path=new URL(url).pathname;
+    calls.push({path,method:options.method,auth:options.headers.Authorization,body:options.body?JSON.parse(options.body):null});
+    if(path==='/auth/v1/user')return Response.json({id:'fixture-target',phone:''});
+    if(path.endsWith('/complete_member_account_merge'))return Response.json({success:true});
+    if(path.endsWith('/get_member_phone_binding'))return Response.json({phone:'821011111111',previous_user_id:'fixture-source'});
+    if(path.endsWith('/release_merged_member_auth_phone'))return releaseFails?Response.json({message:'휴대폰 인증이 필요합니다.'},{status:400}):Response.json({released:1});
+    if(path==='/auth/v1/admin/users/fixture-target')return Response.json({id:'fixture-target'});
+    throw Error(`Unexpected request ${path}`);
+  });
+  const request=()=>({method:'POST',headers:{authorization:'Bearer fixture-user-token'},body:{action:'merge',id:'fixture-request',secret:'fixture-secret'}});
+  const res=responseRecorder();await identityHandler(request(),res);
+  assert.equal(res.code,200);
+  assert.deepEqual(calls.map((call)=>call.path),['/auth/v1/user','/rest/v1/rpc/complete_member_account_merge','/rest/v1/rpc/get_member_phone_binding',
+    '/rest/v1/rpc/release_merged_member_auth_phone','/auth/v1/admin/users/fixture-target']);
+  const release=calls[3];
+  assert.deepEqual(release.body,{p_user_id:'fixture-target'});assert.equal(release.auth,'Bearer fixture-service');
+  // 원 계정에는 Auth 관리 API를 부르지 않는다(빈 번호는 무시되어 아무것도 바뀌지 않는다).
+  assert.equal(calls.some((call)=>call.path.includes('fixture-source')),false);
+  assert.deepEqual(calls[4].body,{phone:'821011111111',phone_confirm:true});assert.equal(calls[4].method,'PUT');
+  // 비우기에 실패하면 번호 연결을 시도하지 않고 실패를 알린다.
+  calls.length=0;releaseFails=true;
+  const failed=responseRecorder();await identityHandler(request(),failed);
+  assert.equal(failed.code,400);assert.equal(calls.some((call)=>call.path.startsWith('/auth/v1/admin/')),false);
+});

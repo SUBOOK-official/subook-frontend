@@ -27,8 +27,10 @@ export default async function handler(req, res) {
     } else if (req.body?.action !== "bind") return fail(400, "올바르지 않은 요청입니다.");
     const binding = await call("/rest/v1/rpc/get_member_phone_binding", { p_user_id: user.id }, true);
     // 통합은 이미 DB에 원자적으로 보존됨. Auth 연결 실패 시 같은 대표 계정에서 bind를 재시도한다.
+    // 통합된 원 계정이 쥔 번호는 DB에서 비운다. Auth 관리 API는 빈 번호를 "변경 없음"으로 처리해
+    // 번호가 그대로 남고, 아래 연결이 번호 중복으로 실패한다(2026-12-18 운영 발생).
     if (binding.previous_user_id) {
-      await call(`/auth/v1/admin/users/${binding.previous_user_id}`, { phone: "" }, true, "PUT");
+      await call("/rest/v1/rpc/release_merged_member_auth_phone", { p_user_id: user.id }, true);
     }
     if (user.phone !== binding.phone || !user.phone_confirmed_at) {
       await call(`/auth/v1/admin/users/${user.id}`, { phone: binding.phone, phone_confirm: true }, true, "PUT");
