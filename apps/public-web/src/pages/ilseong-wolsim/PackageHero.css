@@ -3,7 +3,7 @@
   --available: calc(100svh - 60px - var(--buy-height) - var(--buy-inset));
   --frame: clamp(140cqw, var(--available) + 2.5cqw, 187cqw);
   --offset: min(0px, (var(--frame) - 177.4cqw) * 0.55);
-  --content-offset: calc(var(--offset) * 0.74 + 5cqw);
+  --content-offset: calc(var(--offset) * 0.74 + 8cqw);
   /* 구매 바 위 문의 버튼(60px)을 피하면서 배지와 전체샷을 배치한다. */
   --badge-top: calc(67.5cqw + var(--content-offset));
   --product-space: clamp(57cqw, var(--available) - var(--badge-top) - 60px, 100cqw);
@@ -42,31 +42,20 @@
   mix-blend-mode: screen;
 }
 
-.ilseong-hero__sparkles,
-.ilseong-hero__sparkles::before,
-.ilseong-hero__sparkles::after {
-  position: absolute;
-  inset: 0;
-  background: center / contain no-repeat;
-  pointer-events: none;
-}
-
 .ilseong-hero__sparkles {
+  position: absolute;
   inset: calc(var(--offset) / 2) 0 auto 2.2%;
   aspect-ratio: 1956 / 2310;
-  background-image: url("../../assets/ilseong-wolsim/intro/stardust.svg");
+  background: url("../../assets/ilseong-wolsim/intro/sky-glow.svg") center / contain no-repeat;
+  pointer-events: none;
   mix-blend-mode: screen;
 }
 
-.ilseong-hero__sparkles::before {
-  content: "";
-  background-image: url("../../assets/ilseong-wolsim/intro/sky-glow.svg");
-  mix-blend-mode: soft-light;
-}
-
 .ilseong-hero__sparkles::after {
   content: "";
-  background-image: url("../../assets/ilseong-wolsim/intro/glints.svg");
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/ilseong-wolsim/intro/glints.svg") center / contain no-repeat;
   mix-blend-mode: screen;
 }
 
@@ -87,8 +76,9 @@
 
 .ilseong-hero__reading {
   color: white;
-  font-size: 8.9cqw;
-  line-height: 1;
+  font-size: 8cqw;
+  line-height: 1.1;
+  letter-spacing: 0.025em;
   text-shadow: 0 0.42cqw 1cqw rgb(53 64 148 / 55%);
 }
 
@@ -117,7 +107,6 @@
 .ilseong-hero__badge {
   font-family: var(--title-font);
   font-weight: 800;
-  letter-spacing: -0.02em;
 }
 
 .ilseong-hero p {
@@ -143,7 +132,7 @@
   }
 
   .ilseong-hero__sparkles {
-    animation: ilseong-stardust-in 1.25s ease-out both;
+    animation: ilseong-glow-in 1.25s ease-out both;
   }
 
   .ilseong-hero__sparkles::after {
@@ -156,29 +145,7 @@
     animation: ilseong-title-shimmer 5.6s 320ms ease-in-out infinite;
   }
 
-  .ilseong-hero__twinkles {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .ilseong-hero__twinkles span {
-    position: absolute;
-    /* 짧은 화면에서는 제목을 따라 올리되 하늘 맨 위의 별도 남긴다. */
-    top: max(var(--y) * 0.44, var(--y) + var(--offset) * 0.74);
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    background:
-      radial-gradient(ellipse 50% 4%, white 8%, transparent),
-      radial-gradient(ellipse 4% 50%, white 8%, transparent),
-      radial-gradient(closest-side, white 5%, #ffffff96 27%, transparent 88%);
-    animation: ilseong-twinkle 3.8s ease-in-out infinite backwards;
-  }
-
-  .ilseong-hero__twinkles span:nth-child(3n) { animation-duration: 4.7s; }
-  .ilseong-hero__twinkles span:nth-child(3n + 2) { animation-duration: 3.1s; }
-
-  @keyframes ilseong-stardust-in {
+  @keyframes ilseong-glow-in {
     from { opacity: 0; transform: translateY(3cqw) scale(0.96); }
     to { opacity: 1; transform: none; }
   }
@@ -186,13 +153,6 @@
   @keyframes ilseong-glow {
     from { opacity: 0.2; }
     to { opacity: 1; }
-  }
-
-  @keyframes ilseong-twinkle {
-    0% { opacity: 0; transform: scale(0.15) rotate(-20deg); }
-    12% { opacity: 1; transform: scale(1.12) rotate(0deg); }
-    28% { opacity: 0.35; transform: scale(0.6) rotate(8deg); }
-    42%, 100% { opacity: 0; transform: scale(0.15) rotate(24deg); }
   }
 
   @keyframes ilseong-title-shimmer {
@@ -247,6 +207,7 @@
   color: var(--bright-pink);
   font-size: calc(var(--badge-size) * 0.171);
   line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .ilseong-hero__badge::before {
@@ -278,6 +239,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ilseong-hero__petals,
-  .ilseong-hero__twinkles { display: none; }
+  .ilseong-hero__petals { display: none; }
 }
