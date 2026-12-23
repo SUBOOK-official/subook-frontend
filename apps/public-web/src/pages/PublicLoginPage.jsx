@@ -16,6 +16,7 @@ import {
   EyeOffIcon,
 } from "../components/icons";
 import { usePublicAuth } from "../contexts/PublicAuthContext";
+import { parseIlseongOrder } from "../lib/ilseongOrder";
 import {
   trackEvent,
   trackFormError,
@@ -54,6 +55,7 @@ function PublicLoginPage() {
       : fromState?.pathname
         ? `${fromState.pathname}${fromState.search ?? ""}${fromState.hash ?? ""}`
         : "/";
+  const orderState = parseIlseongOrder(nextPath) ? { from: nextPath } : undefined;
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -107,7 +109,7 @@ function PublicLoginPage() {
     // 인증 진행 중 사용자가 로그인 시도 시 회원가입 페이지의 verifying 모드로 직행.
     navigate("/signup", {
       replace: true,
-      state: verificationState,
+      state: { ...verificationState, ...orderState },
     });
   };
 
@@ -363,7 +365,8 @@ function PublicLoginPage() {
     }
 
     setIsSubmitting(false);
-    navigate(nextPath, { replace: true });
+    // 회원 전용 주문서는 위의 인증 상태 갱신을 기다린 뒤 이동한다.
+    if (!orderState) navigate(nextPath, { replace: true });
   };
 
   return (
@@ -633,6 +636,7 @@ function PublicLoginPage() {
                   trackSelectContent("auth_entry", "signup", { uiSurface: "login" })
                 }
                 to="/signup"
+                state={orderState}
               >
                 회원가입 <ArrowRightIcon size={15} />
               </Link>

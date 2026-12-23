@@ -1,0 +1,282 @@
+/* 피그마 2000 × 3548. 낮은 화면은 하늘의 빈 공간을 먼저 줄인다. */
+.ilseong-hero {
+  --available: calc(100svh - 60px - var(--buy-height) - var(--buy-inset));
+  --frame: clamp(140cqw, var(--available) + 2.5cqw, 187cqw);
+  --offset: min(0px, (var(--frame) - 177.4cqw) * 0.55);
+  /* 구매 바 위 문의 버튼(60px)과 여백(20px)을 남기고 배지와 전체샷을 배치한다. */
+  --badge-top: calc(67.5cqw + var(--offset) * 0.74);
+  --product-space: clamp(57cqw, var(--available) - var(--badge-top) - 80px, 100cqw);
+  --badge-size: min(26.3cqw, var(--product-space) * 0.29);
+  --package-top: calc(var(--badge-top) + var(--badge-size) * 0.75);
+  --package-height: min(var(--product-space) - var(--badge-size) + 2cqw, 94cqw * 883 / 1350);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--frame);
+  background: white;
+  text-align: center;
+}
+
+.ilseong-hero__campus {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: brightness(1.1);
+}
+
+/* 제목과 제품의 색은 유지하고 배경에만 연한 분홍빛을 더한다. */
+.ilseong-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 66% calc(var(--package-height) * 0.77) at 50% calc(var(--package-top) + var(--package-height) / 2), #ffffffeb, #ffffff99 56%, transparent),
+    radial-gradient(ellipse at 100% 0%, #ffabd885, transparent 55%),
+    linear-gradient(155deg, #ffaddd40, #ffbcd51a 45%, #ff9cc848);
+  mix-blend-mode: screen;
+}
+
+.ilseong-hero__sparkles,
+.ilseong-hero__sparkles::before,
+.ilseong-hero__sparkles::after {
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat;
+  pointer-events: none;
+}
+
+.ilseong-hero__sparkles {
+  inset: calc(var(--offset) / 2) 0 auto 2.2%;
+  aspect-ratio: 1956 / 2310;
+  background-image: url("../../assets/ilseong-wolsim/intro/stardust.svg");
+  mix-blend-mode: screen;
+}
+
+.ilseong-hero__sparkles::before {
+  content: "";
+  background-image: url("../../assets/ilseong-wolsim/intro/sky-glow.svg");
+  mix-blend-mode: soft-light;
+}
+
+.ilseong-hero__sparkles::after {
+  content: "";
+  background-image: url("../../assets/ilseong-wolsim/intro/glints.svg");
+  mix-blend-mode: screen;
+}
+
+.ilseong-hero h1,
+.ilseong-hero p,
+.ilseong-hero__badge,
+.ilseong-hero__package {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.ilseong-hero h1 {
+  top: calc(var(--section-inset) + var(--offset) * 0.74);
+  display: grid;
+  justify-items: center;
+  gap: 2.56cqw;
+}
+
+.ilseong-hero__reading {
+  color: white;
+  font-size: 9.4cqw;
+  line-height: 1;
+  text-shadow: 0 0.42cqw 1cqw rgb(53 64 148 / 55%);
+}
+
+.ilseong-hero__name {
+  position: relative;
+  width: 90.7%;
+  aspect-ratio: 390 / 84.958;
+  background: url("../../assets/ilseong-wolsim/intro/title-ink.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0.2cqw 0.3cqw rgb(83 48 84 / 14%));
+}
+
+.ilseong-hero__name::before,
+.ilseong-hero__name::after {
+  position: absolute;
+  inset: 13.36% 2.72% 13.74%;
+  mask: url("../../assets/ilseong-wolsim/intro/title-letters.svg") center / contain no-repeat;
+}
+
+.ilseong-hero__name::before {
+  content: "";
+  background: url("../../assets/ilseong-wolsim/intro/glitter.webp") -5.484cqw -17.55cqw / 95.97cqw auto no-repeat;
+  filter: saturate(2.5) brightness(0.9) contrast(1.25);
+}
+
+.ilseong-hero__reading,
+.ilseong-hero__badge {
+  font-family: var(--title-font);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ilseong-hero p {
+  top: calc(54.58cqw + var(--offset) * 0.74);
+  color: white;
+  font-family: var(--subtitle-font);
+  font-size: 4.65cqw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  text-shadow: 0 0.28cqw 0.8cqw rgb(53 64 148 / 65%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-hero__badge {
+    transform-origin: 89% 9%;
+    animation: ilseong-badge-swing 1.85s ease-in-out infinite alternate;
+  }
+
+  @keyframes ilseong-badge-swing {
+    from { rotate: -2.5deg; }
+    to { rotate: 2.5deg; }
+  }
+
+  .ilseong-hero__sparkles {
+    animation: ilseong-stardust-in 1.25s ease-out both;
+  }
+
+  .ilseong-hero__sparkles::after {
+    animation: ilseong-glow 3.4s ease-in-out infinite alternate;
+  }
+
+  .ilseong-hero__name::after {
+    content: "";
+    background: linear-gradient(112deg, transparent 42%, #ffffffa8 50%, transparent 58%) 100% 0 / 260% 100% no-repeat;
+    animation: ilseong-title-shimmer 5.6s 320ms ease-in-out infinite;
+  }
+
+  .ilseong-hero__twinkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .ilseong-hero__twinkles span {
+    position: absolute;
+    /* 짧은 화면에서는 제목을 따라 올리되 하늘 맨 위의 별도 남긴다. */
+    top: max(var(--y) * 0.44, var(--y) + var(--offset) * 0.74);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background:
+      radial-gradient(ellipse 50% 4%, white 8%, transparent),
+      radial-gradient(ellipse 4% 50%, white 8%, transparent),
+      radial-gradient(closest-side, white 5%, #ffffff96 27%, transparent 88%);
+    animation: ilseong-twinkle 3.8s ease-in-out infinite backwards;
+  }
+
+  .ilseong-hero__twinkles span:nth-child(3n) { animation-duration: 4.7s; }
+  .ilseong-hero__twinkles span:nth-child(3n + 2) { animation-duration: 3.1s; }
+
+  @keyframes ilseong-stardust-in {
+    from { opacity: 0; transform: translateY(3cqw) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes ilseong-glow {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+  }
+
+  @keyframes ilseong-twinkle {
+    0% { opacity: 0; transform: scale(0.15) rotate(-20deg); }
+    12% { opacity: 1; transform: scale(1.12) rotate(0deg); }
+    28% { opacity: 0.35; transform: scale(0.6) rotate(8deg); }
+    42%, 100% { opacity: 0; transform: scale(0.15) rotate(24deg); }
+  }
+
+  @keyframes ilseong-title-shimmer {
+    0% { background-position: 100% 0; }
+    30%, 100% { background-position: 0 0; }
+  }
+
+  .ilseong-hero__petals {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: ilseong-fade 650ms ease-out both;
+  }
+
+  .ilseong-hero__petals span {
+    --drift: 6cqw;
+    position: absolute;
+    top: -4cqw;
+    width: 3cqw;
+    aspect-ratio: 1.4;
+    border-radius: 85% 35% 78% 30%;
+    background: linear-gradient(130deg, #fff5f8 8%, #ffb3cc 48%, #f7789e);
+    clip-path: polygon(0 0, 65% 0, 72% 27%, 87% 0, 100% 0, 100% 100%, 0 100%);
+    animation: ilseong-petal 12.6s linear infinite;
+  }
+
+  .ilseong-hero__petals span:nth-child(even) {
+    --drift: -5cqw;
+    width: 2.25cqw;
+    animation-duration: 10.2s;
+  }
+
+  .ilseong-hero__petals span:nth-child(3n) {
+    animation-duration: 11.4s;
+  }
+
+  @keyframes ilseong-petal {
+    0% { transform: translate(0, 0) rotate(10deg); opacity: 0.9; }
+    24% { transform: translate(var(--drift), calc(var(--frame) * 0.24)) rotate(124deg) scaleY(0.6); }
+    48% { transform: translate(calc(var(--drift) * -0.6), calc(var(--frame) * 0.48)) rotate(240deg); }
+    74% { transform: translate(var(--drift), calc(var(--frame) * 0.74)) rotate(345deg) scaleY(0.55); opacity: 0.85; }
+    100% { transform: translate(0, calc(var(--frame) + 4cqw)) rotate(480deg); opacity: 0; }
+  }
+}
+
+/* 학교 지붕 오른쪽, 피그마의 클립과 하트 중심을 기준으로 배치한다. */
+.ilseong-hero__badge {
+  inset: var(--badge-top) 4.9% auto auto;
+  z-index: 1;
+  width: var(--badge-size);
+  aspect-ratio: 526 / 520;
+  color: #48a8ff;
+  font-size: calc(var(--badge-size) * 0.171);
+  line-height: 1;
+}
+
+.ilseong-hero__badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  rotate: 12deg;
+  background: url("../../assets/ilseong-wolsim/intro/exam-heart.svg") center / contain no-repeat;
+}
+
+/* 클립을 제외한 하트의 중심과 기울기에 맞춘다. */
+.ilseong-hero__badge > span {
+  position: absolute;
+  left: 51%;
+  top: 62%;
+  translate: -50% -50%;
+  rotate: -17deg;
+  white-space: nowrap;
+}
+
+/* 하트 배지와 고정 구매 바 사이에서 패키지의 원본 비율을 유지한다. */
+.ilseong-hero__package {
+  top: var(--package-top);
+  width: 94%;
+  height: var(--package-height);
+  margin-inline: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 2.8cqw rgb(255 255 255 / 70%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilseong-hero__petals,
+  .ilseong-hero__twinkles { display: none; }
+}

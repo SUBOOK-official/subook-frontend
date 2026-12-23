@@ -1,0 +1,1061 @@
+/* 한국교육학술정보원 케리스 케듀체 https://keris.or.kr/main/cm/cntnts/cntntsView.do?cntntsId=2283&mi=1982 */
+@font-face {
+  font-family: "KERIS KEDU";
+  src: url("/fonts/ilseong-wolsim/KERISKEDU_B.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+/* 패키지 제목에 사용하는 케듀 라인체. 문구를 바꿀 때 글자 목록도 갱신한다. */
+@font-face {
+  font-family: "KERIS KEDU Line";
+  src: url("/fonts/ilseong-wolsim/KERISKEDU_Line-Package.woff2?v=2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* 두 인용문에 쓰인 글자만 담은 웹폰트. 문구 변경 시 글자 목록도 갱신한다. */
+@font-face {
+  font-family: "Gapyeong Hanseokbong";
+  src: url("/fonts/ilseong-wolsim/GapyeongHanseokbongR.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* 부제목, 멘토링 쿠폰, 성공 이야기 인용문에 필요한 글자를 포함한다. */
+@font-face {
+  font-family: "Ilseong Paperlogy";
+  src: url("/fonts/ilseong-wolsim/Paperlogy-7Bold.woff?v=2") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* 학습 후기 프레임의 위아래 여백을 기준으로 맞춘다. 430px 너비에서 약 82px. */
+.ilseong-page {
+  container-type: inline-size;
+  --section-inset: 19cqw;
+  --content-width: 82cqw;
+  --title-gap: 1cqw;
+  --copy-gap: 5cqw;
+  --block-gap: 8cqw;
+  --title-font: "KERIS KEDU", var(--public-font);
+  --line-font: "KERIS KEDU Line", var(--title-font);
+  --subtitle-font: "Ilseong Paperlogy", var(--public-font);
+  --title-size: 7cqw;
+  --lead-size: 6cqw;
+  --subheading-size: 5cqw;
+  --label-size: 4cqw;
+  --body-size: 3.5cqw;
+  --small-size: 3cqw;
+  --title-line: 1.2;
+  --body-line: 1.4;
+  --accent: #ff4679;
+  --soft-pink: #fff4f7;
+  --bright-pink: #ff95c5;
+  --bright-blue: #313eef;
+  --yonsei-blue: #ced7ff;
+  --yonsei-sky: #66b3e3;
+  --selection: linear-gradient(-36.83deg, #eaeaff -43.35%, #ffe9ea 97.48%);
+  --neutral: #f6f6f6;
+  --navy: #182844;
+  --muted: #55617a;
+  font-family: var(--public-font);
+  color: black;
+  -webkit-text-size-adjust: 100%;
+}
+
+.ilseong-page [id] {
+  scroll-margin-top: 60px;
+}
+
+.ilseong-wordmark {
+  display: block;
+  width: 22.91cqw;
+  aspect-ratio: 98.496 / 16.534;
+  background:
+    url("../assets/ilseong-wolsim/signature-day.svg") left center / 22.16% auto no-repeat,
+    url("../assets/ilseong-wolsim/signature-achieve.svg") 32.57% top / 24.94% auto no-repeat,
+    url("../assets/ilseong-wolsim/signature-month.svg") 65.75% bottom / 22% auto no-repeat,
+    url("../assets/ilseong-wolsim/signature-depth.svg") right bottom / 24.19% auto no-repeat;
+}
+
+.ilseong-tabs {
+  display: grid;
+  gap: max(1px, 0.25cqw);
+}
+
+.ilseong-tabs > button {
+  background: var(--neutral);
+  color: #696969;
+  font-weight: 700;
+}
+
+.ilseong-tabs[role="group"] > button[aria-pressed="false"] {
+  font-weight: 400;
+}
+
+.ilseong-tabs > button[aria-pressed="true"] {
+  background: var(--active-tab, var(--bright-pink));
+  color: white;
+}
+
+.ilseong-section {
+  padding-block: var(--section-inset);
+  background: white;
+  text-align: center;
+  font-size: var(--body-size);
+  letter-spacing: -0.02em;
+  line-height: var(--body-line);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.ilseong-heading {
+  margin-inline: auto;
+  max-width: 94cqw;
+  font-family: var(--title-font);
+  font-size: var(--title-size);
+  font-weight: 800;
+  line-height: var(--title-line);
+  text-wrap: balance;
+}
+
+.ilseong-heading__label {
+  display: block;
+  margin-bottom: var(--title-gap);
+  font-family: var(--subtitle-font);
+  font-size: var(--label-size);
+  font-weight: 700;
+  line-height: 1.325;
+  letter-spacing: normal;
+}
+
+.ilseong-heading__lead,
+.ilseong-heading--compact {
+  font-size: var(--lead-size);
+}
+
+.ilseong-heading__lead {
+  display: block;
+}
+
+.ilseong-heading__accent {
+  color: var(--bright-pink);
+}
+
+.ilseong-heading--compact .ilseong-heading__lead {
+  margin-bottom: var(--title-gap);
+}
+
+.ilseong-copy {
+  display: grid;
+  width: var(--content-width);
+  margin: var(--copy-gap) auto 0;
+  gap: var(--copy-gap);
+  text-wrap: pretty;
+}
+
+.ilseong-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 12px 0 19px;
+  background: white;
+  color: #132441;
+}
+
+.ilseong-header[data-hidden="true"] {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-header {
+    transition: transform 200ms ease-out;
+  }
+}
+
+.ilseong-header__bars {
+  width: 21px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 -7px, 0 7px;
+}
+
+.ilseong-header__menu {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100dvh - 60px);
+  overflow-y: auto;
+  padding: 0 23px 14px;
+  border-radius: 0 0 16px 16px;
+  background: white;
+  box-shadow: 0 15px 20px rgb(21 51 113 / 9%);
+}
+
+.ilseong-header__menu a {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  border-top: 1px solid #f0f2f5;
+  font-family: Pretendard, var(--public-font);
+  font-size: 17px;
+  font-weight: 660;
+  letter-spacing: -0.03em;
+}
+
+.ilseong-coupon {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 430 / 179;
+  overflow: hidden;
+  padding: 0;
+  background:
+    url("../assets/ilseong-wolsim/intro/stardust.svg") center 42% / 100% auto no-repeat,
+    radial-gradient(ellipse 25% 70% at 49% 20%, #ffffffdb, transparent),
+    radial-gradient(ellipse 71% 110% at 100% 0%, #ffd1ed, transparent 82%),
+    linear-gradient(115deg, #54aaff, #8ebeff 58%, #b1baff);
+  background-blend-mode: screen, normal, normal, normal;
+  color: white;
+  font-family: var(--public-font);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.ilseong-coupon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    url("../assets/ilseong-wolsim/mentoring-confetti.svg") 31.5cqw 0.26cqw / 66.93cqw auto no-repeat,
+    linear-gradient(transparent 32%, white);
+}
+
+.ilseong-coupon span {
+  letter-spacing: -0.02em;
+}
+
+.ilseong-coupon__ticket {
+  position: absolute;
+  z-index: 1;
+  inset: 6.105cqw auto auto 8.14cqw;
+  width: 83.505cqw;
+  aspect-ratio: 359.07 / 127.27;
+}
+
+/* 피그마의 쿠폰 장식 레이어만 좌우로 뒤집고 문구는 그대로 둔다. */
+.ilseong-coupon__ticket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+  background:
+    url("../assets/ilseong-wolsim/mentoring-hearts.svg") 64.526cqw 5.814cqw / 9.907cqw auto no-repeat,
+    url("../assets/ilseong-wolsim/mentoring-ticket.svg") left top / 83.505cqw auto no-repeat,
+    url("../assets/ilseong-wolsim/mentoring-shadow.svg") 0.016cqw 1.628cqw / 83.488cqw auto no-repeat;
+}
+
+.ilseong-coupon__copy,
+.ilseong-coupon__limit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.ilseong-coupon__copy {
+  left: 67%;
+  top: 4.884cqw;
+  gap: 0.233cqw;
+  font-size: 5.8cqw;
+}
+
+.ilseong-coupon__copy > span:not(.ilseong-coupon__detail),
+.ilseong-coupon__limit {
+  font-family: var(--subtitle-font);
+}
+
+.ilseong-coupon__offer {
+  font-size: 6.25cqw;
+}
+
+.ilseong-coupon__detail {
+  margin-top: 1.5cqw;
+  font-size: 3.05cqw;
+}
+
+.ilseong-coupon__limit {
+  left: 16.45%;
+  top: 8.14cqw;
+  font-size: 6.51cqw;
+  line-height: 6.73cqw;
+}
+
+.ilseong-coupon__limit span {
+  font-size: 5.7cqw;
+}
+
+.ilseong-dialog {
+  width: min(360px, 100% - 40px);
+  margin: auto;
+  border-radius: 0;
+}
+
+.ilseong-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.ilseong-story {
+  --story-inset: 16cqw;
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--story-inset);
+  background:
+    linear-gradient(to top, #ffd5d64d, transparent 90.7%) bottom / 100% 92.7cqw no-repeat,
+    linear-gradient(white, transparent) top / 100% 92.7cqw no-repeat,
+    var(--yonsei-blue);
+}
+
+.ilseong-story::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--story-inset) + 2.05cqw);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: 36.3%;
+  aspect-ratio: 1;
+  background: url("../assets/ilseong-wolsim/story-crest.webp") center / contain no-repeat;
+}
+
+.ilseong-story .ilseong-heading__label,
+.ilseong-story__title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2cqw;
+}
+
+.ilseong-story .ilseong-heading__label::before,
+.ilseong-story .ilseong-heading__label::after {
+  content: "";
+  width: 3.023cqw;
+  height: 2.5cqw;
+  background: url("../assets/ilseong-wolsim/story-quote-left.svg") center / contain no-repeat;
+}
+
+.ilseong-story .ilseong-heading__label::after {
+  background-image: url("../assets/ilseong-wolsim/story-quote-right.svg");
+  transform: rotate(180deg);
+}
+
+.ilseong-story__title {
+  gap: 1.9cqw;
+}
+
+.ilseong-story__title em {
+  font-style: normal;
+  color: #0033ff;
+}
+
+.ilseong-story__copy {
+  display: grid;
+  gap: 3cqw;
+  margin: var(--copy-gap) auto 0;
+  color: rgb(0 0 0 / 90%);
+  font-size: var(--small-size);
+}
+
+.ilseong-story__promise {
+  display: block;
+  margin-top: 0.75cqw;
+  font-family: var(--subtitle-font);
+  font-size: var(--body-size);
+  font-weight: 700;
+}
+
+.ilseong-story__copy strong {
+  color: #173c92;
+  font-size: 3.65cqw;
+}
+
+.ilseong-story__photo {
+  margin: var(--copy-gap) auto 0;
+  width: 50%;
+  aspect-ratio: 5 / 7;
+}
+
+.ilseong-story__photo img {
+  object-position: 80% center;
+}
+
+.ilseong-reviews {
+  background: #0d0d0d;
+  color: white;
+}
+
+@supports (background-clip: text) {
+  .ilseong-story__title em {
+    background-image: radial-gradient(ellipse 145% 100% at 50% 0%, #5d68ff, #000fe4);
+  }
+
+  .ilseong-reviews__title {
+    background-image: linear-gradient(90deg, #a2b9fa, #f4c3e0 49.52%, #f7a8f9);
+  }
+
+  .ilseong-story__title em,
+  .ilseong-reviews__title {
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.ilseong-reviews__rating {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.35cqw;
+  min-height: 10.75cqw;
+  margin-top: 3.6cqw;
+  font-size: var(--label-size);
+  font-weight: 700;
+  line-height: 1.325;
+}
+
+.ilseong-reviews__rating::before,
+.ilseong-reviews__rating::after {
+  content: "";
+  width: 4.728cqw;
+  height: 9.82cqw;
+  margin-inline: 1.275cqw;
+  background: url("../assets/ilseong-wolsim/review-laurel-left.svg") center / contain no-repeat;
+  filter: brightness(1.4);
+  /* 오른쪽과 같은 각도로 기울인 다음 좌우만 반전해 줄기 끝이 아래로 모이게 한다. */
+  transform: scaleX(-1) rotate(16.2deg);
+}
+
+.ilseong-reviews__rating::after {
+  background-image: url("../assets/ilseong-wolsim/review-laurel-right.svg");
+  transform: rotate(16.2deg);
+}
+
+.ilseong-reviews__stars {
+  width: 17.676cqw;
+  aspect-ratio: 353.525 / 65.125;
+  background: url("../assets/ilseong-wolsim/review-rating.svg") center / contain no-repeat;
+}
+
+.ilseong-reviews__window {
+  position: relative;
+  margin-top: 3.6cqw;
+  overflow: hidden;
+  text-align: left;
+}
+
+.ilseong-reviews__track {
+  display: flex;
+  width: max-content;
+  margin-left: 4cqw;
+}
+
+/* 각 묶음의 끝에도 같은 간격을 넣어 다음 묶음과 이음새 없이 연결한다. */
+.ilseong-reviews__track ul {
+  display: flex;
+  gap: 3.95cqw;
+  padding-right: 3.95cqw;
+}
+
+.ilseong-review {
+  width: 62cqw;
+  font-size: max(13px, var(--body-size));
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: #ebe6eb;
+}
+
+.ilseong-review__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 3cqw 1.5cqw;
+  font-size: var(--small-size);
+}
+
+.ilseong-review__photo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin-bottom: 1.8cqw;
+}
+
+.ilseong-reviews__all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: var(--copy-gap);
+  color: #f4c3e0;
+  font-size: var(--small-size);
+  font-weight: 700;
+}
+
+.ilseong-review strong {
+  display: block;
+  color: white;
+  margin-bottom: 1.5cqw;
+  font-size: var(--label-size);
+}
+
+.ilseong-review__stars {
+  width: 15.8cqw;
+  height: auto;
+  margin-block: 1.2cqw;
+}
+
+.ilseong-reviews__toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  touch-action: pan-y pinch-zoom;
+}
+
+.ilseong-reviews__toggle:focus-visible {
+  outline: 2px solid var(--public-primary);
+  outline-offset: -2px;
+}
+
+.ilseong-gallery {
+  position: relative;
+  overflow: hidden;
+  margin-top: var(--copy-gap);
+}
+
+.ilseong-gallery__track {
+  display: flex;
+  width: max-content;
+  margin-left: -6cqw;
+}
+
+.ilseong-gallery__track > div {
+  display: flex;
+  gap: 2cqw;
+  padding-right: 2cqw;
+}
+
+.ilseong-gallery .ilseong-photo {
+  width: 74cqw;
+  aspect-ratio: 16 / 9;
+  flex: none;
+}
+
+@keyframes ilseong-reviews-scroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-gallery.is-visible .ilseong-gallery__track {
+    animation: ilseong-reviews-scroll 75s linear infinite;
+  }
+
+  .ilseong-reviews__window.is-visible .ilseong-reviews__track {
+    animation: ilseong-reviews-scroll 60s linear infinite;
+  }
+
+  .ilseong-reviews__window.is-visible:is(:active, [data-paused="true"]) .ilseong-reviews__track,
+  .ilseong-gallery.is-visible:is(:active, [data-paused="true"]) .ilseong-gallery__track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilseong-gallery { overflow-x: auto; }
+  .ilseong-gallery__track { margin-left: 2cqw; }
+  .ilseong-gallery__track [aria-hidden="true"],
+  .ilseong-reviews__toggle,
+  .ilseong-reviews__track [aria-hidden="true"] { display: none; }
+  .ilseong-reviews__window { overflow-x: auto; }
+  .ilseong-reviews__track { margin-left: 3.95cqw; }
+}
+
+/* 소개와 메모지의 빛 배경을 언박싱 영상까지 끊김 없이 잇는다. */
+.ilseong-overview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: 11.74cqw;
+  background:
+    radial-gradient(ellipse 36cqw 46cqw at center calc(100% - 42cqw), #ffffffed, #ffffffa6 59%, transparent),
+    url("../assets/ilseong-wolsim/meaning-brush.webp") left 12.15cqw bottom 8.72cqw / 74.75cqw 32.52cqw no-repeat,
+    radial-gradient(ellipse 100% 64.82cqw at center calc(100% - 76.74cqw), white, #ffe3e5);
+  color: #381906;
+  font-weight: 700;
+  line-height: var(--title-line);
+}
+
+.ilseong-overview::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 100%;
+  width: 175.1cqw;
+  height: 100cqw;
+  transform-origin: top left;
+  transform: rotate(90deg);
+  background: url("../assets/ilseong-wolsim/overview-bg.webp") center / cover no-repeat;
+  mask-image: linear-gradient(to right, black 92%, transparent);
+}
+
+.ilseong-overview__question,
+.ilseong-overview__promise {
+  font-size: var(--subheading-size);
+}
+
+.ilseong-overview__question {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2cqw;
+  min-height: 6.6cqw;
+}
+
+/* 흰 바탕의 손글씨에서 글자만 강조색으로 보이도록 한다. */
+.ilseong-overview__no {
+  width: 10.55cqw;
+  aspect-ratio: 211 / 111;
+  margin: -0.8cqw -0.3cqw 0;
+  background: var(--bright-pink) url("../assets/ilseong-wolsim/overview-no.png") center / contain no-repeat;
+  background-blend-mode: lighten;
+  mix-blend-mode: darken;
+}
+
+.ilseong-overview__promise {
+  display: grid;
+  gap: 2.5cqw;
+  margin-top: var(--copy-gap);
+}
+
+.ilseong-overview__promise mark {
+  display: inline-block;
+  min-height: 5.85cqw;
+  background: white;
+  color: inherit;
+}
+
+.ilseong-overview > .ilseong-heading {
+  margin-top: 5cqw;
+  font-size: 7.6cqw;
+  color: var(--bright-pink);
+  -webkit-text-stroke: 0.12em white;
+  paint-order: stroke fill;
+}
+
+.ilseong-overview__package {
+  margin-top: 16cqw;
+  font-size: 7.4cqw;
+}
+
+/* 같은 자폭의 케듀체를 흰색으로 깔고 분홍색 라인체를 겹친다. */
+.ilseong-kedu-line {
+  display: block;
+  position: relative;
+  font-family: var(--title-font);
+  font-weight: 800;
+  color: white;
+}
+
+.ilseong-kedu-line > span {
+  position: absolute;
+  inset: 0;
+  color: var(--bright-pink);
+  font-family: var(--line-font);
+  font-weight: 400;
+  user-select: none;
+}
+
+.ilseong-meaning {
+  margin-top: 14cqw;
+  color: var(--bright-pink);
+  font-weight: 400;
+}
+
+.ilseong-meaning dl {
+  position: relative;
+  color: black;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4, 13.7cqw);
+  justify-content: space-between;
+  align-items: center;
+  width: 73.85cqw;
+  margin-inline: auto;
+  font-size: var(--small-size);
+  line-height: 1.1;
+}
+
+/* 메모지와 분홍색 뒷장을 글자 뒤에 겹친다. */
+.ilseong-meaning dl > div::before,
+.ilseong-meaning dl > div::after {
+  content: "";
+  position: absolute;
+  z-index: var(--paper-layer, -3);
+  left: var(--paper-x);
+  top: var(--paper-y);
+  translate: -50% -50%;
+  rotate: var(--paper-tilt, 0deg);
+  pointer-events: none;
+}
+
+.ilseong-meaning dl > div::before {
+  width: var(--back-width, 28.01cqw);
+  height: var(--back-height, 27.33cqw);
+  transform: translate(-0.35cqw, 0.91cqw);
+  background: var(--paper-back, url("../assets/ilseong-wolsim/meaning/paper-back.svg")) center / contain no-repeat;
+  opacity: 0.61;
+  mix-blend-mode: multiply;
+}
+
+.ilseong-meaning dl > div::after {
+  width: var(--paper-width, 28.59cqw);
+  height: var(--paper-height, 28.18cqw);
+  background: var(--paper) center / contain no-repeat;
+}
+
+.ilseong-meaning dl > :nth-child(1) {
+  --paper: url("../assets/ilseong-wolsim/meaning/paper-clip.svg");
+  --asset-tilt: -10.44deg;
+  --character-width: 9.859cqw;
+  --paper-back: url("../assets/ilseong-wolsim/meaning/paper-clip-back.svg");
+  --paper-x: 5.67cqw;
+  --paper-y: 8.08cqw;
+  --paper-width: 31.42cqw;
+  --paper-height: 28.76cqw;
+  --back-width: 30.78cqw;
+  --back-height: 27.89cqw;
+}
+
+.ilseong-meaning dl > :nth-child(2) {
+  --paper: url("../assets/ilseong-wolsim/meaning/paper-achieve.svg");
+  --asset-tilt: -11.93deg;
+  --character-width: 11.099cqw;
+  --paper-back: url("../assets/ilseong-wolsim/meaning/paper-achieve-back.svg");
+  --paper-x: 27.11cqw;
+  --paper-y: 8.29cqw;
+  --paper-width: 26.85cqw;
+  --back-width: 26.31cqw;
+  --paper-tilt: 11.99deg;
+  --paper-layer: -1;
+}
+
+.ilseong-meaning dl > :nth-child(3) {
+  --paper: url("../assets/ilseong-wolsim/meaning/paper-month.svg");
+  --asset-tilt: -11.22deg;
+  --character-width: 9.789cqw;
+  --paper-x: 47.1cqw;
+  --paper-y: 8.53cqw;
+  --paper-tilt: 3.87deg;
+  --paper-layer: -2;
+}
+
+.ilseong-meaning dl > :nth-child(4) {
+  --paper: url("../assets/ilseong-wolsim/meaning/paper-depth.svg");
+  --asset-tilt: -11.22deg;
+  --character-width: 10.766cqw;
+  --paper-x: 68.78cqw;
+  --paper-y: 8.78cqw;
+  --paper-tilt: 14.18deg;
+}
+
+.ilseong-meaning dl > :is(:nth-child(2), :nth-child(3))::after {
+  filter: drop-shadow(0 0.2cqw 0.2cqw rgb(0 0 0 / 25%));
+}
+
+/* SVG 자체의 기울기까지 합쳐 한자와 풀이를 같은 축으로 회전한다. */
+.ilseong-meaning :is(dt, dd) {
+  rotate: calc(var(--asset-tilt) + var(--paper-tilt, 0deg));
+}
+
+.ilseong-meaning dt {
+  transform-origin: 50% 100%;
+  font-weight: 700;
+}
+
+.ilseong-meaning dt span {
+  display: block;
+  width: var(--character-width);
+  height: 7.37cqw;
+  margin: 0 auto 2.5cqw;
+  background: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.ilseong-meaning dt strong {
+  color: var(--bright-pink);
+}
+
+.ilseong-meaning dd {
+  margin-top: var(--title-gap);
+  transform-origin: 50% calc(-1 * var(--title-gap));
+}
+
+.ilseong-meaning h2 {
+  margin-top: 14cqw;
+  font-family: var(--subtitle-font);
+  font-synthesis: none;
+  font-size: var(--subheading-size);
+  line-height: var(--body-line);
+  font-weight: 700;
+}
+
+.ilseong-loop {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: center / cover no-repeat;
+}
+
+.ilseong-meaning__unboxing {
+  width: 65%;
+  aspect-ratio: 1;
+  margin: 15.35cqw auto 0;
+  mix-blend-mode: multiply;
+}
+
+.ilseong-loop :is(video, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 영상에 직접 마스크를 씌우지 않고 흰 가장자리를 배경과 섞는다. */
+.ilseong-meaning__unboxing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, white, transparent 5% 95%, white),
+    linear-gradient(white, transparent 4% 98%, white);
+}
+
+.ilseong-loop__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 12cqw;
+  height: 12cqw;
+  margin: auto;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 50%);
+}
+
+.ilseong-loop__play::after {
+  content: "";
+  border-block: 2.4cqw solid transparent;
+  border-left: 3.8cqw solid white;
+  margin-left: 0.8cqw;
+}
+
+.ilseong-set {
+  --title-size: 8.6cqw;
+  font-weight: 700;
+}
+
+.ilseong-set__items {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5cqw;
+  width: var(--content-width);
+  margin: 1.5cqw auto 0;
+}
+
+.ilseong-set__items li {
+  display: grid;
+  align-content: center;
+  gap: 1cqw;
+  aspect-ratio: 1;
+  background: var(--soft-pink);
+  font-size: var(--small-size);
+  color: var(--bright-pink);
+}
+
+.ilseong-set__items li:nth-child(even) {
+  background: #ffeaee;
+}
+
+.ilseong-set__items strong {
+  font-size: var(--label-size);
+  color: var(--navy);
+}
+
+.ilseong-set__benefits {
+  display: grid;
+  gap: 4cqw;
+  width: var(--content-width);
+  margin: var(--block-gap) auto 0;
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  text-align: left;
+  word-break: keep-all;
+}
+
+.ilseong-set__benefits li {
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+}
+
+.ilseong-set__benefits mark {
+  background: #fff6ac;
+  color: inherit;
+}
+
+.ilseong-set__benefits li::before {
+  content: "";
+  flex: none;
+  width: 5cqw;
+  aspect-ratio: 1;
+  background: url("../assets/ilseong-wolsim/set-check.webp") center / cover no-repeat;
+}
+
+@keyframes ilseong-coupon-drop {
+  0% {
+    transform: translateY(-110%) rotate(-7deg);
+    animation-timing-function: cubic-bezier(0.35, 0, 0.7, 0.45);
+  }
+  54% {
+    transform: translateY(2.5%) rotate(1deg);
+    animation-timing-function: ease-out;
+  }
+  73% {
+    transform: translateY(-6%) rotate(-0.7deg);
+    animation-timing-function: ease-in;
+  }
+  91% { transform: translateY(0.8%) rotate(0.2deg); }
+  100% { transform: none; }
+}
+
+@keyframes ilseong-coupon-shine {
+  from { background-position: 100% 0; }
+  58%, to { background-position: 0 0; }
+}
+
+@keyframes ilseong-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-coupon__ticket {
+    animation: ilseong-coupon-drop 860ms 100ms backwards;
+  }
+
+  /* 쿠폰이 내려앉은 후 그림자를 제외한 파란 면에만 빛을 비춘다. */
+  .ilseong-coupon.is-visible .ilseong-coupon__ticket::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 359.07 / 120.74;
+    border-radius: 1.68cqw;
+    pointer-events: none;
+    background: linear-gradient(114deg, transparent 41%, #ffffff17 46%, #ffffff54 49%, #ffffff0a 51%, #ffffff28 52%, transparent 55%) 100% 0 / 250% 100% no-repeat;
+    animation: ilseong-coupon-shine 2.8s 960ms ease-in-out infinite;
+  }
+
+  .ilseong-story__title > span,
+  .ilseong-story__copy > p {
+    --fade-duration: 450ms;
+    animation: ilseong-fade var(--fade-duration) ease-out backwards;
+    animation-delay: calc(var(--fade-step, 1) * var(--fade-duration));
+  }
+
+  .ilseong-story__title > span:nth-child(2) { --fade-step: 2; }
+  .ilseong-story__copy > p:nth-child(1) { --fade-step: 3; }
+  .ilseong-story__copy > p:nth-child(2) { --fade-step: 4; }
+  .ilseong-story__copy > p:nth-child(3) { --fade-step: 5; }
+  .ilseong-story__copy > p:nth-child(4) { --fade-step: 6; }
+
+  .ilseong-coupon:not(.is-visible) .ilseong-coupon__ticket,
+  .ilseong-story__title:not(.is-visible) > span,
+  .ilseong-story__copy:not(.is-visible) > p {
+    animation-play-state: paused;
+  }
+}
+
+.ilseong-page,
+.ilseong-buy-space {
+  --buy-height: clamp(64px, 19vw, 80px);
+  --buy-inset: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+/* 고정 구매 바가 마지막 푸터 링크와 기기 하단의 홈 표시기를 가리지 않도록 한다. */
+.ilseong-buy-space {
+  height: calc(var(--buy-height) + var(--buy-inset) + 12px);
+}
+
+.ilseong-buy {
+  position: fixed;
+  inset: auto 0 var(--buy-inset);
+  z-index: 9;
+  width: calc(min(100%, 430px) - 24px);
+  height: var(--buy-height);
+  border-radius: 16px;
+  margin-inline: auto;
+  container-type: inline-size;
+  background: rgb(255 255 255 / 30%);
+  /* 짙은 푸터 위에서도 반투명 영역의 검은 글자를 읽을 수 있게 한다. */
+  backdrop-filter: blur(18px) saturate(135%) contrast(60%) brightness(125%);
+  box-shadow: 0 4px 20px rgb(19 36 65 / 16%), inset 0 1px rgb(255 255 255 / 50%);
+  font-family: var(--public-font);
+  line-height: 1.1;
+  white-space: nowrap;
+  -webkit-text-size-adjust: 100%;
+}
+
+.ilseong-buy__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  gap: 1.65cqw;
+  padding-left: 5%;
+  color: #000;
+  letter-spacing: -0.02em;
+}
+
+.ilseong-buy__title {
+  font-size: max(12px, 3.5cqw);
+}
+
+.ilseong-buy__sale {
+  font-size: 5cqw;
+}
+
+.ilseong-buy__button {
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 26.5%;
+  height: max(44px, 11cqw);
+  border-radius: 2cqw;
+  background: white;
+  color: black;
+  font-size: 5cqw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

@@ -1,7 +1,8 @@
 import CheckoutRecommendations from "../components/CheckoutRecommendations";
 import { isCheckoutBookAvailable, mergeVerifiedCheckoutItems, persistCheckoutItems } from "../lib/checkoutRecommendations";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { ilseongPreviewItems, parseIlseongOrder } from "../lib/ilseongOrder";
 import { formatCurrency } from "@shared-domain/format";
 import { couponScopeLabel, estimateCouponDiscountAmount } from "@shared-domain/coupons";
 import { formatPhoneNumber, isValidKoreanMobile } from "../lib/publicAuthFormUtils";
@@ -753,14 +754,31 @@ function OrderItemRow({ item, onRemove, disabled }) {
 function PublicOrderPage() {
   usePageMeta({ title: "주문/결제", noindex: true });
 
+  const { pathname, search, state } = useLocation();
+  const { isAuthenticated, isLoading, needsSignupCompletion } = usePublicAuth();
+  const orderPath = pathname + search;
+  const previewItems = useMemo(() => {
+    const selection = parseIlseongOrder(orderPath);
+    return selection && ilseongPreviewItems(selection);
+  }, [orderPath]);
+
+  if (previewItems) {
+    // 약관 동의가 남아 있으면 SignupCompletionGate가 이 경로로 복귀시킨다.
+    if (isLoading || needsSignupCompletion) return null;
+    if (!isAuthenticated) return <Navigate replace to="/signup" state={{ from: orderPath }} />;
+    return <OrderForm key={orderPath} initialOrderItems={previewItems} preview />;
+  }
+  return <OrderForm initialOrderItems={state?.items} />;
+}
+
+function OrderForm({ initialOrderItems, preview = false }) {
   const { isAuthenticated, isLoading: authLoading, user, profile } = usePublicAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const initialOrderItems = location.state?.items;
   // 비회원(게스트) 주문 모드 (2026-08-03) — 로그인 게이트의 "비회원으로 주문하기"로만
   // 진입한다(state 플래그). 플래그 없이 비로그인으로 들어오면 기존대로 로그인으로 보낸다.
   // 로그인 상태면 플래그가 있어도 회원 주문으로 진행한다.
-  const isGuestMode = Boolean(location.state?.guestMode);
+  const isGuestMode = !preview && Boolean(location.state?.guestMode);
   const isGuestCheckout = isGuestMode && !isAuthenticated;
   // 진입 시점의 cart snapshot을 보관하고, 서버에서 fresh 가격/판매상태를 받아 덮어쓴다.
   // create_order RPC는 어차피 서버 가격으로 결제하므로, 표시 금액과 실제 결제 금액의
@@ -768,6 +786,7 @@ function PublicOrderPage() {
   const [orderItems, setOrderItems] = useState(initialOrderItems);
   const checkoutEntryRef = useRef(location.key);
   useEffect(() => {
+    if (preview) return;
     if (checkoutEntryRef.current !== location.key) {
       checkoutEntryRef.current = location.key;
       setOrderItems(initialOrderItems);
@@ -776,7 +795,7 @@ function PublicOrderPage() {
       return;
     }
     persistCheckoutItems(window.history, location.key, orderItems);
-  }, [location.key, initialOrderItems, orderItems]);
+  }, [preview, location.key, initialOrderItems, orderItems]);
   const [priceDriftWarning, setPriceDriftWarning] = useState(null);
 
   // 일성월심 앱 패키지가 담겨 있으면 앱 이용 안내(구매한 계정에만 등록, 환불 시 종료)
@@ -969,17 +988,17 @@ function PublicOrderPage() {
   // GA4 begin_checkout — 주문서 진입 1회 (진입 스냅샷 기준, drift 재검증 전)
   const beginCheckoutTrackedRef = useRef(false);
   useEffect(() => {
-    if (beginCheckoutTrackedRef.current) return;
+    if (preview || beginCheckoutTrackedRef.current) return;
     if (authLoading || (!isAuthenticated && !isGuestMode)) return;
     if (!orderItems || orderItems.length === 0) return;
     beginCheckoutTrackedRef.current = true;
     trackBeginCheckout(orderItems.map(toAnalyticsLine), checkoutContext());
-  }, [authLoading, isAuthenticated, isGuestMode, orderItems, checkoutContext]);
+  }, [preview, authLoading, isAuthenticated, isGuestMode, orderItems, checkoutContext]);
 
   // 가격 drift 검증: 진입 시 books 테이블에서 fresh 가격·status를 조회해 표시 금액을 동기화한다.
   // initialOrderItems가 바뀔 때만 한 번 fetch (재실행 방지).
   useEffect(() => {
-    if ((!isAuthenticated && !isGuestMode) || !initialOrderItems || initialOrderItems.length === 0) return;
+    if (preview || (!isAuthenticated && !isGuestMode) || !initialOrderItems || initialOrderItems.length === 0) return;
     let cancelled = false;
     (async () => {
       const bookIds = initialOrderItems
@@ -1054,7 +1073,7 @@ function PublicOrderPage() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, isGuestMode, initialOrderItems, checkoutContext]);
+  }, [preview, isAuthenticated, isGuestMode, initialOrderItems, checkoutContext]);
 
   useEffect(() => {
     if (!user) return;
@@ -1091,7 +1110,7 @@ function PublicOrderPage() {
   // 적용 가능한 쿠폰 fetch (실제 교재의 브랜드·과목 및 대상 금액 기준)
   useEffect(() => {
     setApplicableCoupons([]);
-    if (!user || !orderItems || orderItems.length === 0) return undefined;
+    if (preview || !user || !orderItems || orderItems.length === 0) return undefined;
     let cancelled = false;
     const subtotalForFetch = orderItems.reduce(
       (sum, i) => sum + (i.price ?? 0) * i.quantity,
@@ -1119,11 +1138,11 @@ function PublicOrderPage() {
     };
     void loadCoupons();
     return () => { cancelled = true; };
-  }, [user, orderItems, checkoutContext]);
+  }, [preview, user, orderItems, checkoutContext]);
 
   // 포인트 잔액 — 회원만 (게스트 주문은 사용 불가)
   useEffect(() => {
-    if (!user || isGuestCheckout) {
+    if (preview || !user || isGuestCheckout) {
       setPointBalance(0);
       setPointsToUse(0);
       return undefined;
@@ -1137,7 +1156,7 @@ function PublicOrderPage() {
     return () => {
       cancelled = true;
     };
-  }, [user, isGuestCheckout]);
+  }, [preview, user, isGuestCheckout]);
 
   // pricingRef를 최신 상태로 유지 — init effect가 deps 없이 초기 금액을 읽기 위함.
   useEffect(() => {
@@ -1149,7 +1168,7 @@ function PublicOrderPage() {
   //   async init이 경쟁(double render)하고 "결제 모듈을 불러오지 못했어요" 오류가 났다.
   //   금액 동기화는 아래 sync effect가 전담. init은 user에만 의존 + 동기 가드로 재진입 차단.
   useEffect(() => {
-    if (PG_PROVIDER !== "toss" || tossInitStartedRef.current) return;
+    if (preview || PG_PROVIDER !== "toss" || tossInitStartedRef.current) return;
     // 회원은 uid가 준비된 뒤 열고, 비회원(게스트 주문)은 ANONYMOUS로 바로 연다.
     if (!user?.id && !isGuestCheckout) return;
     tossInitStartedRef.current = true;
@@ -1184,7 +1203,7 @@ function PublicOrderPage() {
         }
       }
     })();
-  }, [user, isGuestCheckout, checkoutContext]);
+  }, [preview, user, isGuestCheckout, checkoutContext]);
 
   // 금액(쿠폰/배송비) 변동 시 결제위젯 금액 동기화
   useEffect(() => {
@@ -1197,9 +1216,9 @@ function PublicOrderPage() {
 
   // ── 나이스페이 SDK 사전 로드 — 제출 시점 지연을 줄인다 (실패해도 제출 시 재시도) ──
   useEffect(() => {
-    if (PG_PROVIDER !== "nicepay") return;
+    if (preview || PG_PROVIDER !== "nicepay") return;
     loadNicepaySdk().catch(() => {});
-  }, []);
+  }, [preview]);
 
   // ── GA4 노출 계측 (렌더 중이 아니라 effect에서, 값별 1회) ────────────────────
 
@@ -1216,7 +1235,7 @@ function PublicOrderPage() {
 
   // 무통장 안내 블록 + 환불계좌 폼 노출 (결제 수단을 계좌이체로 둔 사용자 수)
   useEffect(() => {
-    if (paymentMethod !== "bank_transfer") return;
+    if (preview || paymentMethod !== "bank_transfer") return;
     if (impressionGuardRef.current("bank_info_shown")) {
       trackEvent("bank_info_shown", {
         uiSurface: "order_form",
@@ -1227,7 +1246,7 @@ function PublicOrderPage() {
     if (impressionGuardRef.current("refund_account_form_shown")) {
       trackEvent("refund_account_form_shown", { ...checkoutContext() });
     }
-  }, [paymentMethod, analyticsPricing, checkoutContext]);
+  }, [preview, paymentMethod, analyticsPricing, checkoutContext]);
 
   // 도서산간 추가 배송비 안내 — 지역 라벨 단위 1회 (주소 변경 때마다 재발화 방지)
   useEffect(() => {
@@ -1431,7 +1450,7 @@ function PublicOrderPage() {
 
 
   const handleSubmit = async () => {
-    if (addingRecommendationRef.current) return;
+    if (preview || addingRecommendationRef.current) return;
     // 동기 ref 가드: 빠른 더블 클릭 시 첫 호출이 끝나기 전 두 번째 클릭 차단.
     // setState는 비동기라 isSubmitting state로는 race를 못 막는다.
     if (inFlightRef.current) return;
@@ -1848,7 +1867,7 @@ function PublicOrderPage() {
         <PublicSiteHeader />
 
         <ContentContainer as="section" className="order-content">
-          <h1 className="order-page__title">주문/결제</h1>
+          <h1 className="order-page__title">주문/결제{preview && " 미리보기"}</h1>
           {isGuestCheckout && guideVariant === "guide" && (
             <aside className="order-checkout-guide" aria-label="비회원 주문 안내">
               <strong>회원가입 없이 주문할 수 있어요</strong>
@@ -1889,7 +1908,7 @@ function PublicOrderPage() {
                 {hasAppPackage ? <AppPackageNotice className="order-section__app-notice" /> : null}
               </div>
 
-              <CheckoutRecommendations key={location.key} disabled={isSubmitting} onBusyChange={(busy) => {
+              {!preview && <CheckoutRecommendations key={location.key} disabled={isSubmitting} onBusyChange={(busy) => {
                 addingRecommendationRef.current = busy;
                 setAddingRecommendation(busy);
               }} items={orderItems} onAdd={(item) => {
@@ -1897,7 +1916,7 @@ function PublicOrderPage() {
                 setOrderItems((current) => current.some((existing) => String(existing.bookId) === String(item.bookId)) ? current : [...current, item]);
                 trackEvent("checkout_recommendation_add", { itemId: item.productId, value: item.price, ...checkoutContext() });
                 return true;
-              }} />
+              }} />}
 
               {/* 배송지 — 기본 배송지 카드 + 주소록 모달 (2026-07-12 UX 개편) */}
               <div className="order-section">
@@ -2052,7 +2071,7 @@ function PublicOrderPage() {
               </div>
 
               {/* 결제 수단 */}
-              <div className="order-section">
+              {!preview && <div className="order-section">
                 <h2 className="order-section__title">결제 수단</h2>
                 {PG_READY ? (
                   <>
@@ -2169,11 +2188,11 @@ function PublicOrderPage() {
                     </ul>
                   </div>
                 )}
-              </div>
+              </div>}
 
               {/* 환불 계좌 정보 — 무통장입금 결제 시 필수 입력 (2026-07-12 정책).
                   PG 결제는 원결제수단 자동 환불이라 미해당. 관리자 주문 상세에서 확인 가능. */}
-              {paymentMethod === "bank_transfer" && (
+              {!preview && paymentMethod === "bank_transfer" && (
                 <div className="order-section">
                   <h2 className="order-section__title">환불 계좌 정보</h2>
                   <p className="order-section__hint">
@@ -2380,7 +2399,7 @@ function PublicOrderPage() {
                 ) : null}
 
                 {/* P0-3: 동의 체크박스 3분리 — 주문 내용 / 자동 취소 / 환불 정책 */}
-                <div className="order-sidebar__agreements">
+                {!preview && <div className="order-sidebar__agreements">
                   <label className="order-sidebar__agreement-check order-sidebar__agreement-check--all">
                     <input
                       checked={
@@ -2493,19 +2512,19 @@ function PublicOrderPage() {
                     </span>
                   </label>
                   {renderFieldError("agreement_refund")}
-                </div>
+                </div>}
 
                 <button
                   className="order-sidebar__submit-btn"
                   disabled={
-                    isSubmitting || addingRecommendation ||
+                    preview || isSubmitting || addingRecommendation ||
                     !requiredAgreementsOk ||
                     (isPg && PG_PROVIDER === "toss" && !tossWidgetReady)
                   }
                   onClick={() => handleSubmit()}
                   type="button"
                 >
-                  {isSubmitting ? "주문 처리 중…" : `${formatCurrency(totalAmount)} 결제하기`}
+                  {preview ? "상품 등록 후 결제 가능" : isSubmitting ? "주문 처리 중…" : `${formatCurrency(totalAmount)} 결제하기`}
                 </button>
               </div>
             </div>

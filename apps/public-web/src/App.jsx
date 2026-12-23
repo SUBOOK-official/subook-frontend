@@ -8,6 +8,16 @@ import { isMypageDemoLocation } from "./lib/publicMypageDemo.js";
 // 주문서 도착 시점엔 진입 파라미터가 이미 사라져 있기 때문 (side-effect import).
 import "./lib/pgReviewMode";
 
+// 새로고침 시에만 섹션 주소를 비우고 최초 방문과 메뉴 이동은 그대로 둔다.
+if (
+  typeof window !== "undefined" &&
+  window.location.pathname === "/ilseong-wolsim" &&
+  window.location.hash &&
+  window.performance.getEntriesByType("navigation")[0]?.type === "reload"
+) {
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+}
+
 const PublicAuthCallbackPage = lazy(() => import("./pages/PublicAuthCallbackPage"));
 const PublicB2bPage = lazy(() => import("./pages/PublicB2bPage"));
 const PublicCatalogPage = lazy(() => import("./pages/PublicCatalogPage"));
@@ -17,6 +27,7 @@ const PublicForgotPasswordPage = lazy(() => import("./pages/PublicForgotPassword
 const PublicGuestOrderLookupPage = lazy(() => import("./pages/PublicGuestOrderLookupPage"));
 const PublicThemePage = lazy(() => import("./pages/PublicThemePage"));
 const PublicHomePage = lazy(() => import("./pages/PublicHomePage"));
+const PublicIlseongWolsimPage = lazy(() => import("./pages/PublicIlseongWolsimPage"));
 const PublicJeonilEventPage = lazy(() => import("./pages/PublicJeonilEventPage"));
 const PublicKakaoCouponPage = lazy(() => import("./pages/PublicKakaoCouponPage"));
 const PublicInvitePage = lazy(() => import("./pages/PublicInvitePage"));
@@ -166,6 +177,7 @@ function App() {
           <Route element={<PublicFaqPage />} path="/faq" />
           <Route element={<PublicForgotPasswordPage />} path="/forgot-password" />
           <Route element={<PublicHomePage />} path="/" />
+          <Route element={<PublicIlseongWolsimPage />} path="/ilseong-wolsim" />
           <Route element={<PublicThemePage />} path="/themes/:themeId" />
           <Route element={<PublicJeonilEventPage />} path="/event/jeon-il" />
           <Route element={<PublicLoginPage />} path="/login" />

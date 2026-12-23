@@ -1,0 +1,72 @@
+@property --iw-read {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: true;
+}
+
+.ilseong-photo {
+  display: block;
+  overflow: hidden;
+}
+
+.ilseong-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* 고정된 프레임 안에서 사진이 로드되고 화면에 들어온 뒤 한 번만 재생한다. */
+  .ilseong-photo:is(:not(.is-visible), [data-loaded="false"]) > * {
+    opacity: var(--photo-start-opacity, 0.35);
+    transform: scale(1.09);
+  }
+
+  .ilseong-photo.is-visible[data-loaded="true"] > * {
+    transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+  }
+
+  .ilseong-page [data-rise] {
+    opacity: calc(0.32 + 0.68 * var(--iw-rise, 1));
+    translate: 0 calc(4cqw * (1 - var(--iw-rise, 1)));
+    transition: opacity 340ms ease-out, translate 420ms ease-out;
+  }
+
+  /* 빠르게 스크롤해도 문단 안의 강조가 순서대로 이어진다. */
+  @supports (background-clip: text) and (-webkit-text-fill-color: transparent) {
+    .ilseong-page [data-read] {
+      transition: --iw-read 440ms ease-out;
+    }
+
+    .ilseong-page [data-read] .ilseong-ink {
+      --iw-ink-start: calc(var(--iw-index, 0) * var(--iw-step, 1));
+      --iw-ink-stop: clamp(0%, (var(--iw-read, 0) - var(--iw-ink-start)) * 100%, 100%);
+      background-image:
+        linear-gradient(to right, var(--ink-text, white) var(--iw-ink-stop), currentColor var(--iw-ink-stop)),
+        linear-gradient(to right, var(--ink-paper, var(--bright-pink)) var(--iw-ink-stop), transparent var(--iw-ink-stop));
+      background-clip: text, border-box;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .ilseong-page .ilseong-ink::selection {
+      -webkit-text-fill-color: HighlightText;
+      background: Highlight;
+    }
+  }
+
+  .ilseong-story, .ilseong-questions {
+    --ink-paper: #254ca4;
+  }
+
+  .ilseong-authors {
+    --ink-paper: #ffc3da;
+    --ink-text: var(--navy);
+  }
+}
+
+@media (forced-colors: active) {
+  .ilseong-page [data-read] .ilseong-ink {
+    -webkit-text-fill-color: currentColor;
+  }
+}
