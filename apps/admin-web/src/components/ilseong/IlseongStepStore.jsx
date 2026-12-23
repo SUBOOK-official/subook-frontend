@@ -563,7 +563,7 @@ function CheckLine({ ok, children }) {
 export function SellStep({ series, progress, sales, onChanged }) {
   const { confirm, toast } = useIlseongFeedback();
   const { stock, error: stockError, reload: reloadStock } = useStoreStock(progress.store);
-  const { rules, loaded: rulesLoaded } = useTaxRules(progress.store);
+  const { rules, loaded: rulesLoaded, error: rulesError } = useTaxRules(progress.store);
   const [guide, setGuide] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -590,10 +590,11 @@ export function SellStep({ series, progress, sales, onChanged }) {
   }
   const { counts } = progress;
   const waiting = counts.total - counts.ready;
-  // 과세·면세 원가를 넣지 않은 상품은 결제액 전부가 면세로 처리된다 — 막지는 않고 시작 전에 알린다
+  // 과세·면세 원가를 넣지 않은 상품은 결제액 전부가 면세로 처리된다 — 굿즈가 든 세트가 그렇게 팔리지 않게, 원가를 넣어야 시작할 수 있다
   const mainRule = main ? rules[main.product_id] : null;
   const mainSplit = mainRule && mainStock ? taxSplitOf({ price: mainStock.price, ...mainRule }) : null;
   const noTaxRule = progress.store.filter((item) => rulesLoaded && !rules[item.product_id]);
+  const taxReady = rulesLoaded && !hidden.some((item) => !rules[item.product_id]);
 
   const run = async (work, done) => {
     if (busy) return;
@@ -614,7 +615,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
     const ok = await confirm({
       title: `${series.name} 판매를 시작할까요?`,
       message:
-        `수북 사이트에 바로 보이고 살 수 있게 돼요. 결제가 확인되면 산 사람의 앱에 교재가 등록되고 안내 알림톡이 나가요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}${noTaxRule.length > 0 ? "\n\n과세·면세 원가를 넣지 않은 상품은 결제액 전부가 면세로 처리돼요. 굿즈가 든 세트라면 3단계에서 먼저 넣어 주세요." : ""}`,
+        `수북 사이트에 바로 보이고 살 수 있게 돼요. 결제가 확인되면 산 사람의 앱에 교재가 등록되고 안내 알림톡이 나가요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}`,
       confirm: "판매 시작",
     });
     if (ok) await run(() => startSelling({ productIds: hidden.map((item) => item.product_id), salesEnabled }), "판매를 시작했어요");
@@ -635,7 +636,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
 
   return (
     <div className="space-y-4">
-      <ErrorNote error={error ?? stockError} />
+      <ErrorNote error={error ?? stockError ?? rulesError} />
       <ul className="space-y-2.5">
         <CheckLine ok={counts.ready > 0}>
           {counts.ready === 0
@@ -652,10 +653,13 @@ export function SellStep({ series, progress, sales, onChanged }) {
           </CheckLine>
         ) : null}
         {main && rulesLoaded ? (
-          <CheckLine ok={Boolean(mainRule)}>
-            {mainRule
+          <CheckLine ok={noTaxRule.length === 0}>
+            {noTaxRule.length === 0
               ? <>과세·면세 원가를 넣었어요{mainSplit ? <> · <TaxSplitText split={mainSplit} /></> : null}</>
-              : "과세·면세 원가를 넣지 않았어요. 이대로 팔면 결제액 전부가 면세로 처리돼요. 굿즈가 든 세트는 3단계에서 넣어 주세요."}
+              : <>
+                  <strong className="font-semibold">{noTaxRule.map((item) => item.title).join(", ")}</strong>에 과세·면세 원가를 넣지 않았어요.
+                  3단계 [과세·면세 원가 넣기]에서 넣어야 판매를 시작할 수 있어요.
+                </>}
           </CheckLine>
         ) : null}
         {blockers.map((blocker) => (
@@ -684,7 +688,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
             </a>
           ) : null}
           {hidden.length > 0 ? (
-            <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={busy} onClick={() => void start()} type="button">숨겨진 상품 {hidden.length}개도 판매 시작</button>
+            <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={busy || !taxReady} onClick={() => void start()} type="button">숨겨진 상품 {hidden.length}개도 판매 시작</button>
           ) : null}
           <button className={`btn-danger-weak ${SMALL_BUTTON}`} disabled={busy} onClick={() => void stop()} type="button">
             {busy ? <BusyText>처리 중</BusyText> : "판매 중지"}
@@ -692,10 +696,10 @@ export function SellStep({ series, progress, sales, onChanged }) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn-primary !w-auto !px-6" disabled={busy || blockers.length > 0 || !sales || !mainStock} onClick={() => void start()} type="button">
+          <button className="btn-primary !w-auto !px-6" disabled={busy || blockers.length > 0 || !sales || !mainStock || !taxReady} onClick={() => void start()} type="button">
             {busy ? <BusyText>시작하는 중</BusyText> : "판매 시작"}
           </button>
-          {blockers.length > 0 ? <span className="text-sm text-slate-500">위의 표시된 것을 먼저 풀어야 시작할 수 있어요.</span> : null}
+          {blockers.length > 0 || (rulesLoaded && !taxReady) ? <span className="text-sm text-slate-500">위의 표시된 것을 먼저 풀어야 시작할 수 있어요.</span> : null}
         </div>
       )}
     </div>

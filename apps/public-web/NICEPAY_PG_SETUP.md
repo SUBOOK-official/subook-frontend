@@ -133,6 +133,7 @@ admin을 먼저 바꾸는 이유: public을 먼저 바꾸면 새 계약 결제�
 | 환불 | 금액 지정 취소에 `taxFreeAmt`(이번 취소액 중 면세 금액) 전달, 누계는 `orders.refunded_tax_free_amount` | admin `api/admin/payment-cancel.js`, DB `admin_get_refund_tax_free` |
 
 - 상품별 과세·면세 원가는 `product_tax_rules`에 둔다(`admin_set_product_tax_rule`). 규칙이 없는 상품은 전액 면세.
+  넣는 곳: 어드민 「일성월심 앱 › 학습지 › 3단계 판매 상품」의 [과세·면세 원가 넣기]. 원가를 넣지 않은 상품은 4단계 [판매 시작]이 눌리지 않는다(굿즈가 없는 상품은 굿즈 원가 0).
 - 승인 API 응답에는 카드 결제의 면세 금액이 돌아오지 않는다. 그래서 `mallReserved`로 "보낸 값"을 남긴다.
   `mallReserved`는 큰따옴표를 쓸 수 없어 JSON이 아니다. 형식을 바꾸면 클라이언트와 DB 정규식을 같이 바꾼다.
 - `pg_tax_free_amount`가 비어 있는 주문(면세 금액을 보내지 않은 결제)의 환불은 이전과 같게 금액만 보낸다.
