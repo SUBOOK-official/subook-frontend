@@ -63,11 +63,14 @@ test("나이스페이 4,000원 부분환불 후 7,000원 잔액 취소·잠긴 �
             return Response.json({ refund_amount: 7000, already_completed: alreadyCompleted });
           }
           if (path.endsWith("/admin_flag_return_refund") || path.endsWith("/notify_ops_slack")) return Response.json(null);
+          // 결제창에 면세 금액을 보내지 않은 결제 — 취소 요청에도 붙지 않는다
+          if (path.endsWith("/admin_get_refund_tax_free")) return Response.json({ pg_tax_free_amount: null, refund_tax_free_amount: null });
         }
         if (url.hostname === "pg.invalid") {
           if (path.endsWith("/cancel")) {
             cancelCount += 1;
             assert.equal(body.cancelAmt, 7000, "기환불 주문은 잔액 전체라도 cancelAmt 필수");
+            assert.equal(body.taxFreeAmt, undefined, "면세 금액을 보내지 않은 결제에는 붙이지 않는다");
             if (scenario.timeout) throw new DOMException("Mock timeout", "AbortError");
             if (scenario.usedOrderId && (cancelCount === 1 || scenario.alwaysUsed)) {
               if (scenario.drift) balance = 6000;

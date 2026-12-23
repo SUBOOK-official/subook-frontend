@@ -88,6 +88,7 @@ test("나이스페이 계약이 둘일 때 환불은 결제를 승인한 계약�
           if (path === "/auth/v1/user") return Response.json({ id: "00000000-0000-4000-8000-000000000099" });
           if (path.endsWith("/is_admin_user")) return Response.json(true);
           if (path.endsWith("/admin_assert_legacy_refund_allowed")) return Response.json(null);
+          if (path.endsWith("/admin_get_refund_tax_free")) return Response.json({ pg_tax_free_amount: null, refund_tax_free_amount: null });
           if (path === "/rest/v1/orders") return Response.json(order);
           if (path.endsWith("/admin_refund_order_items")) {
             if (body.p_validate_only) {

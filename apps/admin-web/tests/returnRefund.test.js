@@ -111,6 +111,8 @@ test("실제 API 진입점: 구버전 요청 차단, 입력 금액 변조 무시
         if(path.endsWith('/admin_assert_legacy_refund_allowed'))return Response.json({message:'RETURN_INSPECTION_REQUIRED',code:'P0001'},{status:400});
         if(path.endsWith('/admin_claim_return_refund'))return Response.json(value);
         if(path.endsWith('/admin_complete_return_refund'))return Response.json({refund_amount:value.refund_amount});
+        // 금액 지정 취소 전에 이번 취소액 중 면세 금액을 묻는다 — 면세 금액을 보내지 않은 결제로 응답
+        if(path.endsWith('/admin_get_refund_tax_free'))return Response.json({pg_tax_free_amount:null,refund_tax_free_amount:null});
         throw new Error(`예상 밖 DB 요청: ${path}`);
       }
       if(!['pg.example','api.tosspayments.com'].includes(url.hostname))throw new Error('외부 네트워크 요청 차단');
@@ -132,5 +134,11 @@ test("실제 API 진입점: 구버전 요청 차단, 입력 금액 변조 무시
     const cancelCalls=calls.filter(c=>c.path.endsWith('/cancel'));assert.equal(cancelCalls.length,1);
     assert.equal(cancelCalls[0].body[scenario.provider==='nicepay'?'cancelAmt':'cancelAmount'],scenario.full?undefined:17000);
     assert.equal(calls.at(-1).path,'/rest/v1/rpc/admin_complete_return_refund');
+    // 면세 금액도 요청 본문이 아니라 서버가 잠근 환불 건(품목·금액)으로 묻는다. 최초 전액취소·토스는 묻지 않는다.
+    const taxFreeLookups=calls.filter(c=>c.path.endsWith('/admin_get_refund_tax_free'));
+    if(scenario.provider==='nicepay'&&!scenario.full){
+      assert.deepEqual(taxFreeLookups.map(c=>c.body),[{p_order_id:value.order.id,p_order_item_ids:value.item_ids,p_refund_amount:17000}]);
+      assert.equal(cancelCalls[0].body.taxFreeAmt,undefined);
+    }else assert.equal(taxFreeLookups.length,0);
   }
 });
