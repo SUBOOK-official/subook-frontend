@@ -4,7 +4,7 @@
 }
 
 .ilseong-recommend .ilseong-heading mark {
-  background: linear-gradient(transparent 55%, var(--bright-pink) 55% 96%, transparent 96%);
+  background: linear-gradient(transparent 40%, #ffd9eb 40% 78%, transparent 78%);
   color: inherit;
 }
 
