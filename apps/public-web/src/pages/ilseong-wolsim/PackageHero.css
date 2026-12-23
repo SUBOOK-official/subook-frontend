@@ -3,9 +3,10 @@
   --available: calc(100svh - 60px - var(--buy-height) - var(--buy-inset));
   --frame: clamp(140cqw, var(--available) + 2.5cqw, 187cqw);
   --offset: min(0px, (var(--frame) - 177.4cqw) * 0.55);
-  /* 구매 바 위 문의 버튼(60px)과 여백(20px)을 남기고 배지와 전체샷을 배치한다. */
-  --badge-top: calc(67.5cqw + var(--offset) * 0.74);
-  --product-space: clamp(57cqw, var(--available) - var(--badge-top) - 80px, 100cqw);
+  --content-offset: calc(var(--offset) * 0.74 + 5cqw);
+  /* 구매 바 위 문의 버튼(60px)을 피하면서 배지와 전체샷을 배치한다. */
+  --badge-top: calc(67.5cqw + var(--content-offset));
+  --product-space: clamp(57cqw, var(--available) - var(--badge-top) - 60px, 100cqw);
   --badge-size: min(26.3cqw, var(--product-space) * 0.29);
   --package-top: calc(var(--badge-top) + var(--badge-size) * 0.75);
   --package-height: min(var(--product-space) - var(--badge-size) + 2cqw, 94cqw * 883 / 1350);
@@ -78,7 +79,7 @@
 }
 
 .ilseong-hero h1 {
-  top: calc(var(--section-inset) + var(--offset) * 0.74);
+  top: calc(var(--section-inset) + var(--content-offset));
   display: grid;
   justify-items: center;
   gap: 2.56cqw;
@@ -109,7 +110,7 @@
 .ilseong-hero__name::before {
   content: "";
   background: url("../../assets/ilseong-wolsim/intro/glitter.webp") -5.484cqw -17.55cqw / 95.97cqw auto no-repeat;
-  filter: saturate(2.5) brightness(0.9) contrast(1.25);
+  filter: saturate(2) brightness(0.93) contrast(1.2);
 }
 
 .ilseong-hero__reading,
@@ -120,7 +121,7 @@
 }
 
 .ilseong-hero p {
-  top: calc(54.58cqw + var(--offset) * 0.74);
+  top: calc(54.58cqw + var(--content-offset));
   color: white;
   font-family: var(--subtitle-font);
   font-size: 4.65cqw;
@@ -243,7 +244,7 @@
   z-index: 1;
   width: var(--badge-size);
   aspect-ratio: 526 / 520;
-  color: #48a8ff;
+  color: var(--bright-pink);
   font-size: calc(var(--badge-size) * 0.171);
   line-height: 1;
 }

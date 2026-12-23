@@ -32,6 +32,8 @@
 }
 
 .ilseong-recommend__books {
+  z-index: 1;
+  translate: 0 2cqw;
   width: 35cqw;
   aspect-ratio: 1472 / 1005;
   background: url("../../assets/ilseong-wolsim/recommend-three.webp") center / contain no-repeat;

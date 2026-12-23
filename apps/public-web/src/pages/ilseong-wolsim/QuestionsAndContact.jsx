@@ -1,4 +1,4 @@
-import { PlusIcon } from "../../components/icons";
+import { ChevronRightIcon } from "../../components/icons";
 import { KAKAO_CHANNEL_URL } from "../../lib/supportChannels";
 import { faqGroups } from "./faqGroups";
 import SectionTitle from "./SectionTitle";
@@ -20,7 +20,7 @@ export function KakaoContact() {
 export function Questions() {
   return (
     <section aria-labelledby="faq-title" className="ilseong-section ilseong-faq" id="faq">
-      <SectionTitle id="faq-title">자주 묻는 질문</SectionTitle>
+      <SectionTitle id="faq-title" rise={false}>자주 묻는 질문</SectionTitle>
       {faqGroups.map(({ title, questions }, index) => (
         <div className="ilseong-faq__list" key={title}>
           <h3>{index + 1}. {title}</h3>
@@ -29,7 +29,7 @@ export function Questions() {
               <summary>
                 <span aria-hidden="true">Q</span>
                 {question}
-                <PlusIcon size={18} />
+                <ChevronRightIcon size={18} />
               </summary>
               {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </details>

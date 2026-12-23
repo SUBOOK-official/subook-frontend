@@ -51,9 +51,9 @@
 }
 
 .ilseong-faq summary span { font-size: var(--label-size); }
-.ilseong-faq summary svg { justify-self: center; }
+.ilseong-faq summary svg { justify-self: center; rotate: 90deg; }
 .ilseong-faq summary::-webkit-details-marker { display: none; }
-.ilseong-faq [open] svg { rotate: 45deg; }
+.ilseong-faq details[open] summary svg { rotate: -90deg; }
 
 .ilseong-faq details p {
   margin: 0 4cqw 3.25cqw 5.5cqw;

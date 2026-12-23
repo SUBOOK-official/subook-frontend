@@ -32,6 +32,7 @@
 
 .ilseong-goods__guide {
   display: grid;
+  grid-auto-rows: 1fr;
   gap: 2cqw;
   margin-top: var(--block-gap);
   padding-bottom: 3cqw;
@@ -40,22 +41,22 @@
 
 .ilseong-goods__guide li {
   display: grid;
-  grid-template-columns: 24.5cqw minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  gap: 1.75cqw 3.3cqw;
+  grid-template-columns: 25.5cqw minmax(0, 1fr);
+  gap: 3.5cqw;
   background: white;
   border-radius: 3cqw;
-  padding: 3cqw;
+  padding: 3.5cqw;
   color: var(--muted);
 }
 
-.ilseong-goods__guide li > div {
-  grid-area: 1 / 2 / 3 / 3;
-  align-self: center;
+.ilseong-goods__guide p {
+  text-wrap: balance;
 }
 
 .ilseong-goods__guide .ilseong-photo {
-  min-height: 21cqw;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 2cqw;
 }
 
@@ -65,18 +66,17 @@
 .ilseong-goods__step {
   display: flex;
   align-items: baseline;
-  gap: 1cqw;
+  gap: 0.8cqw;
   width: fit-content;
-  margin-top: 0.9cqw;
-  color: var(--bright-pink);
+  color: #ff579f;
   font-family: var(--title-font);
-  font-size: 3.7cqw;
+  font-size: 3.3cqw;
   font-weight: 800;
   line-height: 1;
 }
 
 .ilseong-goods__step strong {
-  font-size: 6.6cqw;
+  font-size: 5.2cqw;
   font-weight: inherit;
 }
 
@@ -116,8 +116,9 @@
 }
 
 .ilseong-goods__guide h3 {
-  margin: 0 0 2cqw;
+  margin: 1.2cqw 0;
   font-size: var(--label-size);
+  line-height: 1.3;
   color: var(--navy);
   font-weight: 700;
 }

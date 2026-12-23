@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import "./scrollMotion.css";
 
 const clamp = (n) => Math.max(0, Math.min(1, n));
-const highlightDistance = 140;
+const highlightDistance = 125;
 
 export function useScrollMotion() {
   const root = useRef(null);
@@ -25,7 +25,7 @@ export function useScrollMotion() {
           node.style.setProperty("--iw-rise", progress.toFixed(3));
           continue;
         }
-        // 각 문구는 140px에 걸쳐 채우고, 긴 목록은 마지막 줄이 화면을 벗어나기 전에 시작하도록 간격만 줄인다.
+        // 긴 목록은 마지막 줄이 화면을 벗어나기 전에 시작하도록 강조 간격을 줄인다.
         const start = vh * 0.72;
         if (count > 1) {
           const available = start - vh * 0.16 + rect.height - highlightDistance;

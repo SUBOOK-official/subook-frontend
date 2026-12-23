@@ -36,7 +36,7 @@
   /* 빠르게 스크롤해도 문단 안의 강조가 순서대로 이어진다. */
   @supports (background-clip: text) and (-webkit-text-fill-color: transparent) {
     .ilseong-page [data-read] {
-      transition: --iw-read 440ms ease-out;
+      transition: --iw-read 380ms ease-out;
     }
 
     .ilseong-page [data-read] .ilseong-ink {

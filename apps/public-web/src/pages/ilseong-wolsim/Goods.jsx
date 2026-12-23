@@ -37,11 +37,11 @@ export default function Goods({ item, onSelect }) {
       <ol className="ilseong-goods__guide">
         {steps.map(([photo, title, text], i) => (
           <li key={title} style={{ "--step-index": i }}>
-            <span className="ilseong-goods__step">STEP <strong>0{i + 1}</strong></span>
             <PhotoFrame>
               <img alt="" loading="lazy" src={photo} />
             </PhotoFrame>
             <div>
+              <span className="ilseong-goods__step">STEP <strong>0{i + 1}</strong></span>
               <h3>{title}</h3>
               <p>{text}</p>
             </div>
