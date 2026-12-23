@@ -87,7 +87,7 @@
 
 .ilseong-hero__reading {
   color: white;
-  font-size: 9.4cqw;
+  font-size: 8.9cqw;
   line-height: 1;
   text-shadow: 0 0.42cqw 1cqw rgb(53 64 148 / 55%);
 }
@@ -110,7 +110,7 @@
 .ilseong-hero__name::before {
   content: "";
   background: url("../../assets/ilseong-wolsim/intro/glitter.webp") -5.484cqw -17.55cqw / 95.97cqw auto no-repeat;
-  filter: saturate(2) brightness(0.93) contrast(1.2);
+  filter: saturate(1.55) brightness(0.96) contrast(1.12);
 }
 
 .ilseong-hero__reading,
