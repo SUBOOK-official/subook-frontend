@@ -85,3 +85,28 @@
 }
 
 .ilseong-contact:active { transform: scale(0.96); }
+
+@media (min-width: 600px) {
+  .ilseong-faq__list { max-width: 1040px; }
+  .ilseong-faq__list h3 { font-size: clamp(22px, 2cqw, 26px); margin-bottom: 16px; }
+  .ilseong-faq summary {
+    grid-template-columns: 24px 1fr 32px;
+    min-height: 62px;
+    padding-block: 15px;
+    gap: 10px;
+    font-size: clamp(16px, 1.45cqw, 18px);
+  }
+  .ilseong-faq summary span { font-size: 20px; }
+  .ilseong-faq details p { margin: 0 38px 22px 34px; font-size: 16px; }
+  .ilseong-faq details p + p { margin-top: -12px; }
+}
+
+@media (min-width: 960px) {
+  .ilseong-faq__list {
+    display: grid;
+    grid-template-columns: 24% minmax(0, 1fr);
+    column-gap: 4%;
+  }
+  .ilseong-faq__list h3 { padding-top: 16px; }
+  .ilseong-faq details { grid-column: 2; }
+}

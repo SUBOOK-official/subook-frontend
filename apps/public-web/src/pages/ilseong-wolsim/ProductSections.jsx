@@ -83,7 +83,7 @@ function BookPreview({ subject }) {
       {open && (
         <DetailDialog title={title} onClose={() => setOpen(false)}>
           {controls}
-          {pages}
+          <div className="ilseong-samples__pages">{pages}</div>
         </DetailDialog>
       )}
     </div>
@@ -120,7 +120,6 @@ function Curriculum({ selected, onSelect }) {
 
 function ExamQuestions() {
   const [selected, setSelected] = useState("korean");
-  const [open, setOpen] = useState(false);
   const question = questions[selected];
   const title = `${subjects[selected].label} 8주차 ${question.page}쪽`;
 
@@ -143,14 +142,9 @@ function ExamQuestions() {
       </div>
       <div className="ilseong-question">
         <h3 aria-live="polite">{title}</h3>
-        <button
-          aria-haspopup="dialog"
-          aria-label={`${title} 문항 확대`}
-          onClick={() => setOpen(true)}
-          type="button"
-        >
+        <figure>
           <img alt={`${title} 융합형 문항`} key={selected} loading="lazy" src={question.image} />
-        </button>
+        </figure>
       </div>
       <p className="ilseong-question__summary" aria-live="polite">
         {question.connections.map(([subject, detail], index) => (
@@ -159,11 +153,6 @@ function ExamQuestions() {
           </Fragment>
         ))}
       </p>
-      {open && (
-        <DetailDialog title={title} onClose={() => setOpen(false)}>
-          <img alt={question.connections.map(([subject, detail]) => subject + detail).join(" ")} src={question.image} />
-        </DetailDialog>
-      )}
     </section>
   );
 }

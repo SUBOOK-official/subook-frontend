@@ -253,3 +253,52 @@
   margin-top: 8px;
   color: var(--muted);
 }
+
+@media (min-width: 600px) {
+  .ilseong-order .ilseong-heading { font-size: clamp(54px, 6.2cqw, 80px); }
+  .ilseong-order .ilseong-heading__label { margin-bottom: 14px; }
+  .ilseong-order__card { width: min(90%, 620px); }
+  .ilseong-order__photo { padding: 32px 14px; border-radius: 24px 24px 0 0; }
+  .ilseong-order__items { padding: 32px 20px 32px 40px; font-size: var(--body-size); }
+  .ilseong-order__items li + li { margin-top: 9px; }
+  .ilseong-order__items p { margin: 3px 0 0; font-size: 15px; }
+  .ilseong-order__offer { padding: 26px; border-radius: 0 0 24px 24px; }
+  .ilseong-order__price { gap: 10px; margin: 0 4px 20px; font-size: 18px; }
+  .ilseong-order__price p { margin-block: 6px; font-size: 15px; }
+  .ilseong-order__price s { margin-left: 8px; }
+  .ilseong-order__price strong { font-size: 38px; }
+  .ilseong-action, .ilseong-order__offer > .ilseong-action { min-height: 60px; gap: 14px; border-radius: 14px; font-size: 20px; }
+  .ilseong-inquiry, .ilseong-inquiry__option { font-size: 16px; }
+  .ilseong-detail:has(.ilseong-inquiry) { width: 520px; }
+}
+
+@media (min-width: 900px) {
+  .ilseong-order {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 5%;
+    padding-inline: var(--gutter);
+  }
+  .ilseong-order .ilseong-heading {
+    grid-area: 1 / 1;
+    margin-bottom: 28px;
+    font-size: clamp(44px, 5cqw, 68px);
+  }
+  .ilseong-order__card { display: contents; }
+  .ilseong-order__photo {
+    grid-area: 2 / 1 / 4;
+    display: grid;
+    align-items: center;
+    border-radius: 24px;
+    background: radial-gradient(ellipse at center, white, #ffdeee);
+    padding: 16px;
+  }
+  .ilseong-order__items {
+    grid-area: 1 / 2 / 3;
+    padding: 0 0 22px 22px;
+    font-size: clamp(16px, 1.4cqw, 18px);
+  }
+  .ilseong-order__offer { grid-area: 3 / 2; padding: 20px; border-radius: 20px; }
+  .ilseong-order__price strong { font-size: 34px; }
+}

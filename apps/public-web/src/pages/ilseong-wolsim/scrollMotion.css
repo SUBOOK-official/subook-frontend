@@ -29,7 +29,7 @@
 
   .ilseong-page [data-rise] {
     opacity: calc(0.32 + 0.68 * var(--iw-rise, 1));
-    translate: 0 calc(4cqw * (1 - var(--iw-rise, 1)));
+    translate: 0 calc(min(4cqw, 22px) * (1 - var(--iw-rise, 1)));
     transition: opacity 340ms ease-out, translate 420ms ease-out;
   }
 
@@ -42,9 +42,10 @@
     .ilseong-page [data-read] .ilseong-ink {
       --iw-ink-start: calc(var(--iw-index, 0) * var(--iw-step, 1));
       --iw-ink-stop: clamp(0%, (var(--iw-read, 0) - var(--iw-ink-start)) * 100%, 100%);
-      background-image:
+      /* 글자색은 전체에 칠하고 뒤의 강조색만 글자 높이에 맞춘다. */
+      background:
         linear-gradient(to right, var(--ink-text, white) var(--iw-ink-stop), currentColor var(--iw-ink-stop)),
-        linear-gradient(to right, var(--ink-paper, var(--bright-pink)) var(--iw-ink-stop), transparent var(--iw-ink-stop));
+        linear-gradient(to right, var(--ink-paper, var(--bright-pink)) var(--iw-ink-stop), var(--mark-color, transparent) var(--iw-ink-stop)) var(--iw-mark-band);
       background-clip: text, border-box;
       -webkit-text-fill-color: transparent;
     }

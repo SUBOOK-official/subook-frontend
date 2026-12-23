@@ -36,10 +36,14 @@ const menuItems = [
   ["curriculum", "학습지 미리보기"],
   ["highlights", "학습 후기"],
   ["goods", "학습 굿즈"],
-  ["order", "구매하기"],
   ["reviews", "구매 후기"],
   ["faq", "FAQ"],
+  ["order", "구매하기"],
 ];
+
+const saleNotice = (
+  <><span aria-hidden="true">🔥</span> 한정 할인 판매 중 <span aria-hidden="true">🔥</span></>
+);
 
 function IlseongHeader() {
   const [open, setOpen] = useState(false);
@@ -48,11 +52,10 @@ function IlseongHeader() {
   const toggleRef = useRef(null);
 
   useEffect(() => {
-    if (open) return;
-
-    const headerHeight = headerRef.current.offsetHeight;
+    const wide = window.matchMedia("(min-width: 1024px)");
     let lastY = window.scrollY;
     const onScroll = () => {
+      const headerHeight = headerRef.current.offsetHeight;
       // 모바일에서 화면 끝의 탄성 스크롤과 작은 손떨림은 방향 전환에서 제외한다.
       const maxY = document.documentElement.scrollHeight - window.innerHeight;
       const y = Math.max(0, Math.min(window.scrollY, maxY));
@@ -61,8 +64,19 @@ function IlseongHeader() {
       lastY = y;
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    function syncLayout() {
+      lastY = window.scrollY;
+      setHidden(false);
+      if (wide.matches) setOpen(false);
+      window.removeEventListener("scroll", onScroll);
+      if (!wide.matches && !open) window.addEventListener("scroll", onScroll, { passive: true });
+    }
+    syncLayout();
+    wide.addEventListener("change", syncLayout);
+    return () => {
+      wide.removeEventListener("change", syncLayout);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -96,6 +110,7 @@ function IlseongHeader() {
       <a aria-label="수북 맨 위로" className="public-brand h-11" href="#top" onClick={() => setOpen(false)}>
         <img alt="수북 SUBOOK" className="public-brand__logo" src={brandLogoImage} />
       </a>
+      <a className="ilseong-header__quick-buy" href="#order" onClick={() => setOpen(false)}>구매하기</a>
       <button
         aria-controls="ilseong-menu"
         aria-expanded={open}
@@ -107,7 +122,7 @@ function IlseongHeader() {
       >
         {open ? <CloseIcon size={28} /> : <span aria-hidden="true" className="ilseong-header__bars" />}
       </button>
-      <nav aria-label="상세페이지 메뉴" className="ilseong-header__menu" hidden={!open} id="ilseong-menu">
+      <nav aria-label="상세페이지 메뉴" className="ilseong-header__menu" data-open={open} id="ilseong-menu">
         {menuItems.map(([id, title]) => (
           <a href={`#${id}`} key={id} onClick={() => setOpen(false)}>{title}</a>
         ))}
@@ -387,9 +402,7 @@ function PurchaseBar() {
       <aside aria-label="일성월심 구매 및 문의" className="ilseong-buy">
         <div className="ilseong-buy__copy">
           <strong className="ilseong-buy__title">2028 수능 스타트 패키지 ‘일성월심’</strong>
-          <strong className="ilseong-buy__sale">
-            <span aria-hidden="true">🔥</span> 한정 할인 판매 중 <span aria-hidden="true">🔥</span>
-          </strong>
+          <strong className="ilseong-buy__sale">{saleNotice}</strong>
         </div>
         <a className="ilseong-buy__button" href="#order">구매하기</a>
         <KakaoContact />
@@ -417,9 +430,9 @@ export default function PublicIlseongWolsimPage() {
 
   return (
     <PublicPageFrame>
-      <div className="ilseong-page mx-auto w-full max-w-[430px]" id="top" ref={pageRef}>
+      <div className="ilseong-page" id="top" ref={pageRef}>
         <IlseongHeader />
-        <PackageHero />
+        <PackageHero saleNotice={saleNotice} />
         <MentoringCoupon />
         <SuccessStory />
         <LearningReviews />

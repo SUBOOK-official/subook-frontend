@@ -57,20 +57,22 @@ export default function AppPreview({ onChooseBook }) {
           <span className="ilseong-ink">전 과목 PDF 파일과 필기 도구</span>를 무료로 제공해요.
         </p>
       </div>
-      <LoopVideo
-        className="ilseong-app__demo"
-        label="앱에서 PDF 확대, 필기와 문제 풀이"
-        src={demo}
-        poster={demoCover}
-        fallback={demoLoop}
-      />
-      <div className="ilseong-app__stores" role="group" aria-label="일성월심 앱 다운로드">
-        <button type="button" disabled>
-          <AppleIcon size="1.45em" /> App Store
-        </button>
-        <button type="button" disabled>
-          <GooglePlayIcon size="1.45em" /> Google Play
-        </button>
+      <div className="ilseong-app__media">
+        <LoopVideo
+          className="ilseong-app__demo"
+          label="앱에서 PDF 확대, 필기와 문제 풀이"
+          src={demo}
+          poster={demoCover}
+          fallback={demoLoop}
+        />
+        <div className="ilseong-app__stores" role="group" aria-label="일성월심 앱 다운로드">
+          <button type="button" disabled>
+            <AppleIcon size="1.45em" /> App Store
+          </button>
+          <button type="button" disabled>
+            <GooglePlayIcon size="1.45em" /> Google Play
+          </button>
+        </div>
       </div>
       <div aria-label="전용 앱 체험" className="ilseong-app" role="group">
         <p className="ilseong-app__hint">{panel.hint}</p>

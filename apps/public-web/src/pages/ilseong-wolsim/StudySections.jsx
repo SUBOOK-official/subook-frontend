@@ -117,15 +117,23 @@ function Research() {
     let timer;
     const observer = new IntersectionObserver(([entry]) => {
       clearInterval(timer);
-      if (!entry.isIntersecting) return;
+      if (!entry.isIntersecting || list.scrollWidth <= list.clientWidth) return;
       timer = setInterval(() => {
         const width = list.children[1].offsetLeft - list.children[0].offsetLeft;
         const next = (Math.round(list.scrollLeft / width) + 1) % studies.length;
         list.scrollTo({ left: width * next, behavior: "smooth" });
       }, 2600);
     });
-    observer.observe(list);
+    const layout = window.matchMedia("(min-width: 600px)");
+    function updateLayout() {
+      clearInterval(timer);
+      observer.disconnect();
+      if (!layout.matches) observer.observe(list);
+    }
+    updateLayout();
+    layout.addEventListener("change", updateLayout);
     return () => {
+      layout.removeEventListener("change", updateLayout);
       clearInterval(timer);
       observer.disconnect();
     };

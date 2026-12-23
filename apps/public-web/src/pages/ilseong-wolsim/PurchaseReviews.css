@@ -108,3 +108,25 @@
 .ilseong-feedback__pages button:disabled {
   opacity: 0.4;
 }
+
+@media (min-width: 600px) {
+  .ilseong-feedback__list { max-width: 960px; margin-top: var(--block-gap); }
+  .ilseong-feedback__rating, .ilseong-feedback__title { gap: 10px; margin-bottom: 10px; }
+  .ilseong-feedback__best { font-size: 13px; }
+  .ilseong-feedback article h3 { font-size: 20px; }
+  .ilseong-feedback article p { font-size: 16px; line-height: 1.75; }
+  .ilseong-feedback__photos { gap: 12px; margin-top: 20px; }
+  .ilseong-feedback__photo { max-width: 128px; border-radius: 10px; }
+  .ilseong-feedback__pages { gap: 18px; }
+  .ilseong-feedback__pages button { padding-inline: 12px; }
+}
+
+@media (min-width: 900px) {
+  .ilseong-feedback article:has(.ilseong-feedback__photos) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 32px;
+  }
+  .ilseong-feedback__photos { grid-area: 1 / 2 / 3; align-self: center; margin: 0; }
+  .ilseong-feedback__photo { width: clamp(95px, 10cqw, 128px); }
+}

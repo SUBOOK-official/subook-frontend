@@ -68,6 +68,15 @@
   scroll-margin-top: 60px;
 }
 
+.ilseong-page :is(mark, .ilseong-ink) {
+  --iw-mark-band: center calc(50% + var(--mark-offset, 0.03em)) / 100% 0.98em no-repeat;
+}
+
+.ilseong-page mark {
+  background: linear-gradient(var(--mark-color), var(--mark-color)) var(--iw-mark-band);
+  color: inherit;
+}
+
 .ilseong-wordmark {
   display: block;
   width: 22.91cqw;
@@ -184,6 +193,9 @@
   background: currentColor;
   box-shadow: 0 -7px, 0 7px;
 }
+
+.ilseong-header__quick-buy,
+.ilseong-header__menu[data-open="false"] { display: none; }
 
 .ilseong-header__menu {
   position: absolute;
@@ -644,10 +656,7 @@
 }
 
 .ilseong-overview__promise mark {
-  display: inline-block;
-  min-height: 5.85cqw;
-  background: white;
-  color: inherit;
+  --mark-color: white;
 }
 
 .ilseong-overview > .ilseong-heading {
@@ -918,8 +927,7 @@
 }
 
 .ilseong-set__benefits mark {
-  background: #fff6ac;
-  color: inherit;
+  --mark-color: #fff6ac;
 }
 
 .ilseong-set__benefits li::before {
@@ -1058,4 +1066,245 @@
   font-size: 5cqw;
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+/* 태블릿부터 배경은 화면 전체에, 본문은 섹션별 읽기 폭에 맞춘다. */
+@media (min-width: 600px) {
+  .ilseong-page {
+    --gutter: max(5cqw, 50cqw - 560px);
+    --content-width: calc(100cqw - 2 * var(--gutter));
+    --section-inset: clamp(72px, 8cqw, 112px);
+    --block-gap: clamp(32px, 4cqw, 56px);
+    --copy-gap: clamp(22px, 2.4cqw, 34px);
+    --title-gap: 10px;
+    --title-size: clamp(36px, 4.25cqw, 56px);
+    --lead-size: clamp(31px, 3.5cqw, 46px);
+    --subheading-size: clamp(23px, 2.3cqw, 30px);
+    --label-size: clamp(19px, 1.8cqw, 23px);
+    --body-size: clamp(16px, 1.48cqw, 19px);
+    --small-size: clamp(15px, 1.3cqw, 17px);
+    --body-line: 1.55;
+  }
+
+  .ilseong-page :is(a, button, summary):focus-visible {
+    outline: 3px solid #3654ec;
+    outline-offset: 3px;
+  }
+
+  .ilseong-page :is(#order, #goods) { scroll-margin-top: 100px; }
+  .ilseong-header { padding-inline: 5% calc(5% - 10px); }
+  .ilseong-header__menu { inset-inline: auto 4%; width: 320px; }
+  .ilseong-heading { max-width: var(--content-width); }
+  .ilseong-copy { max-width: 680px; }
+  .ilseong-loop__play { width: 60px; height: 60px; }
+  .ilseong-loop__play::after { border-width: 11px 0 11px 17px; margin-left: 4px; }
+
+  /* 문의 버튼까지 포함해 하단 고정 영역을 가운데 정렬한다. */
+  .ilseong-buy { width: min(100% - 118px, 520px); right: 70px; }
+  .ilseong-buy__copy { gap: 5px; }
+  .ilseong-buy__title { font-size: 15px; }
+  .ilseong-buy__sale, .ilseong-buy__button { font-size: 20px; }
+  .ilseong-buy__button { height: 50px; }
+  .ilseong-buy .ilseong-contact { right: -70px; bottom: 10px; width: 54px; }
+}
+
+/* 가로로 돌린 휴대폰은 구매 바가 본문을 가리지 않게 상단으로 옮긴다. */
+@media (max-width: 1023px) and (max-height: 540px) and (orientation: landscape) {
+  .ilseong-header__quick-buy {
+    display: grid;
+    place-items: center;
+    margin-inline: auto 12px;
+    min-height: 40px;
+    padding-inline: 20px;
+    border-radius: 24px;
+    background: var(--navy);
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .ilseong-header__menu a[href="#order"] { display: none; }
+  .ilseong-header__menu[data-open="true"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+    width: min(100%, 440px);
+    left: auto;
+  }
+  .ilseong-header__menu a { font-size: 15px; }
+}
+
+@media (min-width: 1024px) {
+  .ilseong-page { --gutter: max(76px, 50cqw - 560px); }
+  .ilseong-page [id] { scroll-margin-top: 76px; }
+  .ilseong-page :is(#order, #goods) { scroll-margin-top: 116px; }
+
+  .ilseong-header {
+    height: 76px;
+    padding-inline: max(4%, 50% - 620px);
+    border-bottom: 1px solid #14274b0d;
+  }
+
+  .ilseong-header[data-hidden="true"] { transform: none; }
+  .ilseong-header > button { display: none; }
+  .ilseong-header .public-brand__logo { height: clamp(24px, 2.2vw, 30px); }
+
+  .ilseong-header .ilseong-header__menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: clamp(17px, 2.1cqw, 34px);
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .ilseong-header__menu a {
+    min-height: 44px;
+    border: 0;
+    font-size: clamp(14px, 1.28cqw, 17px);
+    white-space: nowrap;
+  }
+
+  .ilseong-header__menu a:hover { color: var(--bright-blue); }
+  .ilseong-header__menu a[href="#order"] {
+    padding-inline: clamp(22px, 2.25cqw, 32px);
+    border-radius: 30px;
+    background: var(--navy);
+    color: white;
+  }
+  .ilseong-header__menu a[href="#order"]:hover { background: var(--bright-blue); }
+}
+
+@media (min-width: 1024px), (max-height: 540px) and (orientation: landscape) {
+  .ilseong-buy-space { height: 0; }
+  .ilseong-buy {
+    inset: auto max(12px, 50% - 676px) max(16px, var(--buy-inset)) auto;
+    width: clamp(44px, 4.8vw, 60px);
+    height: auto;
+    aspect-ratio: 1;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .ilseong-buy__copy, .ilseong-buy__button { display: none; }
+  .ilseong-buy .ilseong-contact { inset: 0; width: 100%; }
+}
+
+@media (min-width: 600px) {
+  /* 티켓 안 글자와 점선은 같은 기준 폭으로 확대한다. */
+  .ilseong-coupon {
+    display: grid;
+    place-items: center;
+    padding: 38px max(0px, 50% - 358px) 50px;
+    aspect-ratio: auto;
+    container-type: inline-size;
+  }
+  .ilseong-coupon::after { background-position: center, center; background-size: auto 100%, cover; }
+  .ilseong-coupon__ticket { position: relative; inset: auto; }
+
+  .ilseong-story {
+    --story-inset: clamp(60px, 6cqw, 85px);
+    background-size: 100% 60%, 100% 72%, auto;
+  }
+  .ilseong-story::before { width: min(285px, 38%); top: var(--story-inset); }
+  .ilseong-story .ilseong-heading__label { gap: 10px; }
+  .ilseong-story .ilseong-heading__label::before,
+  .ilseong-story .ilseong-heading__label::after { width: 17px; height: 14px; }
+  .ilseong-story__title { gap: 0.24em; }
+  .ilseong-story__copy { gap: 22px; font-size: var(--body-size); }
+  .ilseong-story__promise { margin-top: 5px; font-size: var(--label-size); }
+  .ilseong-story__copy strong { font-size: var(--label-size); }
+  .ilseong-story__photo { width: min(74%, 520px); aspect-ratio: 5 / 3; }
+
+  .ilseong-reviews { overflow: hidden; }
+  .ilseong-reviews__rating { gap: 14px; min-height: 50px; margin-top: 20px; }
+  .ilseong-reviews__rating::before, .ilseong-reviews__rating::after {
+    width: 25px;
+    height: 52px;
+    margin-inline: 6px;
+  }
+  .ilseong-reviews__stars { width: 106px; }
+  .ilseong-reviews__window { margin-top: var(--block-gap); }
+  .ilseong-reviews__track { margin-left: 0; }
+  .ilseong-reviews__track ul, .ilseong-gallery__track > div { gap: 24px; padding-right: 24px; }
+  .ilseong-review { width: clamp(265px, 26cqw, 340px); font-size: 16px; }
+  .ilseong-review__meta { margin-block: 16px 8px; font-size: 14px; }
+  .ilseong-review__photo { margin: 0; }
+  .ilseong-review strong { margin-bottom: 8px; font-size: 19px; }
+  .ilseong-review__stars { width: 84px; margin-block: 4px; }
+  .ilseong-reviews__all { gap: 6px; }
+
+  .ilseong-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding-inline: var(--gutter);
+    padding-bottom: var(--section-inset);
+    background: linear-gradient(#ffe3e5, #fff1f4 64%, white);
+  }
+  .ilseong-overview::before {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    mask-image: linear-gradient(black, transparent 84%);
+  }
+  .ilseong-overview__question { gap: 10px; min-height: 0; }
+  .ilseong-overview__no { width: 2.35em; margin: -0.2em 0 0; }
+  .ilseong-overview__promise { gap: 12px; }
+  .ilseong-overview > .ilseong-heading { margin-top: 26px; font-size: var(--title-size); }
+  .ilseong-overview__package { margin-top: var(--section-inset); font-size: clamp(36px, 4.6cqw, 60px); }
+  .ilseong-meaning {
+    width: min(100%, 640px);
+    container-type: inline-size;
+    margin-top: 84px;
+  }
+  .ilseong-meaning dl { font-size: 3cqw; }
+  .ilseong-meaning dd { margin-top: 1cqw; }
+  .ilseong-meaning h2 { font-size: 4.4cqw; }
+  .ilseong-meaning__unboxing { width: min(75%, 460px); margin-top: 48px; }
+
+  .ilseong-set { --title-size: clamp(38px, 4.5cqw, 58px); }
+  .ilseong-gallery { margin-top: var(--block-gap); }
+  .ilseong-gallery .ilseong-photo { width: clamp(360px, 36cqw, 560px); }
+  .ilseong-set__items { gap: 12px; margin-top: 32px; }
+  .ilseong-set__items li { gap: 6px; aspect-ratio: auto; padding: 20px 4px; }
+  .ilseong-set__items strong { font-size: clamp(21px, 2.4cqw, 32px); }
+  .ilseong-set__benefits { width: fit-content; max-width: 100%; gap: 16px; }
+  .ilseong-set__benefits li { gap: 14px; }
+  .ilseong-set__benefits li::before { width: 26px; }
+}
+
+@media (min-width: 900px) {
+  .ilseong-story {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: var(--block-gap) 4%;
+    align-items: center;
+    padding-inline: var(--gutter);
+  }
+  .ilseong-story > .ilseong-heading { grid-column: 1 / -1; }
+  .ilseong-story__copy { margin: 0; }
+  .ilseong-story__photo { margin: 0; width: 100%; aspect-ratio: 1.24; }
+  .ilseong-story__promise { font-size: clamp(18px, 1.6cqw, 22px); }
+
+  .ilseong-overview { grid-template-columns: 1.3fr 1fr; column-gap: 4%; }
+  .ilseong-overview > :not(.ilseong-meaning, .ilseong-meaning__unboxing) { grid-column: 1 / -1; }
+  .ilseong-meaning { align-self: center; margin-top: 6cqw; }
+  .ilseong-meaning__unboxing { width: 100%; margin-top: var(--block-gap); }
+
+  .ilseong-set {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 0 5%;
+    padding-inline: var(--gutter);
+    align-items: center;
+  }
+  .ilseong-set > .ilseong-heading,
+  .ilseong-set > .ilseong-gallery { grid-column: 1 / -1; }
+  .ilseong-set > .ilseong-gallery { margin-inline: calc(-1 * var(--gutter)); }
+  .ilseong-set__items { width: 100%; grid-template-columns: 1fr 1fr; margin-top: var(--block-gap); }
+  .ilseong-set__benefits { margin-inline: 0; font-size: clamp(16px, 1.4cqw, 18px); }
 }

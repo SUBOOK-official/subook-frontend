@@ -201,6 +201,7 @@
 .ilseong-good--timer img {
   scale: 1.65;
   transform-origin: 50% 62%;
+  filter: brightness(1.08);
 }
 
 /* 함께 촬영한 필통과 색연필은 각각 옆 제품이 보이는 가장자리만 가린다. */
@@ -341,4 +342,82 @@
   42% { opacity: 1; transform: scale(0.9); }
   66% { transform: scale(1.05); }
   100% { transform: scale(1); }
+}
+
+@media (min-width: 600px) {
+  .ilseong-goods .ilseong-heading { font-size: var(--title-size); }
+  .ilseong-goods .ilseong-heading__lead { font-size: var(--lead-size); }
+  .ilseong-goods__guide, .ilseong-stickers {
+    width: var(--content-width);
+    padding: 24px;
+  }
+  .ilseong-goods__guide { gap: 18px; border-radius: 24px 24px 0 0; }
+  .ilseong-goods__guide li {
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 22px;
+    padding: 16px;
+    align-items: center;
+    border-radius: 18px;
+  }
+  .ilseong-goods__guide .ilseong-photo { border-radius: 10px; }
+  .ilseong-goods__step { gap: 5px; font-size: 19px; }
+  .ilseong-goods__step strong { font-size: 29px; }
+  .ilseong-goods__guide h3 { margin: 10px 0 8px; font-size: clamp(18px, 1.7cqw, 21px); }
+  .ilseong-goods__guide p { font-size: 16px; }
+  .ilseong-stickers { padding-top: 10px; padding-bottom: 38px; border-radius: 0 0 24px 24px; }
+  .ilseong-stickers__board { width: min(100%, 630px); margin-inline: auto; container-type: inline-size; }
+  .ilseong-stickers__title { font-size: 3.2cqw; }
+  .ilseong-stickers__days button { font-size: 4cqw; }
+  .ilseong-goods__catalog { margin-top: var(--section-inset); padding: var(--section-inset) var(--gutter); }
+  .ilseong-goods__title { font-size: var(--title-size); --label-size: clamp(20px, 2.2cqw, 26px); }
+  .ilseong-goods__board {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 34px 18px;
+  }
+  .ilseong-goods__board li { grid-column: span 2; container-type: inline-size; }
+  .ilseong-good { font-size: clamp(14px, 9.8cqw, 19px); }
+  .ilseong-good__art { border-width: 5px; }
+  .ilseong-good__zoom { top: 16%; right: 16%; width: 15cqw; height: 15cqw; }
+  .ilseong-good__number {
+    width: 16cqw;
+    margin: -8cqw 0 5cqw;
+    font-size: clamp(14px, 9cqw, 19px);
+  }
+}
+
+/* 태블릿에서는 마지막 줄에 한 상품만 남지 않도록 두 개씩 가운데에 놓는다. */
+@media (600px <= width < 720px) {
+  .ilseong-goods__board li:nth-last-child(4),
+  .ilseong-goods__board li:nth-last-child(2) { grid-column: 2 / span 2; }
+}
+
+@media (720px <= width < 900px) {
+  .ilseong-goods__board { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .ilseong-goods__board li:nth-last-child(2) { grid-column: 3 / span 2; }
+}
+
+@media (min-width: 820px) {
+  .ilseong-goods__guide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ilseong-goods__guide li {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 20px;
+    padding-bottom: 26px;
+  }
+  .ilseong-goods__guide .ilseong-photo { aspect-ratio: 4 / 3; }
+  .ilseong-goods__guide li > div { text-align: center; }
+  .ilseong-goods__step { margin-inline: auto; }
+}
+
+@media (min-width: 900px) {
+  .ilseong-goods__board {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 42px clamp(16px, 2.25cqw, 32px);
+  }
+  .ilseong-goods__board li { grid-column: auto; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ilseong-good:hover .ilseong-good__art { border-color: white; box-shadow: 0 5px 20px #a2266836; }
 }

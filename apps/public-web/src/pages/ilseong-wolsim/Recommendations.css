@@ -4,8 +4,8 @@
 }
 
 .ilseong-recommend .ilseong-heading mark {
-  background: linear-gradient(transparent 40%, #ffd9eb 40% 78%, transparent 78%);
-  color: inherit;
+  --mark-color: #ffd9eb;
+  --mark-offset: -0.1em;
 }
 
 .ilseong-recommend__art {
@@ -124,4 +124,15 @@
   pointer-events: none;
   background: white;
   mask: url("../../assets/ilseong-wolsim/chevron.svg") center / contain no-repeat;
+}
+
+@media (min-width: 600px) {
+  .ilseong-section.ilseong-recommend { --column-radius: 24px; }
+  .ilseong-recommend__art, .ilseong-recommend table { width: min(var(--content-width), 960px); }
+  .ilseong-recommend__student { width: min(16cqw, 122px); height: auto; aspect-ratio: 2 / 3; margin-bottom: -15px; }
+  .ilseong-recommend__books { width: min(34cqw, 266px); translate: 0 12px; }
+  .ilseong-recommend th, .ilseong-recommend td { padding: 26px clamp(26px, 4cqw, 56px); }
+  .ilseong-recommend thead th { font-size: var(--label-size); padding: 24px 8px; }
+  .ilseong-recommend td strong { margin-top: 6px; }
+  .ilseong-recommend__arrow { width: 22px; }
 }

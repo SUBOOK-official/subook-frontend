@@ -248,9 +248,7 @@
   line-height: var(--title-line);
 }
 
-.ilseong-question button {
-  display: block;
-  width: 100%;
+.ilseong-question figure {
   padding: 2cqw 8.56cqw 3.11cqw;
 }
 
@@ -322,3 +320,126 @@
 }
 
 .ilseong-schedule dt { color: var(--bright-pink); }
+
+.ilseong-samples__pages img { width: 100%; }
+.ilseong-samples__pages img + img { margin-top: 16px; border-top: 1px solid #edf0f4; }
+.ilseong-spread { cursor: zoom-in; }
+.ilseong-spread__controls button:disabled { cursor: default; }
+
+@media (min-width: 600px) {
+  .ilseong-detail { width: min(90vw, 660px); max-height: 90dvh; border-radius: 18px; }
+  .ilseong-detail header { padding: 12px 14px 12px 24px; font-size: 19px; }
+  .ilseong-detail__content { padding: 18px; }
+  .ilseong-zoom { inset: auto 10px 10px auto; width: 38px; }
+
+  .ilseong-package .ilseong-heading { font-size: clamp(42px, 5.2cqw, 70px); }
+  .ilseong-package .ilseong-heading__lead { font-size: 0.84em; }
+  .ilseong-products {
+    width: min(90%, 940px);
+    margin-top: var(--block-gap);
+    container-type: inline-size;
+  }
+  .ilseong-products__plus {
+    min-height: clamp(34px, 5.5cqw, 46px);
+    padding-inline: 0.85em 0.48em;
+    border-radius: 0.62em;
+    font-size: clamp(13px, 2.28cqw, 19px);
+    background: #ffffffc7;
+  }
+
+  .ilseong-section.ilseong-curriculum {
+    --lead-size: var(--title-size);
+    padding-bottom: var(--section-inset);
+  }
+  .ilseong-subjects {
+    width: min(var(--content-width), 920px);
+    margin-inline: auto;
+    border-radius: 14px;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .ilseong-subjects button { min-height: 54px; padding: 8px 4px; font-size: var(--body-size); }
+  .ilseong-subjects button:focus-visible { outline-offset: -4px; }
+  .ilseong-subjects--curriculum { margin-top: var(--block-gap); padding: 0; }
+  .ilseong-book { width: var(--content-width); margin: var(--block-gap) auto 0; gap: 32px; }
+  .ilseong-samples { width: min(100%, 610px); }
+  .ilseong-spread { height: auto; aspect-ratio: 1.4; box-shadow: 0 5px 20px #18263f1a; }
+  .ilseong-samples figcaption { margin-top: 20px; }
+  .ilseong-spread__controls { gap: 18px; font-size: 16px; }
+  .ilseong-spread__controls button { width: 44px; }
+  .ilseong-book .ilseong-panel { width: min(100%, 620px); border-radius: 0; overflow: visible; }
+  .ilseong-book .ilseong-panel h3 { width: 100%; margin-bottom: 18px; font-size: var(--subheading-size); }
+  .ilseong-schedule { width: 100%; }
+  .ilseong-schedule dl { margin-top: 26px; }
+  .ilseong-schedule dl div { padding-block: 14px; grid-template-columns: 4.6em 1fr; gap: 10px; }
+  .ilseong-schedule dl div:last-child { border-bottom: 1px solid #e4dfe4; }
+  .ilseong-questions .ilseong-heading { font-size: clamp(26px, 3.2cqw, 39px); }
+  .ilseong-questions .ilseong-heading__lead { font-size: var(--title-size); }
+  .ilseong-questions .ilseong-subjects { max-width: 600px; }
+  .ilseong-question, .ilseong-question__summary { width: min(var(--content-width), 560px); border-radius: 18px; }
+  .ilseong-question { margin-top: var(--copy-gap); }
+  .ilseong-question h3 { padding-top: 24px; }
+  .ilseong-question figure { padding: 18px 8% 24px; }
+  .ilseong-question img { height: auto; aspect-ratio: 0.9; }
+  .ilseong-question__summary { padding: 20px 26px; margin-top: 18px; }
+}
+
+@media (min-width: 768px) {
+  .ilseong-subjects--curriculum { grid-template-columns: repeat(5, minmax(0, 1fr)) 1.55fr; }
+}
+
+@media (min-width: 900px) {
+  .ilseong-section.ilseong-curriculum {
+    --copy-gap: 16px;
+    --block-gap: clamp(22px, 3.4svh, 42px);
+    padding-top: clamp(36px, 5svh, 72px);
+  }
+  .ilseong-book { grid-template-columns: 1.3fr 1fr; align-items: center; gap: 6%; }
+  /* 펼친 두 쪽의 비율을 유지하고 설명과 넘김 버튼을 같은 줄에 둔다. */
+  .ilseong-samples {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    align-self: start;
+    margin-inline: auto;
+    width: min(100%, clamp(412px, (100svh - 424px) * 1.4, 610px));
+  }
+  .ilseong-samples figure { display: contents; }
+  .ilseong-samples .ilseong-spread { grid-column: 1 / -1; }
+  .ilseong-samples figcaption { margin: 0; text-align: left; }
+  .ilseong-samples > .ilseong-spread__controls { gap: 10px; }
+  .ilseong-book .ilseong-panel, .ilseong-schedule > p { text-align: left; }
+  .ilseong-detail:has(.ilseong-samples__pages) { width: min(94vw, 1320px); }
+  .ilseong-samples__pages { display: flex; align-items: flex-start; }
+  .ilseong-samples__pages img { width: 50%; }
+  .ilseong-samples__pages img + img { margin: 0; border: 0; }
+  .ilseong-detail:has(.ilseong-samples__pages) .ilseong-detail__content { padding-top: 0; }
+  .ilseong-detail .ilseong-spread__controls { position: sticky; top: 69px; background: white; }
+
+  .ilseong-questions {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    align-items: center;
+    column-gap: 6%;
+    padding-inline: var(--gutter);
+  }
+  .ilseong-questions .ilseong-heading { align-self: end; font-size: clamp(23px, 2.35cqw, 32px); }
+  .ilseong-questions :is(.ilseong-copy, .ilseong-subjects, .ilseong-question, .ilseong-question__summary) {
+    width: 100%;
+  }
+  .ilseong-questions .ilseong-copy { font-size: clamp(15px, 1.4cqw, 18px); }
+  .ilseong-question { grid-area: 1 / 2 / 5; margin: 0; }
+  .ilseong-question__summary { align-self: start; text-align: left; }
+}
+
+@media (min-width: 900px) and (max-height: 780px) {
+  .ilseong-schedule dl { margin-top: 18px; }
+  .ilseong-schedule dl div { padding-block: 10px; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ilseong-products__plus:hover { color: var(--bright-blue); background: white; }
+  .ilseong-tabs > button[aria-pressed="false"]:hover { color: var(--navy); background: #eceffd; }
+  .ilseong-spread__controls button:not(:disabled):hover { color: #e04187; }
+}
