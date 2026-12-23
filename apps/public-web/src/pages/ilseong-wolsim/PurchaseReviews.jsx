@@ -79,9 +79,11 @@ export default function PurchaseReviews() {
                 <div className="ilseong-feedback__rating">
                   <span className="ilseong-feedback__author">{alias}</span>
                   {hasRating && <ReviewStars rating={rating} size={16} />}
-                  {bestPhotos && <span className="ilseong-feedback__best">BEST</span>}
                 </div>
-                <h3>{title}</h3>
+                <div className="ilseong-feedback__title">
+                  {bestPhotos && <span className="ilseong-feedback__best">BEST</span>}
+                  <h3>{title}</h3>
+                </div>
               </header>
               <p>{body}</p>
               {photos.length > 0 && (
