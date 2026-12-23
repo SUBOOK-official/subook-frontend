@@ -73,6 +73,43 @@ export async function readStoreStock(productId) {
   };
 }
 
+/**
+ * 상품들의 과세·면세 원가(상품 공통 규칙). 넣지 않은 상품은 결과에 없다 — 그 상품은 결제액 전부가 면세로 처리된다.
+ * @returns {{ [상품 번호]: { taxableCost: number, taxFreeCost: number, taxFreeExtra: number } }}
+ */
+export async function readTaxRules(productIds) {
+  if (!productIds.length) return {};
+  const { data, error } = await supabase
+    .from("product_tax_rules")
+    .select("product_id, taxable_cost, tax_free_cost, tax_free_extra")
+    .in("product_id", productIds)
+    .eq("option_label", "");
+  if (error) fail(error, "과세·면세 원가를 읽지 못했어요.");
+  return Object.fromEntries((data ?? []).map((row) => [
+    row.product_id,
+    { taxableCost: Number(row.taxable_cost), taxFreeCost: Number(row.tax_free_cost), taxFreeExtra: Number(row.tax_free_extra ?? 0) },
+  ]));
+}
+
+/** 과세·면세 원가를 넣거나 고친다. 이후 주문부터 이 원가로 면세·과세 금액이 계산된다(이미 들어온 주문은 그대로). */
+export async function saveTaxRule({ productId, taxableCost, taxFreeCost, taxFreeExtra }) {
+  const { error } = await supabase.rpc("admin_set_product_tax_rule", {
+    p_product_id: productId,
+    p_option_label: "",
+    p_taxable_cost: Number(taxableCost),
+    p_tax_free_cost: Number(taxFreeCost),
+    p_tax_free_extra: Number(taxFreeExtra || 0),
+    p_note: null,
+  });
+  if (error) fail(error, "과세·면세 원가를 저장하지 못했어요.");
+}
+
+/** 과세·면세 원가를 지운다. 그 상품은 다시 결제액 전부가 면세로 처리된다. */
+export async function deleteTaxRule(productId) {
+  const { error } = await supabase.rpc("admin_delete_product_tax_rule", { p_product_id: productId, p_option_label: "" });
+  if (error) fail(error, "과세·면세 원가를 지우지 못했어요.");
+}
+
 /** 구매한 사람에게 보내는 안내 알림톡이 카카오 승인을 받았는지: "APPROVED" | "INSPECTING" | "PENDING" | "REJECTED" | "UNKNOWN". */
 export async function readGuideTemplateStatus() {
   const result = await callIlseongSalesApi({ payload: { action: "guide_template" } });

@@ -8,14 +8,18 @@ import { sellBlockers } from "../../lib/ilseongGuide";
 import { finalPrice, storeProductProblem } from "../../lib/ilseongProducts";
 import {
   createStoreProduct,
+  deleteTaxRule,
   findStoreProduct,
   linkStoreProduct,
   readGuideTemplateStatus,
   readStoreStock,
+  readTaxRules,
+  saveTaxRule,
   startSelling,
   stopSelling,
   unlinkStoreProduct,
 } from "../../lib/ilseongStore";
+import { onlyCost, taxRuleProblem, taxSplitOf } from "../../lib/productTaxRule";
 import { BOOK_TYPE_OPTIONS, BRAND_OPTIONS, SUBJECT_OPTIONS } from "../../lib/productCategories";
 import { AlertTriangleIcon, CheckIcon } from "../icons";
 import { Badge, ErrorNote, FIELD_CLASS, Field, SMALL_BUTTON, WarnNote, useIlseongFeedback } from "./IlseongUi";
@@ -46,7 +50,38 @@ function useStoreStock(store) {
   return { stock: state.ids === ids ? state.stock : {}, error: state.error, reload: load };
 }
 
-function ProductLine({ item, stock }) {
+// 원가를 저장하거나 지우면 이 신호로 3·4단계가 함께 다시 읽는다(두 단계가 동시에 열려 있을 수 있다)
+const TAX_RULES_CHANGED = "subook:ilseong-tax-rules-changed";
+
+/** 이 학습지에 이어진 수북 상품들의 과세·면세 원가. { [상품 번호]: 원가 } — 넣지 않은 상품은 없다. loaded = 한 번이라도 읽었는지 */
+function useTaxRules(store) {
+  const ids = store.map((item) => item.product_id).join(",");
+  const [state, setState] = useState({ ids: "", rules: {}, error: null });
+  const load = useCallback(async () => {
+    if (!ids) return;
+    try {
+      setState({ ids, rules: await readTaxRules(ids.split(",").map(Number)), error: null });
+    } catch (error) {
+      setState((prev) => ({ ...prev, error }));
+    }
+  }, [ids]);
+  useEffect(() => {
+    void load();
+    window.addEventListener(TAX_RULES_CHANGED, load);
+    return () => window.removeEventListener(TAX_RULES_CHANGED, load);
+  }, [load]);
+  const loaded = state.ids === ids;
+  return { rules: loaded ? state.rules : {}, loaded, error: state.error };
+}
+
+/** 판매가가 면세·과세로 어떻게 나뉘는지 한 줄로. */
+function TaxSplitText({ split }) {
+  return (
+    <>면세 {won(split.taxFree)} · 과세 {won(split.taxable)}{split.taxable > 0 ? <span className="text-slate-400"> (부가세 {won(split.vat)} 포함)</span> : null}</>
+  );
+}
+
+function ProductLine({ item, stock, tax = null }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {stock?.cover
@@ -62,6 +97,7 @@ function ProductLine({ item, stock }) {
             ? <>판매가 {won(stock.price)}{stock.originalPrice && stock.originalPrice !== stock.price ? <span className="text-slate-400"> (정가 {won(stock.originalPrice)})</span> : null} · 재고 {formatCount(stock.onSale)}세트</>
             : "가격과 재고를 확인하는 중이에요."}
         </p>
+        {tax}
       </div>
     </div>
   );
@@ -73,9 +109,20 @@ function ProductLine({ item, stock }) {
 export function StoreStep({ series, progress, onChanged }) {
   const { confirm, toast } = useIlseongFeedback();
   const { stock, error: stockError } = useStoreStock(progress.store);
+  const { rules, loaded: rulesLoaded, error: rulesError } = useTaxRules(progress.store);
   const [linking, setLinking] = useState(false);
+  const [taxEditing, setTaxEditing] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+
+  // 판매가 아래 한 줄: 넣어 둔 원가로 나눈 금액, 없으면 넣으라는 표시
+  const taxLine = (item) => {
+    if (!rulesLoaded) return null;
+    const rule = rules[item.product_id];
+    const split = rule ? taxSplitOf({ price: stock[item.product_id]?.price, ...rule }) : null;
+    if (!rule) return <p className="mt-1 text-sm font-semibold text-amber-700">과세·면세 원가를 아직 넣지 않았어요</p>;
+    return <p className="mt-1 text-sm tabular-nums text-slate-600">{split ? <TaxSplitText split={split} /> : "과세·면세 원가를 넣었어요"}</p>;
+  };
 
   const unlink = async (item) => {
     const ok = await confirm({
@@ -128,12 +175,15 @@ export function StoreStep({ series, progress, onChanged }) {
 
   return (
     <div className="space-y-4">
-      <ErrorNote error={error ?? stockError} />
+      <ErrorNote error={error ?? stockError ?? rulesError} />
       <ul className="divide-y divide-slate-100">
         {progress.store.map((item) => (
           <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-3 first:pt-0 last:pb-0" key={item.product_id}>
-            <div className="min-w-0 flex-1"><ProductLine item={item} stock={stock[item.product_id]} /></div>
+            <div className="min-w-0 flex-1"><ProductLine item={item} stock={stock[item.product_id]} tax={taxLine(item)} /></div>
             <span className="flex flex-wrap gap-1.5">
+              <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={!rulesLoaded} onClick={() => setTaxEditing(item)} type="button">
+                {rules[item.product_id] ? "과세·면세 원가 고치기" : "과세·면세 원가 넣기"}
+              </button>
               <Link className={`btn-secondary ${SMALL_BUTTON}`} to={`/admin/products?product=${item.product_id}`}>가격·표지·재고 고치기</Link>
               <button className={`btn-danger-weak ${SMALL_BUTTON}`} disabled={busy} onClick={() => void unlink(item)} type="button">학습지에서 떼기</button>
             </span>
@@ -145,7 +195,123 @@ export function StoreStep({ series, progress, onChanged }) {
         <button className="font-semibold text-brand hover:underline" onClick={() => setLinking(true)} type="button">다른 상품도 이 학습지에 잇기</button>
       </p>
       {linkDialog}
+      {taxEditing ? (
+        <TaxRuleDialog
+          item={taxEditing}
+          onClose={() => setTaxEditing(null)}
+          onSaved={() => {
+            setTaxEditing(null);
+            window.dispatchEvent(new Event(TAX_RULES_CHANGED));
+          }}
+          price={stock[taxEditing.product_id]?.price ?? null}
+          rule={rules[taxEditing.product_id] ?? null}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** 세트의 굿즈(과세)·교재(면세) 원가를 넣는 창. 이 원가의 비율로 결제액이 면세·과세로 나뉜다. */
+function TaxRuleDialog({ item, price, rule, onClose, onSaved }) {
+  const { confirm, toast } = useIlseongFeedback();
+  const formId = useId();
+  const [form, setForm] = useState({
+    taxableCost: rule ? String(rule.taxableCost) : "",
+    taxFreeCost: rule ? String(rule.taxFreeCost) : "",
+    taxFreeExtra: rule?.taxFreeExtra ? String(rule.taxFreeExtra) : "",
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const set = (key) => (value) => {
+    setError(null);
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
+  const problem = taxRuleProblem(form, price);
+  const split = problem ? null : taxSplitOf({ price, ...form, taxFreeExtra: Number(form.taxFreeExtra || 0) });
+  const touched = Boolean(form.taxableCost || form.taxFreeCost);
+
+  const save = async (event) => {
+    event.preventDefault();
+    if (busy || problem) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await saveTaxRule({ productId: item.product_id, ...form });
+      toast("과세·면세 원가를 저장했어요");
+      onSaved();
+    } catch (requestError) {
+      setError(requestError);
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    const ok = await confirm({
+      title: "과세·면세 원가를 지울까요?",
+      message: "지우면 이 상품은 결제액 전부가 면세로 처리돼요. 이미 들어온 주문은 바뀌지 않아요.",
+      confirm: "지우기",
+      danger: true,
+    });
+    if (!ok || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteTaxRule(item.product_id);
+      toast("과세·면세 원가를 지웠어요");
+      onSaved();
+    } catch (requestError) {
+      setError(requestError);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AdminDialog
+      busy={busy}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {rule ? <button className={`btn-danger-weak ${SMALL_BUTTON}`} disabled={busy} onClick={() => void remove()} type="button">원가 지우기</button> : <span />}
+          <span className="flex gap-2">
+            <button className="btn-secondary !px-4 !py-2" disabled={busy} onClick={onClose} type="button">닫기</button>
+            <button className="btn-primary !w-auto !px-5 !py-2" disabled={busy || Boolean(problem)} form={formId} type="submit">
+              {busy ? <BusyText>저장하는 중</BusyText> : "저장"}
+            </button>
+          </span>
+        </div>
+      }
+      onClose={onClose}
+      open
+      size="md"
+      title="과세·면세 원가"
+    >
+      <form className="space-y-4 px-6 py-5" id={formId} onSubmit={save}>
+        <p className="text-sm leading-relaxed text-slate-600">
+          <strong className="text-slate-900">{item.title}</strong> 한 세트의 원가를 굿즈와 교재로 나눠 넣어요.
+          이 비율로 결제액이 과세와 면세로 나뉘어 카드사와 세금 신고에 쓰여요.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="굿즈 원가 합계(원, 부가세 빼고)">
+            <input autoFocus className={`${FIELD_CLASS} tabular-nums`} inputMode="decimal" onChange={(event) => set("taxableCost")(onlyCost(event.target.value))} placeholder="예: 17498" value={form.taxableCost} />
+          </Field>
+          <Field label="교재 원가 합계(원)">
+            <input className={`${FIELD_CLASS} tabular-nums`} inputMode="decimal" onChange={(event) => set("taxFreeCost")(onlyCost(event.target.value))} placeholder="예: 57657.6" value={form.taxFreeCost} />
+          </Field>
+        </div>
+        <Field label="판매가에 든 면세 옵션 값(원) — 없으면 비워 두세요">
+          <input className={`${FIELD_CLASS} max-w-[14rem] tabular-nums`} inputMode="numeric" onChange={(event) => set("taxFreeExtra")(onlyDigits(event.target.value))} placeholder="예: 15000" value={form.taxFreeExtra} />
+        </Field>
+        <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm tabular-nums text-slate-700">
+          {price === null
+            ? "판매가를 확인하는 중이에요."
+            : split
+              ? <>판매가 {won(price)} → <strong className="font-semibold text-slate-900"><TaxSplitText split={split} /></strong></>
+              : <>판매가 {won(price)}</>}
+        </div>
+        {problem && touched ? <WarnNote>{problem}</WarnNote> : null}
+        <ErrorNote error={error} />
+      </form>
+    </AdminDialog>
   );
 }
 
@@ -397,6 +563,7 @@ function CheckLine({ ok, children }) {
 export function SellStep({ series, progress, sales, onChanged }) {
   const { confirm, toast } = useIlseongFeedback();
   const { stock, error: stockError, reload: reloadStock } = useStoreStock(progress.store);
+  const { rules, loaded: rulesLoaded } = useTaxRules(progress.store);
   const [guide, setGuide] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -423,6 +590,10 @@ export function SellStep({ series, progress, sales, onChanged }) {
   }
   const { counts } = progress;
   const waiting = counts.total - counts.ready;
+  // 과세·면세 원가를 넣지 않은 상품은 결제액 전부가 면세로 처리된다 — 막지는 않고 시작 전에 알린다
+  const mainRule = main ? rules[main.product_id] : null;
+  const mainSplit = mainRule && mainStock ? taxSplitOf({ price: mainStock.price, ...mainRule }) : null;
+  const noTaxRule = progress.store.filter((item) => rulesLoaded && !rules[item.product_id]);
 
   const run = async (work, done) => {
     if (busy) return;
@@ -443,7 +614,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
     const ok = await confirm({
       title: `${series.name} 판매를 시작할까요?`,
       message:
-        `수북 사이트에 바로 보이고 살 수 있게 돼요. 결제가 확인되면 산 사람의 앱에 교재가 등록되고 안내 알림톡이 나가요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}`,
+        `수북 사이트에 바로 보이고 살 수 있게 돼요. 결제가 확인되면 산 사람의 앱에 교재가 등록되고 안내 알림톡이 나가요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}${noTaxRule.length > 0 ? "\n\n과세·면세 원가를 넣지 않은 상품은 결제액 전부가 면세로 처리돼요. 굿즈가 든 세트라면 3단계에서 먼저 넣어 주세요." : ""}`,
       confirm: "판매 시작",
     });
     if (ok) await run(() => startSelling({ productIds: hidden.map((item) => item.product_id), salesEnabled }), "판매를 시작했어요");
@@ -478,6 +649,13 @@ export function SellStep({ series, progress, sales, onChanged }) {
             {mainStock
               ? <>판매 상품 <strong className="font-semibold">{main.title}</strong> · {won(mainStock.price)} · 재고 {formatCount(mainStock.onSale)}세트{mainStock.cover ? "" : " · 표지 없음"}</>
               : "판매 상품의 가격과 재고를 확인하는 중이에요."}
+          </CheckLine>
+        ) : null}
+        {main && rulesLoaded ? (
+          <CheckLine ok={Boolean(mainRule)}>
+            {mainRule
+              ? <>과세·면세 원가를 넣었어요{mainSplit ? <> · <TaxSplitText split={mainSplit} /></> : null}</>
+              : "과세·면세 원가를 넣지 않았어요. 이대로 팔면 결제액 전부가 면세로 처리돼요. 굿즈가 든 세트는 3단계에서 넣어 주세요."}
           </CheckLine>
         ) : null}
         {blockers.map((blocker) => (
