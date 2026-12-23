@@ -31,7 +31,7 @@ export default function PackageHero() {
           />
         ))}
       </div>
-      <p>과목별 하루 20분,<br />겨울방학 8주 완성 수능 학습지</p>
+      <p>과목별 하루 20분, 8주 완성<br />수능 전과목 전범위 완벽 대비 학습지</p>
       <span className="ilseong-hero__badge">
         <span>2028<br />수능대비</span>
       </span>
