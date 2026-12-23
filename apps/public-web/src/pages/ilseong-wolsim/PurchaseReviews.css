@@ -44,10 +44,6 @@
 }
 
 .ilseong-feedback article header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 3cqw;
   margin-bottom: 1.5cqw;
 }
 

@@ -75,15 +75,13 @@ export default function PurchaseReviews() {
           const hasRating = Number.isInteger(rating) && rating >= 1 && rating <= 5;
           return (
             <article key={id}>
-              {(hasRating || bestPhotos) && (
+              <header>
                 <div className="ilseong-feedback__rating">
+                  <span className="ilseong-feedback__author">{alias}</span>
                   {hasRating && <ReviewStars rating={rating} size={16} />}
                   {bestPhotos && <span className="ilseong-feedback__best">BEST</span>}
                 </div>
-              )}
-              <header>
                 <h3>{title}</h3>
-                <span className="ilseong-feedback__author">{alias}</span>
               </header>
               <p>{body}</p>
               {photos.length > 0 && (
