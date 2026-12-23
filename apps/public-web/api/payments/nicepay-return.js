@@ -162,6 +162,17 @@ async function findExistingOrder({ supabaseUrl, serviceKey, orderNumber }) {
   return Array.isArray(rows) ? (rows[0] ?? null) : null;
 }
 
+// 결제창에 면세 금액(taxFreeAmt)과 함께 실어 보낸 상점 예비필드(mallReserved, `subookTaxFree:<금액>`)를
+// 결제 확정 RPC까지 넘긴다 — confirm_pg_payment가 이 값을 orders.pg_tax_free_amount로 남기고
+// 부분 환불 때 면세 취소 금액의 기준으로 쓴다. 승인 응답에 있으면 그 값(나이스페이가 받은 값)이 우선,
+// 없을 때만 인증 결과 POST의 값을 쓴다. 형식 검증은 RPC가 한다.
+function withMallReserved(approve, bodyMallReserved) {
+  if (!approve || typeof approve !== "object") return approve ?? null;
+  if (typeof approve.mallReserved === "string" && approve.mallReserved) return approve;
+  const fallback = typeof bodyMallReserved === "string" ? bodyMallReserved.trim() : "";
+  return fallback ? { ...approve, mallReserved: fallback.slice(0, 500) } : approve;
+}
+
 // finalize 실패 사유 → 사용자 친화 문구 (승인 미진행 = 청구 없음이 핵심 안내)
 function toFriendlyFinalizeMessage(finalize) {
   const raw = (finalize?.message || "").toLowerCase();
@@ -412,7 +423,7 @@ export default async function handler(req, res) {
         p_payment_key: tid,
         p_amount: approvedAmount,
         p_provider: "nicepay",
-        p_raw: approve ?? null,
+        p_raw: withMallReserved(approve, body.mallReserved),
       }),
     });
     const rpcBody = await rpcResp.json().catch(() => null);

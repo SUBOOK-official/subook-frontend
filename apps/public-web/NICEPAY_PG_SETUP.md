@@ -36,6 +36,7 @@ pending→preparing + books=reserved (RPC는 토스와 공용, `p_provider='nice
 | `NICEPAY_CLIENT_KEY` | 서버 | 클라이언트 키 | returnUrl 서버리스의 signature 검증·Basic 인증용 |
 | `NICEPAY_SECRET_KEY` | 서버 | 시크릿 키 | **서버 전용 — VITE_ 접두사 금지** |
 | `NICEPAY_API_BASE` | 서버(선택) | 미설정 권장 | 미설정 시 클라이언트 키 `S2_` 접두사면 샌드박스, 아니면 운영 API 자동 선택 |
+| `VITE_NICEPAY_TAX_FREE_ENABLED` | 빌드(VITE) | `true` | 결제창에 면세 금액(`taxFreeAmt`)을 보낸다. 새 계약(일반과세) 키로 바꿀 때 함께 켠다. 없으면 보내지 않음 |
 
 기존 `SUPABASE_*`/`CRON_SECRET`(알림톡)은 토스 연동 때 이미 설정돼 있음.
 
@@ -103,9 +104,11 @@ KEY 조회·발급은 개발정보 화면의 "인증"(비밀번호 + 정산은�
 1. 새 계약의 개발정보에서 키 발급(이전과 같은 Server 승인 방식).
 2. **admin-web** env: `NICEPAY_LEGACY_*` 2종에 이전 계약 키를 넣고, `NICEPAY_CLIENT_KEY`/`NICEPAY_SECRET_KEY`를
    새 계약 키로 바꾼 뒤 `npm run deploy:admin`. 이 시점에는 결제가 전부 이전 계약이지만 환불은 정상 동작한다.
-3. **public-web** env: `VITE_NICEPAY_CLIENT_KEY`·`NICEPAY_CLIENT_KEY`·`NICEPAY_SECRET_KEY`를 새 계약 키로 바꾼 뒤
-   `npm run deploy:public`. 이때부터 새 결제가 새 계약으로 들어간다.
-4. 검증: 소액 실결제 → 어드민 환불 → 상점관리자의 **새 계약** 화면에서 승인·취소 확인.
+3. **public-web** env: `VITE_NICEPAY_CLIENT_KEY`·`NICEPAY_CLIENT_KEY`·`NICEPAY_SECRET_KEY`를 새 계약 키로 바꾸고
+   `VITE_NICEPAY_TAX_FREE_ENABLED=true`를 추가한 뒤 `npm run deploy:public`.
+   이때부터 새 결제가 새 계약으로, 면세 금액과 함께 들어간다.
+4. 검증: 소액 실결제 → 어드민 부분환불 → 남은 금액 환불 → 상점관리자의 **새 계약** 화면에서 승인·취소와
+   정산정보 → 부가세참고자료의 면세 금액 확인. 최초 전액취소(금액 생략)도 따로 한 번 확인한다.
 5. 이전 계약으로 결제된 주문의 환불이 더 없을 때까지 `NICEPAY_LEGACY_*`를 유지한다.
    이전 계약 해지와 그 정산 계좌 해지도 그때까지 미룬다.
 
@@ -115,7 +118,25 @@ admin을 먼저 바꾸는 이유: public을 먼저 바꾸면 새 계약 결제�
 ### 전환 전 확인할 것
 
 - 임시 오픈 기간의 정산 보류 여부(2026-07 계약 때는 정식 오픈까지 보류됐다).
-- 영수증 부가세 표기: 새 사업자는 과세사업자이고 책은 면세 품목이다. 결제창·취소 API에 `taxFreeAmt`(면세 금액)
-  파라미터가 있으나 현재 코드는 보내지 않는다. 세무 확인 후 결정.
-  규격: <https://github.com/nicepayments/nicepay-manual/blob/main/api/payment-window-server.md>,
+- 새 계약의 이용서비스관리 → 공통 → "영수증(매출전표) 부가세 표기"는 **지정금액**이다(2026-12-23 화면 확인).
+
+## 과세·면세 구분 (2026-12-23)
+
+새 사업자는 일반과세자다. 중고 교재는 면세, 자체 학습지 세트는 면세(교재)와 과세(굿즈)가 한 가격에 섞여 있다.
+그래서 결제마다 면세 금액을 계산해 결제창에 보내고, 환불 때도 취소액 중 면세 금액을 보낸다.
+
+| 단계 | 하는 일 | 위치 |
+|------|---------|------|
+| 견적·주문 | 품목별 과세분 계산(쿠폰·포인트 배분 뒤, 원 단위 버림), 배송비는 상품의 과세·면세 비율로 나눔. 주문·품목에 저장 | DB `compute_order_tax_split`, `create_order_core` |
+| 결제창 | `taxFreeAmt` = 결제 세션 응답의 `tax_free_amount`. 같은 값을 `mallReserved`(`subookTaxFree:<금액>`)에 실음 | `src/lib/nicepay.js`, `src/lib/nicepayTaxFree.js` |
+| 결제 확정 | 되돌아온 `mallReserved`를 `orders.pg_tax_free_amount`로 기록. 주문 계산값과 다르면 운영 슬랙 알림 | `api/payments/nicepay-return.js`, DB `confirm_pg_payment` |
+| 환불 | 금액 지정 취소에 `taxFreeAmt`(이번 취소액 중 면세 금액) 전달, 누계는 `orders.refunded_tax_free_amount` | admin `api/admin/payment-cancel.js`, DB `admin_get_refund_tax_free` |
+
+- 상품별 과세·면세 원가는 `product_tax_rules`에 둔다(`admin_set_product_tax_rule`). 규칙이 없는 상품은 전액 면세.
+- 승인 API 응답에는 카드 결제의 면세 금액이 돌아오지 않는다. 그래서 `mallReserved`로 "보낸 값"을 남긴다.
+  `mallReserved`는 큰따옴표를 쓸 수 없어 JSON이 아니다. 형식을 바꾸면 클라이언트와 DB 정규식을 같이 바꾼다.
+- `pg_tax_free_amount`가 비어 있는 주문(면세 금액을 보내지 않은 결제)의 환불은 이전과 같게 금액만 보낸다.
+- 금액을 생략하는 최초 전액취소에는 `taxFreeAmt`를 붙이지 않는다. 공식 문서에 전액취소의 면세 금액 처리가
+  적혀 있지 않아 새 계약 전환 때 실결제로 확인한다.
+- 규격: <https://github.com/nicepayments/nicepay-manual/blob/main/api/payment-window-server.md>,
   <https://github.com/nicepayments/nicepay-manual/blob/main/api/cancel.md>

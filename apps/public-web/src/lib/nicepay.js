@@ -13,6 +13,7 @@
 // - fnError는 결제창 호출 자체가 실패했을 때만 불린다(result.errorMsg).
 
 import { getAppPaymentScheme } from "./appBridge";
+import { buildNicepayTaxFreeParams } from "./nicepayTaxFree";
 
 const NICEPAY_JS_URL = "https://pay.nicepay.co.kr/v1/js/";
 const SDK_LOAD_TIMEOUT_MS = 10_000;
@@ -20,6 +21,9 @@ const SDK_LOAD_TIMEOUT_MS = 10_000;
 export const NICEPAY_ENABLED = import.meta.env.VITE_NICEPAY_ENABLED === "true";
 export const NICEPAY_CLIENT_KEY = import.meta.env.VITE_NICEPAY_CLIENT_KEY || "";
 export const NICEPAY_READY = NICEPAY_ENABLED && Boolean(NICEPAY_CLIENT_KEY);
+// 결제창에 면세 금액(taxFreeAmt)을 보낼지. 일반과세 계약(2026-12-21 접수) 키로 바꿀 때 함께 켠다 —
+// 옛 계약 키에는 보내지 않는다(기본 꺼짐).
+export const NICEPAY_TAX_FREE_ENABLED = import.meta.env.VITE_NICEPAY_TAX_FREE_ENABLED === "true";
 
 let sdkPromise = null;
 
@@ -67,6 +71,8 @@ export function buildNicepayGoodsName(items) {
 export function requestNicepayCardPay({
   orderNumber,
   amount,
+  // 서버가 계산한 결제액 중 면세 금액(결제 세션 응답의 tax_free_amount). 없으면 보내지 않는다.
+  taxFreeAmount,
   goodsName,
   buyerName,
   buyerTel,
@@ -81,6 +87,7 @@ export function requestNicepayCardPay({
     method: "card",
     orderId: orderNumber,
     amount,
+    ...(NICEPAY_TAX_FREE_ENABLED ? buildNicepayTaxFreeParams(amount, taxFreeAmount) : {}),
     goodsName,
     returnUrl: `${window.location.origin}/api/payments/nicepay-return`,
     // 수북 앱 안에서 결제할 때 카드사 앱 인증 뒤 수북 앱으로 돌아오는 주소

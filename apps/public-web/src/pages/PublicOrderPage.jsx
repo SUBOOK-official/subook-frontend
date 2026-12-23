@@ -1635,6 +1635,8 @@ function PublicOrderPage() {
           orderNumber: data.order_number,
           // 서버가 확정한 금액으로 결제창을 열어 청구금액 = 주문금액을 보장.
           amount: data.total_amount,
+          // 결제액 중 면세 금액 — 서버가 같은 견적에서 계산한 값
+          taxFreeAmount: data.tax_free_amount,
           goodsName: buildNicepayGoodsName(orderItems),
           buyerName: shipping.recipientName.trim() || undefined,
           buyerTel: shipping.recipientPhone.replace(/\D/g, "") || undefined,
