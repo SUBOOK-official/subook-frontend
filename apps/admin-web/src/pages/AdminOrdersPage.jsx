@@ -32,6 +32,7 @@ import { AlertTriangleIcon, CheckIcon, SearchIcon } from "../components/icons";
 import { downloadSalesSheetXlsx } from "../lib/salesSheetExport";
 import { BusyText, InlineLoading, LoadingOverlay } from "../components/Loading";
 import OrderItemGroupList from "../components/OrderItemGroupList";
+import OrderTaxSplitNote from "../components/OrderTaxSplitNote";
 import { summarizeOrderItems } from "../lib/orderItemGroups";
 import { uniqueDeliveryLabels } from "../../api/_lib/deliveryGroups.js";
 
@@ -1640,6 +1641,8 @@ function AdminOrdersPage() {
                   <span className="font-bold text-lg">{formatCurrency(selectedOrder.total_amount)}</span>
                 </div>
               )}
+              {/* 결제 당시 저장한 면세·과세 금액 (2026-12-23) — 저장 전 주문은 표시하지 않는다 */}
+              <OrderTaxSplitNote orderId={selectedOrder.id} refreshKey={selectedOrder.refunded_amount} />
               {/* 환불 누계 (2026-08-01 부분환불) — 부분환불 진행 중이면 잔액도 표시 */}
               {Number(selectedOrder.refunded_amount ?? 0) > 0 && (
                 <div className="flex justify-between items-center">
