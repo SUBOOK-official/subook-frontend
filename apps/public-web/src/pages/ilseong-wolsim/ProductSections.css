@@ -72,11 +72,22 @@
 
 .ilseong-package .ilseong-heading {
   color: var(--bright-pink);
-  font-size: 9.4cqw;
+  font-size: 10cqw;
+}
+
+.ilseong-package .ilseong-heading__label {
+  font-size: calc(var(--label-size) * 1.1);
 }
 
 .ilseong-package .ilseong-heading__lead {
-  font-size: 7.8cqw;
+  font-size: 0.84em;
+}
+
+.ilseong-package__hint {
+  margin-top: clamp(8px, 2.5cqw, 18px);
+  color: #796770;
+  font-size: clamp(12px, var(--small-size), 16px);
+  font-weight: 400;
 }
 
 .ilseong-products {
@@ -332,8 +343,7 @@
   .ilseong-detail__content { padding: 18px; }
   .ilseong-zoom { inset: auto 10px 10px auto; width: 38px; }
 
-  .ilseong-package .ilseong-heading { font-size: clamp(42px, 5.2cqw, 70px); }
-  .ilseong-package .ilseong-heading__lead { font-size: 0.84em; }
+  .ilseong-package .ilseong-heading { font-size: clamp(45px, 5.5cqw, 74px); }
   .ilseong-products {
     width: min(90%, 940px);
     margin-top: var(--block-gap);

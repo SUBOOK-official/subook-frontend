@@ -11,7 +11,7 @@ const recommendations = [
 export default function Recommendations() {
   return (
     <section aria-labelledby="recommend-title" className="ilseong-section ilseong-recommend" id="recommend">
-      <SectionTitle id="recommend-title">이런 학생들에게 <mark>추천</mark>해요</SectionTitle>
+      <SectionTitle id="recommend-title">이런 학생들에게 <mark>추천해요</mark></SectionTitle>
       <div className="ilseong-recommend__art" aria-hidden="true">
         <div className="ilseong-recommend__student" />
         <div className="ilseong-recommend__books" />

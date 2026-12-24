@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import arrival from "../../assets/ilseong-wolsim/preview/arrival.webp";
 import { ArrowRightIcon, SearchIcon } from "../../components/icons";
-import { ilseongOrderPath, optionPrice, setOriginalPrice, setPrice } from "../../lib/ilseongOrder";
+import { ilseongOrderPath, optionPrice, setOriginalPrice, setPrice, won } from "../../lib/ilseongOrder";
 import DetailDialog from "./DetailDialog";
 import { packagePhoto } from "./packagePhoto";
 import PhotoFrame from "./PhotoFrame";
@@ -11,13 +11,21 @@ import { subjects } from "./subjects";
 import { useEntranceRef } from "./useEntranceRef";
 import "./OrderSection.css";
 
-const won = (price) => `${price.toLocaleString("ko-KR")}원`;
 const discount = Math.round((1 - setPrice / setOriginalPrice) * 100);
+
+export function DiscountBadge({ decorative = false }) {
+  return (
+    <span className="ilseong-discount-badge" role="img" aria-label={`${discount}% 할인`} aria-hidden={decorative}>
+      <span className="ilseong-discount-badge__rate"><span>{discount}</span>%</span>
+      <span>SALE</span>
+    </span>
+  );
+}
 
 function OrderDialog({ onClose }) {
   const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
-  const [extra, setExtra] = useState(false);
+  const [extra, setExtra] = useState(true);
   const [showWorkbook, setShowWorkbook] = useState(false);
   const total = (setPrice + (extra ? optionPrice : 0)) * quantity;
 
@@ -31,7 +39,12 @@ function OrderDialog({ onClose }) {
         <p>학습지 32권 · 영단어장 1권<br />학습 굿즈 10종 · PDF · 전용 앱</p>
         <div className="ilseong-inquiry__option">
           <label>
-            <input type="checkbox" checked={extra} onChange={(event) => setExtra(event.target.checked)} />
+            <input
+              type="checkbox"
+              aria-describedby="ilseong-workbook-price"
+              checked={extra}
+              onChange={(event) => setExtra(event.target.checked)}
+            />
             수학 도착편 워크북 추가
           </label>
           <button
@@ -42,7 +55,7 @@ function OrderDialog({ onClose }) {
           >
             <SearchIcon size={18} />
           </button>
-          <strong>+{won(optionPrice)}</strong>
+          <strong id="ilseong-workbook-price">+{won(optionPrice)}</strong>
         </div>
         <div className="ilseong-inquiry__row">
           수량
@@ -78,7 +91,7 @@ export default function OrderSection() {
   const offerRef = useEntranceRef();
   return (
     <section aria-labelledby="order-title" className="ilseong-section ilseong-order" id="order">
-      <SectionTitle label="2028 수능 스타트 패키지" id="order-title">
+      <SectionTitle label="2028 수능 스타트 SET" id="order-title">
         일성월심 학습지
       </SectionTitle>
       <div className="ilseong-order__card">
@@ -111,12 +124,13 @@ export default function OrderSection() {
         </ul>
         <div className="ilseong-order__offer" ref={offerRef}>
           <div className="ilseong-order__price">
-            <h3>총 결제 금액</h3>
-            <div>
-              <span>{discount}% 할인</span> <s>{won(setOriginalPrice)}</s>
-              <p>수학 도착편 1권 선택 시 +{won(optionPrice)}</p>
-              <strong>{won(setPrice)}</strong>
+            <DiscountBadge decorative />
+            <div className="ilseong-order__pricing">
+              <span className="ilseong-order__discount">{discount}% 할인</span>
+              <s>{won(setOriginalPrice)}</s>
             </div>
+            <h3>최종 결제 금액</h3>
+            <strong>{won(setPrice)}</strong>
           </div>
           <button type="button" className="ilseong-action" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             지금 바로 구매하기 <ArrowRightIcon size="1.15em" strokeWidth={2.6} />

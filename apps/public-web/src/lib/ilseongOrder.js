@@ -1,6 +1,8 @@
-export const setOriginalPrice = 518000;
+export const setOriginalPrice = 784000;
 export const setPrice = 259000;
 export const optionPrice = 15000;
+
+export const won = (price) => `${price.toLocaleString("ko-KR")}원`;
 
 // 회원가입과 소셜 로그인 이후에도 수량과 선택 옵션만 복원한다.
 export function ilseongOrderPath(quantity, workbook) {

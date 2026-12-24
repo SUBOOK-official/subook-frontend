@@ -59,7 +59,7 @@ export const subjects = {
   arrival: {
     label: "수학 도착편",
     title: "출발편에서 익힌 개념을 한 번 더, 내 힘으로",
-    description: "킬러 문항을 제외한 4점 문항으로 구성한 N제예요. 출발편 진도에 맞춰 적용 문제를 풀어 보세요.",
+    description: "킬러 문항을 제외한 4점 문항을 모아 약 200p 정도의 분량으로 구성한 N제예요. 출발편 진도에 맞춰 적용 문제를 풀어 보세요.",
     schedule: mathSchedule,
   },
 };

@@ -8,7 +8,7 @@ import studyDesk from "../../assets/ilseong-wolsim/gallery/2586.webp";
 import { SearchIcon } from "../../components/icons";
 import DetailDialog from "./DetailDialog";
 import PhotoFrame from "./PhotoFrame";
-import SectionTitle from "./SectionTitle";
+import SectionTitle, { KeduLine } from "./SectionTitle";
 import { studies } from "./studies";
 import { useEntranceRef } from "./useEntranceRef";
 import "./StudySections.css";
@@ -31,12 +31,16 @@ const steps = [
   },
 ];
 
-function Authors() {
+export function Authors() {
   const questionRef = useEntranceRef();
   return (
     <section aria-labelledby="authors-title" className="ilseong-section ilseong-authors" id="authors">
       <img alt="" className="ilseong-authors__fabric" src={authorsFabric} loading="lazy" decoding="async" />
-      <SectionTitle id="authors-title" label="일성월심 집필진" lead="10년의 대치동 강사 경력,">
+      <SectionTitle
+        id="authors-title"
+        label="일성월심 집필진"
+        lead={<>10년의 <span className="ilseong-authors__location">대치동</span> 강사 경력,</>}
+      >
         한 가지를 고민했습니다.
       </SectionTitle>
       <blockquote className="ilseong-authors__question" ref={questionRef}>
@@ -73,12 +77,12 @@ function RoutineStep({ step, index }) {
   );
 }
 
-function Routine() {
+export function Routine() {
   const cycleRef = useEntranceRef();
   return (
     <section aria-labelledby="routine-title" className="ilseong-section ilseong-routine" id="routine">
       <SectionTitle id="routine-title" lead="개념부터 적용, 심화까지">
-        과목별 하루 20분 완성.
+        과목별 하루 <KeduLine>20분</KeduLine> 완성
       </SectionTitle>
       <div className="ilseong-routine__cycle" id="pomodoro" ref={cycleRef}>
         <PhotoFrame className="ilseong-routine__photo">
@@ -105,7 +109,7 @@ function Routine() {
   );
 }
 
-function Research() {
+export function Research() {
   const rail = useRef(null);
   const [selected, setSelected] = useState(null);
   const [paused, setPaused] = useState(false);
@@ -198,15 +202,5 @@ function Research() {
         </DetailDialog>
       )}
     </section>
-  );
-}
-
-export default function StudySections() {
-  return (
-    <>
-      <Authors />
-      <Routine />
-      <Research />
-    </>
   );
 }

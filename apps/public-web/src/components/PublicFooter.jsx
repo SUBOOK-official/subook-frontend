@@ -72,17 +72,12 @@ function FooterBlogIcon() {
   );
 }
 
-const footerTopLinks = [
+const serviceLinks = [
   { label: "교재 판매하기", to: SELL_GUIDE_PATH },
   { label: "학원·교육기관 B2B", to: "/b2b" },
   { label: "공지사항", to: "/notices" },
   { label: "자주 묻는 질문", to: "/faq" },
   { label: "비회원 주문 조회", to: "/order/lookup" },
-  { label: "이용약관", to: "/terms" },
-  { label: "개인정보처리방침", to: "/privacy", bold: true },
-  { label: "환불정책", to: "/refund" },
-  // 1:1문의는 카카오톡 채널 우선 (답장 속도/접근성), 이메일은 socials 아이콘으로 보조
-  { label: "1:1문의 (카카오톡)", href: KAKAO_CHANNEL_URL, external: true },
 ];
 
 // 사업자 정보는 앱(마이 탭)과 같은 원본을 쓴다.
@@ -110,7 +105,15 @@ function FooterMetaPair({ label, value, action }) {
   );
 }
 
-function PublicFooter() {
+function PublicFooter({ showServiceLinks = true, refundPath = "/refund" }) {
+  const footerTopLinks = [
+    ...(showServiceLinks ? serviceLinks : []),
+    { label: "이용약관", to: "/terms" },
+    { label: "개인정보처리방침", to: "/privacy", bold: true },
+    { label: "환불정책", to: refundPath },
+    { label: "1:1문의 (카카오톡)", href: KAKAO_CHANNEL_URL, external: true },
+  ];
+
   // mailto는 유지(메일앱 있으면 작성창)하되, 기본 메일앱이 없는 데스크톱에서 "아무 반응 없음"이
   // 되지 않도록: 클릭 시 이메일 주소를 클립보드에 복사하고, 복사가 막혀도(권한/구형 브라우저)
   // 주소 자체를 노출해 어느 기기에서든 피드백이 뜨게 한다.

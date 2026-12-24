@@ -6,7 +6,7 @@ import SectionTitle, { KeduLine } from "./SectionTitle";
 
 // 사진 속 제품을 기준으로 + 버튼의 중심을 백분율로 고정한다.
 const bookPositions = [
-  ["korean", "4과목 학습지", 39, 67],
+  ["korean", "전과목 학습지", 39, 67],
   ["arrival", "수학 도착편", 13, 21.5, "수학 도착편 워크북 (선택)"],
   ["voca", "영어 VOCA", 33, 35.5],
 ];
@@ -21,7 +21,7 @@ function ProductLabel({ label }) {
 export default function PackageContents({ onChooseBook, onSelectGood }) {
   return (
     <section aria-labelledby="package-title" className="ilseong-section ilseong-package" id="package">
-      <SectionTitle id="package-title" lead={<KeduLine>상자 하나로</KeduLine>}>
+      <SectionTitle id="package-title" label="수능 전범위·전과목" lead={<KeduLine>상자 하나로</KeduLine>}>
         8주 공부 준비 끝!
       </SectionTitle>
       <div className="ilseong-products">
@@ -57,6 +57,7 @@ export default function PackageContents({ onChooseBook, onSelectGood }) {
           );
         })}
       </div>
+      <p className="ilseong-package__hint">+버튼을 눌러 실물 사진을 확인해보세요!</p>
     </section>
   );
 }

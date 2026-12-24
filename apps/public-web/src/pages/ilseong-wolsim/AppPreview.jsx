@@ -50,9 +50,9 @@ export default function AppPreview({ onChooseBook }) {
         가방은 가볍게,<br />
         <span className="ilseong-heading__accent">오늘 공부는 그대로!</span>
       </SectionTitle>
-      <div className="ilseong-copy ilseong-copy--lines">
-        <p>책을 두고 온 날엔 태블릿으로 PDF를 열어 보세요.</p>
-        <p data-read="">
+      <div className="ilseong-copy ilseong-copy--lines" data-read="">
+        <p>책을 두고 온 날엔 태블릿으로 <span className="ilseong-ink">일성월심 앱</span>을 열어보세요.</p>
+        <p>
           학습지를 구매한 계정으로 로그인하면<br />
           <span className="ilseong-ink">전 과목 PDF 파일과 필기 도구</span>를 무료로 제공해요.
         </p>

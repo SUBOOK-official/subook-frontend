@@ -44,7 +44,7 @@
   gap: 1.5cqw;
   min-height: max(44px, 11.5cqw);
   padding-block: 2.25cqw;
-  scroll-margin-top: 72px;
+  scroll-margin-top: calc(var(--sticky-height) + 12px);
   font-weight: 700;
   cursor: pointer;
   list-style: none;

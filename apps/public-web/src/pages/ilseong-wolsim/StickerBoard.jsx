@@ -38,7 +38,10 @@ export default function StickerBoard() {
 
   return (
     <div className="ilseong-stickers" id="stickers">
-      <div className="ilseong-stickers__board" role="group" aria-label="7일 스티커판">
+      <p className="ilseong-stickers__hint" id="sticker-hint">
+        <span>스티커</span>를 붙여 보세요!
+      </p>
+      <div className="ilseong-stickers__board" role="group" aria-label="7일 스티커판" aria-describedby="sticker-hint">
         <img className="ilseong-stickers__sky" alt="" width="1060" height="1484" loading="lazy" decoding="async" src={sky} />
         <div className="ilseong-stickers__title">
           <span className="ilseong-wordmark" />

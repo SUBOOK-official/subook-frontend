@@ -31,7 +31,7 @@ function GoodPhoto({ item, thumbnail = false }) {
 export default function Goods({ item, onSelect }) {
   return (
     <section aria-labelledby="goods-title" className="ilseong-section ilseong-goods" id="goods">
-      <SectionTitle id="goods-title" lead="일성월심 굿즈로 완성하는">
+      <SectionTitle id="goods-title" lead="한정판 굿즈로 완성하는">
         <span className="ilseong-heading__accent">몰입형 학습</span>과 공부 습관
       </SectionTitle>
       <ol className="ilseong-goods__guide">

@@ -28,6 +28,7 @@ const PublicGuestOrderLookupPage = lazy(() => import("./pages/PublicGuestOrderLo
 const PublicThemePage = lazy(() => import("./pages/PublicThemePage"));
 const PublicHomePage = lazy(() => import("./pages/PublicHomePage"));
 const PublicIlseongWolsimPage = lazy(() => import("./pages/PublicIlseongWolsimPage"));
+const IlseongRefundPage = lazy(() => import("./pages/ilseong-wolsim/IlseongRefundPage"));
 const PublicJeonilEventPage = lazy(() => import("./pages/PublicJeonilEventPage"));
 const PublicKakaoCouponPage = lazy(() => import("./pages/PublicKakaoCouponPage"));
 const PublicInvitePage = lazy(() => import("./pages/PublicInvitePage"));
@@ -178,6 +179,7 @@ function App() {
           <Route element={<PublicForgotPasswordPage />} path="/forgot-password" />
           <Route element={<PublicHomePage />} path="/" />
           <Route element={<PublicIlseongWolsimPage />} path="/ilseong-wolsim" />
+          <Route element={<IlseongRefundPage />} path="/ilseong-wolsim/refund" />
           <Route element={<PublicThemePage />} path="/themes/:themeId" />
           <Route element={<PublicJeonilEventPage />} path="/event/jeon-il" />
           <Route element={<PublicLoginPage />} path="/login" />

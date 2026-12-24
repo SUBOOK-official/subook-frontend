@@ -5,20 +5,22 @@ import achieveCharacter from "../assets/ilseong-wolsim/achieve.svg";
 import dayCharacter from "../assets/ilseong-wolsim/day.svg";
 import depthCharacter from "../assets/ilseong-wolsim/depth.svg";
 import monthCharacter from "../assets/ilseong-wolsim/month.svg";
+import reviewSales from "../assets/ilseong-wolsim/review-sales.png";
 import reviewStars from "../assets/ilseong-wolsim/review-stars.svg";
 import storyDiary from "../assets/ilseong-wolsim/gallery/2508.webp";
 import unboxingCover from "../assets/ilseong-wolsim/unboxing-cover.jpg";
 import unboxingLoop from "../assets/ilseong-wolsim/unboxing-loop.webp";
 import unboxingVideo from "../assets/ilseong-wolsim/unboxing.mp4";
-import PublicFooter from "../components/PublicFooter";
 import PublicPageFrame from "../components/PublicPageFrame";
-import { ChevronRightIcon, CloseIcon } from "../components/icons";
+import { ChevronRightIcon, CloseIcon, PlusIcon } from "../components/icons";
+import { setOriginalPrice, setPrice, won } from "../lib/ilseongOrder";
 import { useEntranceRef } from "./ilseong-wolsim/useEntranceRef";
 import { useScrollMotion } from "./ilseong-wolsim/useScrollMotion";
 import { usePageMeta } from "../lib/usePageMeta";
 import "./PublicIlseongWolsimPage.css";
+import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
 import LoopVideo from "./ilseong-wolsim/LoopVideo";
-import OrderSection from "./ilseong-wolsim/OrderSection";
+import OrderSection, { DiscountBadge } from "./ilseong-wolsim/OrderSection";
 import PackageHero from "./ilseong-wolsim/PackageHero";
 import PhotoFrame from "./ilseong-wolsim/PhotoFrame";
 import ProductSections from "./ilseong-wolsim/ProductSections";
@@ -27,23 +29,21 @@ import { KakaoContact, Questions } from "./ilseong-wolsim/QuestionsAndContact";
 import Recommendations from "./ilseong-wolsim/Recommendations";
 import { reviewExamples } from "./ilseong-wolsim/reviewExamples";
 import purchaseReviews from "./ilseong-wolsim/reviewTexts.json";
-import SectionTitle, { KeduLine } from "./ilseong-wolsim/SectionTitle";
-import StudySections from "./ilseong-wolsim/StudySections";
+import SectionTitle from "./ilseong-wolsim/SectionTitle";
+import { Authors, Research, Routine } from "./ilseong-wolsim/StudySections";
 
 const menuItems = [
-  ["overview", "학습지 소개"],
-  ["package", "패키지 구성"],
-  ["curriculum", "학습지 미리보기"],
-  ["highlights", "학습 후기"],
-  ["goods", "학습 굿즈"],
   ["reviews", "구매 후기"],
   ["faq", "FAQ"],
   ["order", "구매하기"],
 ];
 
-const saleNotice = (
-  <><span aria-hidden="true">🔥</span> 한정 할인 판매 중 <span aria-hidden="true">🔥</span></>
-);
+const sectionLinks = [
+  ["overview", "학습지 소개"],
+  ["authors", "집필진 소개"],
+  ["routine", "커리큘럼"],
+  ["goods", "한정 굿즈"],
+];
 
 function IlseongHeader() {
   const [open, setOpen] = useState(false);
@@ -131,6 +131,80 @@ function IlseongHeader() {
   );
 }
 
+function alignSectionLink(event) {
+  // 아래로 이동할 때 접히는 모바일 헤더의 높이만 이번 앵커 이동에서 뺀다.
+  if (window.matchMedia("(min-width: 1024px)").matches) return;
+  const target = document.getElementById(event.currentTarget.hash.slice(1));
+  if (target.getBoundingClientRect().top <= parseFloat(getComputedStyle(target).scrollMarginTop)) return;
+  target.style.setProperty("--sticky-height", "var(--section-menu-height)");
+  window.requestAnimationFrame(() => target.style.removeProperty("--sticky-height"));
+}
+
+function SectionMenu() {
+  const [active, setActive] = useState(sectionLinks[0][0]);
+
+  useEffect(() => {
+    // 추천 섹션부터는 네 메뉴 중 어느 것도 선택하지 않는다.
+    const ids = [...sectionLinks.map(([id]) => id), "recommend"];
+    const sections = ids.reverse().map((id) => document.getElementById(id));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      // 가로로 돌린 휴대폰에서도 고정 메뉴와 이동 여백 아래를 기준으로 삼는다.
+      const marker = Math.max(180, window.innerHeight * 0.25);
+      const current = sections.find((section) => section.getBoundingClientRect().top <= marker);
+      setActive(current?.id ?? sectionLinks[0][0]);
+    }
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
+  return (
+    <nav className="ilseong-section-menu" aria-label="일성월심 주요 구간">
+      {sectionLinks.map(([id, label]) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={id === active ? "location" : undefined}
+          onClick={alignSectionLink}
+        >
+          <span>{label}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function SaleTicker() {
+  const [paused, setPaused] = useState(false);
+
+  return (
+    <div className="ilseong-sale__ticker" data-paused={paused}>
+      {Array.from({ length: 6 }, (_, index) => (
+        <span className="ilseong-sale__message" key={index} aria-hidden={index > 0}>
+          <span aria-hidden="true">★</span> 누적 판매액 1억 돌파
+          <span aria-hidden="true">★</span> 2027 얼리버드 할인
+        </span>
+      ))}
+      <button
+        className="ilseong-reviews__toggle"
+        type="button"
+        aria-label={paused ? "할인 안내 자동 이동 재개" : "할인 안내 자동 이동 일시 정지"}
+        onClick={() => setPaused((value) => !value)}
+      />
+    </div>
+  );
+}
+
 function MentoringCoupon() {
   const couponRef = useEntranceRef();
   const dialogRef = useRef(null);
@@ -198,21 +272,16 @@ function SuccessStory() {
         </span>
       </SectionTitle>
       <blockquote className="ilseong-story__copy" ref={copyRef}>
-        <p>
-          공부를 시작할 때마다 거창한 계획을 세웠어요.<br />
-          하루만 밀려도 그 주 계획은 통째로 포기했죠.
+        <p className="ilseong-story__promise">
+          <span>‘오늘도 책상에 앉아</span>{" "}
+          <span>한 과목씩 20분만 해 보자.’</span>
         </p>
         <p>
-          일성월심을 펴면서 딱 하나만 약속했어요.
-          <span className="ilseong-story__promise">‘오늘도 책상에 앉아 한 과목씩 20분만 해 보자.’</span>
-        </p>
-        <p>
-          하루치 공부를 마치고 스티커를 붙일 때마다<br />
-          나와 한 약속을 지켰다는 게 눈에 보였어요.
+          하루치 공부를 마치고 스티커를 붙일 때마다 나와 한 약속을 지켰다는 게 눈에 보였어요.
         </p>
         <p>
           <strong data-read="">
-            <span className="ilseong-ink">그 작은 약속을 지키면서 저를 믿게 됐고,</span><br />
+            <span className="ilseong-ink">그 작은 약속을 지키면서 저를 믿게 됐고,</span>{" "}
             <span className="ilseong-ink">모의고사 성적도 조금씩 오르기 시작했어요.</span>
           </strong>
         </p>
@@ -220,6 +289,37 @@ function SuccessStory() {
       <PhotoFrame className="ilseong-story__photo">
         <img alt="공부한 날을 기록한 일성월심 다이어리와 스티커판" loading="lazy" src={storyDiary} />
       </PhotoFrame>
+    </section>
+  );
+}
+
+function LimitedSale() {
+  return (
+    <section aria-labelledby="sale-title" className="ilseong-section ilseong-sale" id="sale">
+      <h2 id="sale-title">누적 판매액 <span>1억 돌파</span> 기념 EVENT</h2>
+      <div className="ilseong-sale__benefits">
+        <MentoringCoupon />
+        <PlusIcon className="ilseong-sale__plus" strokeLinecap="butt" strokeWidth={2.4} />
+        <div className="ilseong-sale__offer">
+          <DiscountBadge />
+          <p className="ilseong-sale__period">
+            <span>12.27 - 1.05</span> <strong>단 10일만!</strong>
+          </p>
+          <p className="ilseong-sale__price">
+            <s><span className="public-visually-hidden">정가 </span>{won(setOriginalPrice)}</s>
+            <strong><span className="public-visually-hidden">할인가 </span>{won(setPrice)}</strong>
+          </p>
+          <svg aria-hidden="true" className="ilseong-sale__milestone" viewBox="95 57 500 388">
+            <defs>
+              {/* 원본의 금색 글자와 받침만 카드 위에 겹친다. */}
+              <clipPath id="sale-trophy">
+                <path d="M97 443V434L103 429 119 382Q120 379 124 379H150L158 348Q159 343 171 342L174 300Q174 297 195 297Q205 297 206 288L210 200 200 205 178 186 181 145Q208 126 231 99L270 87 298 111 297 139 292 206 289 290 317 303 315 338 437 336 429 332 430 299 333 307 309 288 311 245 328 242 315 228Q281 198 290 159Q303 109 354 91Q401 76 431 125L441 122 442 72 488 59 519 103 520 240 512 242 513 335Q527 337 528 342L539 378 564 379Q569 379 570 384L588 429 593 434V444Z" />
+              </clipPath>
+            </defs>
+            <image href={reviewSales} width="700" height="450" clipPath="url(#sale-trophy)" />
+          </svg>
+        </div>
+      </div>
     </section>
   );
 }
@@ -277,20 +377,11 @@ function galleryPhoto(id, alt) {
 }
 
 const galleryPhotos = [
-  galleryPhoto(2124, "체크무늬 일성월심 패키지 상자"),
-  galleryPhoto(2210, "상자를 열면 보이는 국어와 수학 학습지"),
-  galleryPhoto(2160, "상자 안에 담긴 포토카드와 떡메모지"),
-  galleryPhoto(2175, "학습지 옆에 담긴 뽀모도로 타이머"),
-  galleryPhoto(2525, "국어와 수학 학습지, 빨간 색연필"),
-  galleryPhoto(2537, "영어 단어장과 통합과학 학습지"),
-  galleryPhoto(2597, "스티커판에 과일 스티커를 붙이는 모습"),
-  galleryPhoto(2577, "메모지 옆에서 노트에 필기하는 모습"),
-  galleryPhoto(2508, "타이머와 과일 스티커가 놓인 다이어리"),
-  galleryPhoto(2586, "책상에서 학습지 문제를 푸는 모습"),
-  galleryPhoto(2587, "달력 앞에 펼쳐 둔 학습지에 풀이를 적는 모습"),
+  galleryPhoto(2440, "전과목 학습지와 영어 단어장, 다이어리, 스티커판, 고전문학 브로마이드"),
+  galleryPhoto(2210, "상자에 담긴 국어·수학 학습지와 영어 단어장, 메모지, 타이머"),
   galleryPhoto(2567, "다이어리와 노트, 캐릭터 메모지"),
-  galleryPhoto(2553, "학습지와 태블릿을 나란히 펼친 책상"),
-  galleryPhoto(2497, "캐릭터 메모지와 빨간 색연필, 타이머"),
+  galleryPhoto(2525, "국어·수학 학습지와 다이어리, 빨간 색연필, 타이머"),
+  galleryPhoto(2160, "상자에 담긴 스티커판과 색연필, 메모지 3종, 타이머"),
 ];
 
 function PhotoRail() {
@@ -303,15 +394,15 @@ function PhotoRail() {
   ));
 
   return (
-    <section className="ilseong-gallery" aria-label="일성월심 학습 사진" ref={ref} data-paused={paused}>
-      <div className="ilseong-gallery__track">
+    <section className="ilseong-gallery" aria-label="일성월심 세트 구성 사진" ref={ref} data-paused={paused}>
+      <div className="ilseong-gallery__track" style={{ "--photo-count": galleryPhotos.length }}>
         <div>{photos}</div>
         <div aria-hidden="true">{photos}</div>
       </div>
       <button
         className="ilseong-reviews__toggle"
         type="button"
-        aria-label={paused ? "학습 사진 자동 이동 재개" : "학습 사진 자동 이동 일시 정지"}
+        aria-label={paused ? "세트 구성 사진 자동 이동 재개" : "세트 구성 사진 자동 이동 일시 정지"}
         onClick={() => setPaused(!paused)}
       />
     </section>
@@ -336,9 +427,13 @@ function PackageOverview() {
         <p>국어·수학·탐구·영어 <mark className="ilseong-ink">수능 전범위 개념</mark>부터</p>
         <p>매일 책상에 앉는 <mark className="ilseong-ink">습관 형성</mark>까지</p>
       </div>
+      <p className="ilseong-overview__duration">
+        <mark><span>2</span><span>0</span><span>분</span></mark>, 단 <mark><span>8</span><span>주</span></mark>만에
+      </p>
       <SectionTitle id="overview-title">한 상자로 완성하다</SectionTitle>
       <p className="ilseong-overview__package" data-rise="">
-        <KeduLine>2028 수능 스타트 패키지</KeduLine>
+        <span>2028</span>{" "}
+        수능 스타트 SET
       </p>
       <NameMeaning />
       <LoopVideo
@@ -377,10 +472,10 @@ function NameMeaning() {
 function SetContents() {
   return (
     <section aria-labelledby="set-title" className="ilseong-section ilseong-set" id="set">
-      <SectionTitle id="set-title">일성월심 세트 <span className="ilseong-heading__accent">구성</span></SectionTitle>
+      <SectionTitle id="set-title">일성월심 SET <span className="ilseong-heading__accent">구성</span></SectionTitle>
       <PhotoRail />
       <ul aria-label="세트 구성품" className="ilseong-set__items">
-        <li>4과목 8주<strong>32권</strong></li>
+        <li>전과목 8주<strong>32권</strong></li>
         <li>학습 굿즈<strong>10종</strong></li>
         <li>영어 VOCA<strong>1,200단어</strong></li>
         <li>학습 관리<strong>앱 · PDF</strong></li>
@@ -397,12 +492,24 @@ function SetContents() {
 }
 
 function PurchaseBar() {
+  const [offerVisible, setOfferVisible] = useState(false);
+
+  useEffect(() => {
+    const offer = document.querySelector("#order .ilseong-order__offer");
+    if (!offer || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => setOfferVisible(entry.isIntersecting));
+    observer.observe(offer);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="ilseong-buy-space">
-      <aside aria-label="일성월심 구매 및 문의" className="ilseong-buy">
+      <aside aria-label="일성월심 구매 및 문의" className="ilseong-buy" data-offer-visible={offerVisible}>
         <div className="ilseong-buy__copy">
-          <strong className="ilseong-buy__title">2028 수능 스타트 패키지 ‘일성월심’</strong>
-          <strong className="ilseong-buy__sale">{saleNotice}</strong>
+          <strong className="ilseong-buy__title">2028 수능 스타트 SET ‘일성월심’</strong>
+          <strong className="ilseong-buy__sale">
+            <span aria-hidden="true">🔥</span> 한정 할인 판매 중 <span aria-hidden="true">🔥</span>
+          </strong>
         </div>
         <a className="ilseong-buy__button" href="#order">구매하기</a>
         <KakaoContact />
@@ -432,20 +539,24 @@ export default function PublicIlseongWolsimPage() {
     <PublicPageFrame>
       <div className="ilseong-page" id="top" ref={pageRef}>
         <IlseongHeader />
-        <PackageHero saleNotice={saleNotice} />
-        <MentoringCoupon />
-        <SuccessStory />
+        <PackageHero />
+        <SectionMenu />
+        <SaleTicker />
+        <LimitedSale />
         <LearningReviews />
         <PackageOverview />
         <SetContents />
-        <StudySections />
+        <Authors />
+        <SuccessStory />
+        <Routine />
+        <Research />
         <ProductSections />
         <Recommendations />
         <OrderSection />
         <PurchaseReviews />
         <Questions />
       </div>
-      <PublicFooter />
+      <IlseongFooter />
       <PurchaseBar />
     </PublicPageFrame>
   );

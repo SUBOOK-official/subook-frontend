@@ -11,6 +11,7 @@ test("회원가입과 소셜 로그인 후에도 수량과 도착편 선택이 �
       assert.deepEqual(selection, { quantity, workbook });
       const items = ilseongPreviewItems(selection);
       assert.equal(items.length, workbook ? 2 : 1);
+      assert.equal(items[0].originalPrice, 784000);
       assert.equal(items.reduce((sum, item) => sum + item.price * item.quantity, 0),
         quantity * (workbook ? 274000 : 259000));
       assert.ok(items.every((item) => !item.bookId && !item.productId));

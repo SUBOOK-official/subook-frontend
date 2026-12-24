@@ -9,6 +9,7 @@ import { formatPhoneNumber, isValidKoreanMobile } from "../lib/publicAuthFormUti
 import { focusOrderValidationError, getOrderInputField, getOrderValidationErrors } from "../lib/orderValidation";
 import ContentContainer from "../components/ContentContainer";
 import PublicFooter from "../components/PublicFooter";
+import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
 import PublicPageFrame from "../components/PublicPageFrame";
 import PublicSiteHeader from "../components/PublicSiteHeader";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, TicketIcon } from "../components/icons";
@@ -772,6 +773,7 @@ function PublicOrderPage() {
 }
 
 function OrderForm({ initialOrderItems, preview = false }) {
+  const Footer = preview ? IlseongFooter : PublicFooter;
   const { isAuthenticated, isLoading: authLoading, user, profile } = usePublicAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -1796,7 +1798,7 @@ function OrderForm({ initialOrderItems, preview = false }) {
               </button>
             </div>
           </ContentContainer>
-          <PublicFooter />
+          <Footer />
         </div>
       </PublicPageFrame>
     );
@@ -2531,7 +2533,7 @@ function OrderForm({ initialOrderItems, preview = false }) {
           </div>
         </ContentContainer>
 
-        <PublicFooter />
+        <Footer />
 
         <OrderAddressBookModal
           addresses={savedAddresses}

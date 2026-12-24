@@ -4,7 +4,7 @@ import campusWide from "../../assets/ilseong-wolsim/intro/campus-wide.webp";
 import { packagePhoto } from "./packagePhoto";
 import "./PackageHero.css";
 
-export default function PackageHero({ saleNotice }) {
+export default function PackageHero() {
   return (
     <section className="ilseong-hero">
       <picture className="ilseong-hero__campus">
@@ -23,8 +23,10 @@ export default function PackageHero({ saleNotice }) {
           <span className="ilseong-hero__reading">일성월심</span>
           <span aria-hidden="true" className="ilseong-hero__name" />
         </h1>
-        <p>과목별 하루 20분, 8주 완성<br />수능 전과목 전범위 완벽 대비 학습지</p>
-        <a className="ilseong-hero__sale" href="#order">{saleNotice}</a>
+        <p>
+          과목별 하루 20분, <mark>8주 완성</mark><br />
+          수능 <mark>전과목·전범위</mark> 완벽 대비 학습지 SET
+        </p>
       </div>
       <div className="ilseong-hero__display">
         <span className="ilseong-hero__badge">

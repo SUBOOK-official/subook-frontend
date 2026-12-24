@@ -6,10 +6,10 @@
   font-display: swap;
 }
 
-/* 패키지 제목에 사용하는 케듀 라인체. 문구를 바꿀 때 글자 목록도 갱신한다. */
+/* ‘상자 하나로’와 ‘20분’에 사용하는 케듀 라인체. 문구를 바꿀 때 글자 목록도 갱신한다. */
 @font-face {
   font-family: "KERIS KEDU Line";
-  src: url("/fonts/ilseong-wolsim/KERISKEDU_Line-Package.woff2?v=2") format("woff2");
+  src: url("/fonts/ilseong-wolsim/KERISKEDU_Line-Package.woff2?v=4") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
@@ -22,17 +22,21 @@
   font-display: swap;
 }
 
-/* 부제목, 멘토링 쿠폰, 성공 이야기 인용문에 필요한 글자를 포함한다. */
+/* 부제목과 멘토링 쿠폰에 사용하는 글자를 포함한다. */
 @font-face {
   font-family: "Ilseong Paperlogy";
-  src: url("/fonts/ilseong-wolsim/Paperlogy-7Bold.woff?v=2") format("woff");
+  src: url("/fonts/ilseong-wolsim/Paperlogy-7Bold.woff?v=4") format("woff");
   font-weight: 700;
   font-display: swap;
 }
 
-/* 학습 후기 프레임의 위아래 여백을 기준으로 맞춘다. 430px 너비에서 약 82px. */
+/* 섹션 기본 여백은 430px 너비에서 약 82px. */
 .ilseong-page {
   container-type: inline-size;
+  --header-height: 60px;
+  --section-menu-height: 52px;
+  --ticker-height: clamp(30px, 9.25vw, 44px);
+  --sticky-height: calc(var(--header-height) + var(--section-menu-height));
   --section-inset: 19cqw;
   --content-width: 82cqw;
   --title-gap: 1cqw;
@@ -52,6 +56,7 @@
   --accent: #ff4679;
   --soft-pink: #fff4f7;
   --bright-pink: #ff95c5;
+  --sale-red: #fe2e2e;
   --bright-blue: #313eef;
   --yonsei-blue: #ced7ff;
   --yonsei-sky: #66b3e3;
@@ -65,7 +70,15 @@
 }
 
 .ilseong-page [id] {
-  scroll-margin-top: 60px;
+  scroll-margin-top: var(--sticky-height);
+}
+
+.ilseong-page #sale {
+  scroll-margin-top: calc(var(--sticky-height) + var(--ticker-height));
+}
+
+.ilseong-page #goods {
+  scroll-margin-top: calc(var(--sticky-height) + min(7cqw, 40px));
 }
 
 .ilseong-page :is(mark, .ilseong-ink) {
@@ -171,7 +184,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
+  height: var(--header-height);
   padding: 0 12px 0 19px;
   background: white;
   color: #132441;
@@ -181,9 +194,56 @@
   transform: translateY(-100%);
 }
 
+.ilseong-section-menu {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 8;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: var(--section-menu-height);
+  padding-inline: max(2%, 50% - 380px);
+  background: white;
+  box-shadow: inset 0 1px #f0f2f5, inset 0 -1px #e6e9ef;
+  color: #636771;
+  font-size: clamp(13px, 3.7cqw, 16px);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.ilseong-section-menu a {
+  display: flex;
+  justify-content: center;
+}
+
+.ilseong-section-menu span {
+  display: flex;
+  align-items: center;
+}
+
+.ilseong-section-menu a:is(:hover, [aria-current]) {
+  color: var(--navy);
+}
+
+.ilseong-section-menu [aria-current] span {
+  font-weight: 700;
+  box-shadow: inset 0 -2px currentColor;
+}
+
+.ilseong-page .ilseong-section-menu a:focus-visible {
+  outline: 2px solid var(--bright-blue);
+  outline-offset: -4px;
+}
+
+@media (max-width: 1023px) {
+  .ilseong-header[data-hidden="true"] ~ .ilseong-section-menu { top: 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .ilseong-header {
     transition: transform 200ms ease-out;
+  }
+  .ilseong-section-menu {
+    transition: top 200ms ease-out;
   }
 }
 
@@ -200,7 +260,7 @@
 .ilseong-header__menu {
   position: absolute;
   inset: 100% 0 auto;
-  max-height: calc(100dvh - 60px);
+  max-height: calc(100dvh - var(--header-height));
   overflow-y: auto;
   padding: 0 23px 14px;
   border-radius: 0 0 16px 16px;
@@ -220,18 +280,11 @@
 }
 
 .ilseong-coupon {
-  position: relative;
-  display: block;
   width: 100%;
-  aspect-ratio: 430 / 179;
   overflow: hidden;
   padding: 0;
-  background:
-    url("../assets/ilseong-wolsim/intro/stardust.svg") center 42% / 100% auto no-repeat,
-    radial-gradient(ellipse 25% 70% at 49% 20%, #ffffffdb, transparent),
-    radial-gradient(ellipse 71% 110% at 100% 0%, #ffd1ed, transparent 82%),
-    linear-gradient(115deg, #54aaff, #8ebeff 58%, #b1baff);
-  background-blend-mode: screen, normal, normal, normal;
+  background: transparent;
+  filter: drop-shadow(0 1.1cqw 0 #000976) drop-shadow(0 2cqw 4cqw #050a3859);
   color: white;
   font-family: var(--public-font);
   font-weight: 700;
@@ -240,26 +293,14 @@
   text-align: center;
 }
 
-.ilseong-coupon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    url("../assets/ilseong-wolsim/mentoring-confetti.svg") 31.5cqw 0.26cqw / 66.93cqw auto no-repeat,
-    linear-gradient(transparent 32%, white);
-}
-
 .ilseong-coupon span {
   letter-spacing: -0.02em;
 }
 
 .ilseong-coupon__ticket {
-  position: absolute;
-  z-index: 1;
-  inset: 6.105cqw auto auto 8.14cqw;
-  width: 83.505cqw;
-  aspect-ratio: 359.07 / 127.27;
+  position: relative;
+  display: block;
+  aspect-ratio: 359.07 / 120.74;
 }
 
 /* 피그마의 쿠폰 장식 레이어만 좌우로 뒤집고 문구는 그대로 둔다. */
@@ -269,9 +310,8 @@
   inset: 0;
   transform: scaleX(-1);
   background:
-    url("../assets/ilseong-wolsim/mentoring-hearts.svg") 64.526cqw 5.814cqw / 9.907cqw auto no-repeat,
-    url("../assets/ilseong-wolsim/mentoring-ticket.svg") left top / 83.505cqw auto no-repeat,
-    url("../assets/ilseong-wolsim/mentoring-shadow.svg") 0.016cqw 1.628cqw / 83.488cqw auto no-repeat;
+    url("../assets/ilseong-wolsim/mentoring-hearts.svg") 77.27cqw 6.96cqw / 11.86% auto no-repeat,
+    url("../assets/ilseong-wolsim/mentoring-ticket.svg") left top / 100% 100% no-repeat;
 }
 
 .ilseong-coupon__copy,
@@ -285,9 +325,9 @@
 
 .ilseong-coupon__copy {
   left: 67%;
-  top: 4.884cqw;
-  gap: 0.233cqw;
-  font-size: 5.8cqw;
+  top: 5.85cqw;
+  gap: 0.28cqw;
+  font-size: 6.95cqw;
 }
 
 .ilseong-coupon__copy > span:not(.ilseong-coupon__detail),
@@ -296,23 +336,23 @@
 }
 
 .ilseong-coupon__offer {
-  font-size: 6.25cqw;
+  font-size: 7.5cqw;
 }
 
 .ilseong-coupon__detail {
-  margin-top: 1.5cqw;
-  font-size: 3.05cqw;
+  margin-top: 1.8cqw;
+  font-size: 3.9cqw;
 }
 
 .ilseong-coupon__limit {
   left: 16.45%;
-  top: 8.14cqw;
-  font-size: 6.51cqw;
-  line-height: 6.73cqw;
+  top: 9.75cqw;
+  font-size: 7.8cqw;
+  line-height: 8.06cqw;
 }
 
 .ilseong-coupon__limit span {
-  font-size: 5.7cqw;
+  font-size: 6.83cqw;
 }
 
 .ilseong-dialog {
@@ -326,41 +366,48 @@
 }
 
 .ilseong-story {
-  --story-inset: 16cqw;
-  position: relative;
-  isolation: isolate;
-  padding-top: var(--story-inset);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 33cqw;
+  gap: 4cqw 3cqw;
+  align-items: center;
+  padding: 10cqw 6.5cqw;
   background:
-    linear-gradient(to top, #ffd5d64d, transparent 90.7%) bottom / 100% 92.7cqw no-repeat,
-    linear-gradient(white, transparent) top / 100% 92.7cqw no-repeat,
+    linear-gradient(transparent, white) bottom / 100% min(10cqw, 84px) no-repeat,
+    linear-gradient(to top, #ddd6f3, transparent 90.7%) bottom / 100% 60% no-repeat,
+    linear-gradient(white, transparent) top / 100% 80% no-repeat,
     var(--yonsei-blue);
 }
 
-.ilseong-story::before {
+.ilseong-story .ilseong-heading {
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+}
+
+.ilseong-story .ilseong-heading::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: calc(var(--story-inset) + 2.05cqw);
-  inset-inline: 0;
+  inset: 0.25em 0 auto;
   margin-inline: auto;
-  width: 36.3%;
+  width: min(36.3cqw, 285px);
   aspect-ratio: 1;
   background: url("../assets/ilseong-wolsim/story-crest.webp") center / contain no-repeat;
 }
 
-.ilseong-story .ilseong-heading__label,
-.ilseong-story__title {
+.ilseong-story .ilseong-heading__label {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 1.2cqw;
+  justify-content: center;
+  gap: 0.32em;
+  font-size: min(3.2cqw, var(--label-size));
 }
 
 .ilseong-story .ilseong-heading__label::before,
 .ilseong-story .ilseong-heading__label::after {
   content: "";
-  width: 3.023cqw;
-  height: 2.5cqw;
+  width: 0.78em;
+  height: 0.65em;
   background: url("../assets/ilseong-wolsim/story-quote-left.svg") center / contain no-repeat;
 }
 
@@ -370,7 +417,8 @@
 }
 
 .ilseong-story__title {
-  gap: 1.9cqw;
+  display: block;
+  font-size: 1.065em;
 }
 
 .ilseong-story__title em {
@@ -381,35 +429,39 @@
 .ilseong-story__copy {
   display: grid;
   gap: 3cqw;
-  margin: var(--copy-gap) auto 0;
+  text-align: left;
   color: rgb(0 0 0 / 90%);
-  font-size: var(--small-size);
+  font-size: max(12px, 3.65cqw);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .ilseong-story__promise {
-  display: block;
-  margin-top: 0.75cqw;
-  font-family: var(--subtitle-font);
-  font-size: var(--body-size);
-  font-weight: 700;
+  font-family: var(--public-font);
+  font-weight: 400;
 }
+
+.ilseong-story__promise span { display: inline-block; }
 
 .ilseong-story__copy strong {
   color: #173c92;
-  font-size: 3.65cqw;
 }
 
 .ilseong-story__photo {
-  margin: var(--copy-gap) auto 0;
-  width: 50%;
-  aspect-ratio: 5 / 7;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
 }
 
 .ilseong-story__photo img {
+  position: absolute;
+  inset: 0;
   object-position: 80% center;
 }
 
 .ilseong-reviews {
+  --review-link-offset: min(3cqw, 16px);
+  padding-block: var(--block-gap) calc(var(--section-inset) * 0.75 - var(--review-link-offset));
   background: #0d0d0d;
   color: white;
 }
@@ -428,6 +480,153 @@
     background-clip: text;
     color: transparent;
   }
+}
+
+.ilseong-sale__ticker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  height: var(--ticker-height);
+  background: var(--sale-red);
+  color: #fbff00;
+  font-size: clamp(13px, 4.2cqw, 20px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ilseong-sale__message {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 20%;
+  gap: 0.7em;
+  padding-inline: 0.35em;
+}
+
+@keyframes ilseong-sale-scroll {
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-sale__message { animation: ilseong-sale-scroll 11s linear infinite; }
+  .ilseong-sale__ticker[data-paused="true"] .ilseong-sale__message { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilseong-sale__ticker { justify-content: center; font-size: min(4cqw, 20px); }
+  .ilseong-sale__message[aria-hidden="true"] { display: none; }
+}
+
+.ilseong-sale {
+  position: relative;
+  isolation: isolate;
+  padding-block: min(9cqw, 76px) min(12cqw, 94px);
+  color: white;
+  background:
+    radial-gradient(ellipse min(86cqw, 800px) 74% at 50% 17%, #242d72, transparent),
+    linear-gradient(#0b1130, #0d0d0d 95%);
+}
+
+.ilseong-sale::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("../assets/ilseong-wolsim/mentoring-confetti.svg") center 53% / min(103cqw, 940px) auto no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ilseong-sale h2 {
+  font-size: min(6.4cqw, 56px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.ilseong-sale h2 span { color: #ffdb79; }
+
+/* 두 카드의 중심축은 같게 유지하고 장식은 카드 밖으로 걸친다. */
+.ilseong-sale__benefits {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  width: min(80cqw, 600px);
+  margin: min(6cqw, 44px) auto 0;
+}
+
+.ilseong-sale__plus {
+  width: 10cqw;
+  height: 10cqw;
+  margin-block: 2.5cqw 1.5cqw;
+}
+
+.ilseong-sale__milestone {
+  position: absolute;
+  width: 27cqw;
+  right: -10cqw;
+  bottom: -10.5cqw;
+  filter: drop-shadow(0 1cqw 1.6cqw #4220004d) drop-shadow(0 1cqw 4cqw #ffb73533);
+  pointer-events: none;
+}
+
+.ilseong-sale__offer {
+  --badge-size: 21cqw;
+  position: relative;
+  display: grid;
+  width: 100%;
+  gap: 0.45em;
+  padding-block: 0.95em;
+  border-radius: 0.65em;
+  background: white;
+  box-shadow: 0 1cqw 0 #d7d8e5;
+  color: #111;
+  font-size: 5.45cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ilseong-sale__offer .ilseong-discount-badge {
+  top: -7cqw;
+  left: -9cqw;
+}
+
+.ilseong-sale__offer p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  white-space: nowrap;
+}
+
+.ilseong-sale__period {
+  padding-left: 0.6em;
+  letter-spacing: 0.015em;
+}
+
+.ilseong-sale__period strong {
+  color: #ef2020;
+  font-weight: 800;
+}
+
+.ilseong-sale__price {
+  padding-right: 6cqw;
+}
+
+.ilseong-sale__price s {
+  color: #909090;
+  text-decoration-thickness: 0.08em;
+}
+
+.ilseong-sale__price strong {
+  color: #f00;
+  font-size: 1.95em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 .ilseong-reviews__rating {
@@ -513,7 +712,7 @@
   align-items: center;
   justify-content: center;
   min-height: 40px;
-  margin-top: var(--copy-gap);
+  margin-top: calc(var(--copy-gap) + var(--review-link-offset));
   color: #f4c3e0;
   font-size: var(--small-size);
   font-weight: 700;
@@ -553,13 +752,12 @@
 .ilseong-gallery__track {
   display: flex;
   width: max-content;
-  margin-left: -6cqw;
 }
 
 .ilseong-gallery__track > div {
   display: flex;
-  gap: 2cqw;
-  padding-right: 2cqw;
+  gap: 2.5cqw;
+  padding-right: 2.5cqw;
 }
 
 .ilseong-gallery .ilseong-photo {
@@ -574,7 +772,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .ilseong-gallery.is-visible .ilseong-gallery__track {
-    animation: ilseong-reviews-scroll 75s linear infinite;
+    animation: ilseong-reviews-scroll calc(var(--photo-count) * 5.4s) linear infinite;
   }
 
   .ilseong-reviews__window.is-visible .ilseong-reviews__track {
@@ -599,6 +797,7 @@
 
 /* 소개와 메모지의 빛 배경을 언박싱 영상까지 끊김 없이 잇는다. */
 .ilseong-overview {
+  --bright-pink: #eb3485;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -644,32 +843,74 @@
   width: 10.55cqw;
   aspect-ratio: 211 / 111;
   margin: -0.8cqw -0.3cqw 0;
-  background: var(--bright-pink) url("../assets/ilseong-wolsim/overview-no.png") center / contain no-repeat;
+  background: var(--bright-pink) url("../assets/ilseong-wolsim/overview-no.png") center / 100% 100% no-repeat;
   background-blend-mode: lighten;
   mix-blend-mode: darken;
 }
 
 .ilseong-overview__promise {
   display: grid;
-  gap: 2.5cqw;
-  margin-top: var(--copy-gap);
+  gap: 0.28em;
+  margin-top: 0.56em;
 }
 
 .ilseong-overview__promise mark {
   --mark-color: white;
 }
 
-.ilseong-overview > .ilseong-heading {
-  margin-top: 5cqw;
-  font-size: 7.6cqw;
+.ilseong-overview__duration {
+  margin-top: 0.53em;
+  font-size: calc(var(--subheading-size) * 1.38);
+  font-weight: 800;
+}
+
+.ilseong-overview__duration mark {
+  --mark-color: white;
+  display: inline-block;
+  padding-inline: 0.04em;
   color: var(--bright-pink);
-  -webkit-text-stroke: 0.12em white;
-  paint-order: stroke fill;
+  font-weight: inherit;
+}
+
+.ilseong-overview__duration mark > span {
+  position: relative;
+  display: inline-block;
+}
+
+.ilseong-overview__duration mark > span::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.02em);
+  translate: -50% 0;
+  width: 0.17em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ilseong-overview > .ilseong-heading {
+  margin-top: 0.38em;
+  font-family: var(--public-font);
+  font-size: 7.6cqw;
+  color: black;
 }
 
 .ilseong-overview__package {
-  margin-top: 16cqw;
-  font-size: 7.7cqw;
+  width: fit-content;
+  margin: 10cqw auto 0;
+  color: var(--bright-pink);
+  font-family: var(--title-font);
+  font-size: 12.6cqw;
+  font-weight: 800;
+  line-height: 1.14;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ilseong-overview__package > span {
+  display: block;
+  font-size: 0.8em;
 }
 
 /* 같은 자폭의 케듀체를 흰색으로 깔고 분홍색 라인체를 겹친다. */
@@ -691,7 +932,7 @@
 }
 
 .ilseong-meaning {
-  margin-top: 14cqw;
+  margin-top: 12cqw;
   color: var(--bright-pink);
   font-weight: 400;
 }
@@ -818,11 +1059,11 @@
 }
 
 .ilseong-meaning h2 {
-  margin-top: 14cqw;
+  margin-top: 11cqw;
   font-family: var(--subtitle-font);
   font-synthesis: none;
   font-size: var(--subheading-size);
-  line-height: var(--body-line);
+  line-height: 1.3;
   font-weight: 700;
 }
 
@@ -834,9 +1075,9 @@
 }
 
 .ilseong-meaning__unboxing {
-  width: 65%;
+  width: 82%;
   aspect-ratio: 1;
-  margin: 15.35cqw auto 0;
+  margin: 6cqw auto 0;
   mix-blend-mode: multiply;
 }
 
@@ -854,7 +1095,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to right, white, transparent 5% 95%, white),
+    linear-gradient(to right, white, transparent 1.5% 98.5%, white),
     linear-gradient(white, transparent 4% 98%, white);
 }
 
@@ -887,7 +1128,7 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 1.5cqw;
   width: var(--content-width);
-  margin: 1.5cqw auto 0;
+  margin: 3.2cqw auto 0;
 }
 
 .ilseong-set__items li {
@@ -976,7 +1217,7 @@
     position: absolute;
     inset: 0 0 auto;
     aspect-ratio: 359.07 / 120.74;
-    border-radius: 1.68cqw;
+    border-radius: 2cqw;
     pointer-events: none;
     background: linear-gradient(114deg, transparent 41%, #ffffff17 46%, #ffffff54 49%, #ffffff0a 51%, #ffffff28 52%, transparent 55%) 100% 0 / 250% 100% no-repeat;
     animation: ilseong-coupon-shine 2.8s 960ms ease-in-out infinite;
@@ -993,7 +1234,6 @@
   .ilseong-story__copy > p:nth-child(1) { --fade-step: 3; }
   .ilseong-story__copy > p:nth-child(2) { --fade-step: 4; }
   .ilseong-story__copy > p:nth-child(3) { --fade-step: 5; }
-  .ilseong-story__copy > p:nth-child(4) { --fade-step: 6; }
 
   .ilseong-coupon:not(.is-visible) .ilseong-coupon__ticket,
   .ilseong-story__title:not(.is-visible) > span,
@@ -1011,6 +1251,11 @@
 /* 고정 구매 바가 마지막 푸터 링크와 기기 하단의 홈 표시기를 가리지 않도록 한다. */
 .ilseong-buy-space {
   height: calc(var(--buy-height) + var(--buy-inset) + 12px);
+}
+
+/* 세로로 쌓인 푸터의 저작권 문구가 구매 바 위의 카카오톡 버튼에 가리지 않게 한다. */
+@media (max-width: 767px) {
+  .ilseong-page + .public-footer .public-footer__inner { padding-bottom: 72px; }
 }
 
 .ilseong-buy {
@@ -1071,6 +1316,7 @@
 /* 태블릿부터 배경은 화면 전체에, 본문은 섹션별 읽기 폭에 맞춘다. */
 @media (min-width: 600px) {
   .ilseong-page {
+    --section-menu-height: 56px;
     --gutter: max(5cqw, 50cqw - 560px);
     --content-width: calc(100cqw - 2 * var(--gutter));
     --section-inset: clamp(72px, 8cqw, 112px);
@@ -1091,7 +1337,7 @@
     outline-offset: 3px;
   }
 
-  .ilseong-page :is(#order, #goods) { scroll-margin-top: 100px; }
+  .ilseong-page #order { scroll-margin-top: calc(var(--sticky-height) + 40px); }
   .ilseong-header { padding-inline: 5% calc(5% - 10px); }
   .ilseong-header__menu { inset-inline: auto 4%; width: 320px; }
   .ilseong-heading { max-width: var(--content-width); }
@@ -1131,15 +1377,27 @@
     left: auto;
   }
   .ilseong-header__menu a { font-size: 15px; }
+  .ilseong-buy-space { height: 0; }
+  .ilseong-buy {
+    inset: auto 12px max(16px, var(--buy-inset)) auto;
+    width: clamp(44px, 4.8vw, 60px);
+    height: auto;
+    aspect-ratio: 1;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .ilseong-buy__copy, .ilseong-buy__button { display: none; }
+  .ilseong-buy .ilseong-contact { inset: 0; width: 100%; }
 }
 
 @media (min-width: 1024px) {
-  .ilseong-page { --gutter: max(76px, 50cqw - 560px); }
-  .ilseong-page [id] { scroll-margin-top: 76px; }
-  .ilseong-page :is(#order, #goods) { scroll-margin-top: 116px; }
+  .ilseong-page {
+    --header-height: 76px;
+    --gutter: max(76px, 50cqw - 560px);
+  }
 
   .ilseong-header {
-    height: 76px;
     padding-inline: max(4%, 50% - 620px);
     border-bottom: 1px solid #14274b0d;
   }
@@ -1175,48 +1433,24 @@
     color: white;
   }
   .ilseong-header__menu a[href="#order"]:hover { background: var(--bright-blue); }
-}
 
-@media (min-width: 1024px), (max-height: 540px) and (orientation: landscape) {
-  .ilseong-buy-space { height: 0; }
-  .ilseong-buy {
-    inset: auto max(12px, 50% - 676px) max(16px, var(--buy-inset)) auto;
-    width: clamp(44px, 4.8vw, 60px);
-    height: auto;
-    aspect-ratio: 1;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
+  /* 구매 바는 가운데, 문의 버튼은 오른쪽에 고정한다. 주문 카드 위에는 문의만 남긴다. */
+  .ilseong-buy { right: 0; }
+  .ilseong-buy[data-offer-visible="true"] { visibility: hidden; }
+  .ilseong-buy .ilseong-contact {
+    visibility: visible;
+    right: calc(50% - min(50vw - 20px, 676px));
   }
-  .ilseong-buy__copy, .ilseong-buy__button { display: none; }
-  .ilseong-buy .ilseong-contact { inset: 0; width: 100%; }
 }
 
 @media (min-width: 600px) {
-  /* 티켓 안 글자와 점선은 같은 기준 폭으로 확대한다. */
-  .ilseong-coupon {
-    display: grid;
-    place-items: center;
-    padding: 38px max(0px, 50% - 358px) 50px;
-    aspect-ratio: auto;
-    container-type: inline-size;
-  }
-  .ilseong-coupon::after { background-position: center, center; background-size: auto 100%, cover; }
-  .ilseong-coupon__ticket { position: relative; inset: auto; }
-
   .ilseong-story {
-    --story-inset: clamp(60px, 6cqw, 85px);
-    background-size: 100% 60%, 100% 72%, auto;
+    grid-template-columns: minmax(0, 1fr) min(21cqw, 180px);
+    gap: var(--copy-gap);
+    padding: clamp(48px, 6cqw, 84px) max(6.5cqw, 50cqw - 350px);
   }
-  .ilseong-story::before { width: min(285px, 38%); top: var(--story-inset); }
-  .ilseong-story .ilseong-heading__label { gap: 10px; }
-  .ilseong-story .ilseong-heading__label::before,
-  .ilseong-story .ilseong-heading__label::after { width: 17px; height: 14px; }
-  .ilseong-story__title { gap: 0.24em; }
-  .ilseong-story__copy { gap: 22px; font-size: var(--body-size); }
-  .ilseong-story__promise { margin-top: 5px; font-size: var(--label-size); }
-  .ilseong-story__copy strong { font-size: var(--label-size); }
-  .ilseong-story__photo { width: min(74%, 520px); aspect-ratio: 5 / 3; }
+  .ilseong-story__copy { gap: 1em; font-size: clamp(16px, 2.5cqw, 23px); text-wrap: balance; }
+  .ilseong-story__copy .ilseong-ink { display: block; width: fit-content; }
 
   .ilseong-reviews { overflow: hidden; }
   .ilseong-reviews__rating { gap: 14px; min-height: 50px; margin-top: 20px; }
@@ -1228,7 +1462,8 @@
   .ilseong-reviews__stars { width: 106px; }
   .ilseong-reviews__window { margin-top: var(--block-gap); }
   .ilseong-reviews__track { margin-left: 0; }
-  .ilseong-reviews__track ul, .ilseong-gallery__track > div { gap: 24px; padding-right: 24px; }
+  .ilseong-reviews__track ul { gap: 24px; padding-right: 24px; }
+  .ilseong-gallery__track > div { gap: 28px; padding-right: 28px; }
   .ilseong-review { width: clamp(265px, 26cqw, 340px); font-size: 16px; }
   .ilseong-review__meta { margin-block: 16px 8px; font-size: 14px; }
   .ilseong-review__photo { margin: 0; }
@@ -1253,13 +1488,12 @@
   }
   .ilseong-overview__question { gap: 10px; min-height: 0; }
   .ilseong-overview__no { width: 2.35em; margin: -0.2em 0 0; }
-  .ilseong-overview__promise { gap: 12px; }
-  .ilseong-overview > .ilseong-heading { margin-top: 26px; font-size: var(--title-size); }
-  .ilseong-overview__package { margin-top: var(--section-inset); font-size: clamp(36px, 4.6cqw, 60px); }
+  .ilseong-overview > .ilseong-heading { font-size: var(--title-size); }
+  .ilseong-overview__package { margin-top: var(--block-gap); font-size: min(12cqw, 90px); }
   .ilseong-meaning {
     width: min(100%, 640px);
     container-type: inline-size;
-    margin-top: 84px;
+    margin-top: 72px;
   }
   .ilseong-meaning dl { font-size: 3cqw; }
   .ilseong-meaning dd { margin-top: 1cqw; }
@@ -1269,7 +1503,7 @@
   .ilseong-set { --title-size: clamp(38px, 4.5cqw, 58px); }
   .ilseong-gallery { margin-top: var(--block-gap); }
   .ilseong-gallery .ilseong-photo { width: clamp(360px, 36cqw, 560px); }
-  .ilseong-set__items { gap: 12px; margin-top: 32px; }
+  .ilseong-set__items { gap: 12px; margin-top: 38px; }
   .ilseong-set__items li { gap: 6px; aspect-ratio: auto; padding: 20px 4px; }
   .ilseong-set__items strong { font-size: clamp(21px, 2.4cqw, 32px); }
   .ilseong-set__benefits { width: fit-content; max-width: 100%; gap: 16px; }
@@ -1278,18 +1512,6 @@
 }
 
 @media (min-width: 900px) {
-  .ilseong-story {
-    display: grid;
-    grid-template-columns: 1.18fr 1fr;
-    gap: var(--block-gap) 4%;
-    align-items: center;
-    padding-inline: var(--gutter);
-  }
-  .ilseong-story > .ilseong-heading { grid-column: 1 / -1; }
-  .ilseong-story__copy { margin: 0; }
-  .ilseong-story__photo { margin: 0; width: 100%; aspect-ratio: 1.24; }
-  .ilseong-story__promise { font-size: clamp(18px, 1.6cqw, 22px); }
-
   .ilseong-overview { grid-template-columns: 1.3fr 1fr; column-gap: 4%; }
   .ilseong-overview > :not(.ilseong-meaning, .ilseong-meaning__unboxing) { grid-column: 1 / -1; }
   .ilseong-meaning { align-self: center; margin-top: 6cqw; }
