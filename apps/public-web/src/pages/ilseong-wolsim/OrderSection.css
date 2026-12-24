@@ -57,14 +57,31 @@
 
 .ilseong-order__offer {
   --badge-size: clamp(76px, 22cqw, 106px);
+  --offer-padding: 4.3cqw;
   position: relative;
-  padding: 4.3cqw 4.3cqw 5.5cqw;
+  padding: min(3cqw, 16px) var(--offer-padding) 5.5cqw;
   border-radius: 0 0 3cqw 3cqw;
   background: #ffe0ee;
   color: #221e1f;
 }
 
+.ilseong-order__offer .ilseong-sale__period {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  margin: 0 calc(-1 * var(--offer-padding)) 0.65em;
+  padding: 0.55em 0 0.55em calc(var(--badge-size) * 0.85);
+  background: white;
+  color: #111;
+  font-size: clamp(14px, 4.3cqw, 21px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 .ilseong-order__price {
+  --original-size: min(6.1cqw, 30px);
   display: grid;
   justify-items: end;
   margin: 0 1.8cqw 4cqw;
@@ -120,24 +137,35 @@
 .ilseong-order__pricing {
   display: flex;
   align-items: center;
-  min-height: calc(var(--badge-size) * 0.68);
-  margin-bottom: min(1.5cqw, 10px);
-  gap: min(1.8cqw, 10px);
+  margin-bottom: calc(var(--original-size) * 0.94);
+  gap: min(2.2cqw, 12px);
   white-space: nowrap;
 }
 
-.ilseong-order__price h3 { margin-bottom: 0.2em; }
 .ilseong-order__discount { color: var(--bright-pink); }
 
 .ilseong-order__price s {
-  font-size: min(6.1cqw, 30px);
+  position: relative;
+  font-size: var(--original-size);
   line-height: var(--title-line);
-  text-decoration-thickness: 0.07em;
+  text-decoration: none;
+}
+
+/* 정가의 취소선과 판매가를 가리키는 번개를 한 획으로 잇는다. */
+.ilseong-order__price s svg {
+  position: absolute;
+  right: -1%;
+  top: 50%;
+  width: 176%;
+  height: 2.26em;
+  overflow: visible;
+  color: var(--sale-red);
+  pointer-events: none;
 }
 
 .ilseong-order__price strong {
   display: block;
-  font-size: 7.4cqw;
+  font-size: calc(var(--original-size) * 1.21);
   line-height: var(--title-line);
   letter-spacing: -0.035em;
 }
@@ -319,9 +347,8 @@
   .ilseong-order__items { padding: 32px 20px 32px 40px; font-size: var(--body-size); }
   .ilseong-order__items li + li { margin-top: 9px; }
   .ilseong-order__items p { margin: 3px 0 0; font-size: 15px; }
-  .ilseong-order__offer { padding: 26px; border-radius: 0 0 24px 24px; }
+  .ilseong-order__offer { --offer-padding: 26px; padding-bottom: var(--offer-padding); border-radius: 0 0 24px 24px; }
   .ilseong-order__price { margin: 0 4px 20px; font-size: 18px; }
-  .ilseong-order__price strong { font-size: 38px; }
   .ilseong-action, .ilseong-order__offer > .ilseong-action { min-height: 60px; gap: 14px; border-radius: 14px; font-size: 20px; }
   .ilseong-inquiry, .ilseong-inquiry__option { font-size: 16px; }
   .ilseong-detail:has(.ilseong-inquiry) { width: 520px; }
@@ -354,6 +381,5 @@
     padding: 0 0 22px 22px;
     font-size: clamp(16px, 1.4cqw, 18px);
   }
-  .ilseong-order__offer { grid-area: 3 / 2; padding: 20px; border-radius: 20px; }
-  .ilseong-order__price strong { font-size: 34px; }
+  .ilseong-order__offer { grid-area: 3 / 2; --offer-padding: 20px; border-radius: 20px; }
 }

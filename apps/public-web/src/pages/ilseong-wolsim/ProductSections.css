@@ -260,14 +260,57 @@
 }
 
 .ilseong-question figure {
-  padding: 2cqw 8.56cqw 3.11cqw;
+  display: grid;
+  place-items: center;
+  margin: 2cqw 8.56cqw 3.11cqw;
+  height: 82.4cqw;
+  container-type: size;
 }
 
-.ilseong-question img {
-  width: 100%;
-  height: 82.4cqw;
-  object-fit: contain;
+/* 통합사회 원본에는 번호 띠가 들어 있다. 나머지는 띠까지 합친 높이로 맞춘다. */
+.ilseong-question__sheet {
+  width: min(100%, 100cqh * 588 / 718);
+  container-type: inline-size;
 }
+
+.ilseong-question__sheet[data-subject="korean"] {
+  --number-color: var(--accent);
+  --strip-color: #fff2f6;
+  --number-inset: 3.8% 2.6%;
+  width: min(100%, 100cqh / (1128 / 874 + 0.11));
+}
+
+.ilseong-question__sheet[data-subject="science"] {
+  --number-color: #209f0c;
+  --strip-color: #f0f9ef;
+  --number-inset: 3.2% 4.7%;
+  width: min(100%, 100cqh / (753 / 692 + 0.11));
+}
+
+.ilseong-question__strip {
+  display: flex;
+  height: 8.8cqw;
+  margin-inline: var(--number-inset);
+  margin-bottom: 2.2cqw;
+  background: linear-gradient(transparent 20%, var(--strip-color) 20%);
+}
+
+.ilseong-question__strip span {
+  display: grid;
+  place-items: center;
+  min-width: 19.6cqw;
+  padding-inline: 3cqw;
+  border-radius: 1.2cqw 4cqw 1.2cqw 1.2cqw;
+  background: var(--number-color);
+  color: white;
+  font-weight: 700;
+  font-size: 5.8cqw;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.ilseong-question__sheet[data-subject="science"] .ilseong-question__strip span { font-size: 4.8cqw; }
+.ilseong-question img { display: block; width: 100%; }
 
 .ilseong-question__summary {
   margin-top: 1.9cqw;
@@ -389,8 +432,7 @@
   .ilseong-question, .ilseong-question__summary { width: min(var(--content-width), 560px); border-radius: 18px; }
   .ilseong-question { margin-top: var(--copy-gap); }
   .ilseong-question h3 { padding-top: 24px; }
-  .ilseong-question figure { padding: 18px 8% 24px; }
-  .ilseong-question img { height: auto; aspect-ratio: 0.9; }
+  .ilseong-question figure { margin: 18px 8% 24px; height: auto; aspect-ratio: 0.9; }
   .ilseong-question__summary { padding: 20px 26px; margin-top: 18px; }
 }
 

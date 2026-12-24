@@ -143,7 +143,12 @@ function ExamQuestions() {
       <div className="ilseong-question">
         <h3 aria-live="polite">{title}</h3>
         <figure>
-          <img alt={`${title} 융합형 문항`} key={selected} loading="lazy" src={question.image} />
+          <div className="ilseong-question__sheet" data-subject={selected} key={selected}>
+            {question.number && (
+              <div className="ilseong-question__strip"><span>{question.number}</span></div>
+            )}
+            <img alt={`${title} 융합형 문항`} loading="lazy" src={question.image} />
+          </div>
         </figure>
       </div>
       <p className="ilseong-question__summary" aria-live="polite">

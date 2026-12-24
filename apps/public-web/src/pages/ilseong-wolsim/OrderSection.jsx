@@ -13,6 +13,14 @@ import "./OrderSection.css";
 
 const discount = Math.round((1 - setPrice / setOriginalPrice) * 100);
 
+export function SalePeriod() {
+  return (
+    <p className="ilseong-sale__period">
+      <span>12.27 - 1.05</span> <strong>단 10일만!</strong>
+    </p>
+  );
+}
+
 export function DiscountBadge({ decorative = false }) {
   return (
     <span className="ilseong-discount-badge" role="img" aria-label={`${discount}% 할인`} aria-hidden={decorative}>
@@ -123,13 +131,19 @@ export default function OrderSection() {
           </li>
         </ul>
         <div className="ilseong-order__offer" ref={offerRef}>
+          <SalePeriod />
           <div className="ilseong-order__price">
             <DiscountBadge decorative />
             <div className="ilseong-order__pricing">
               <span className="ilseong-order__discount">{discount}% 할인</span>
-              <s>{won(setOriginalPrice)}</s>
+              <s>
+                {won(setOriginalPrice)}
+                <svg aria-hidden="true" viewBox="0 0 176 46" preserveAspectRatio="none" fill="none"
+                  stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M175 0H74L69 10 19 25 43 25 5 46H54M44 38 54 46 44 54" />
+                </svg>
+              </s>
             </div>
-            <h3>최종 결제 금액</h3>
             <strong>{won(setPrice)}</strong>
           </div>
           <button type="button" className="ilseong-action" aria-haspopup="dialog" onClick={() => setOpen(true)}>

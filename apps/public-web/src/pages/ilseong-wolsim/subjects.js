@@ -67,6 +67,7 @@ export const subjects = {
 export const questions = {
   korean: {
     page: 39,
+    number: "03",
     image: koreanQuestion,
     connections: [
       ["언어와 매체", "의 ‘국어의 문법 요소(양태 표현)’와"],
@@ -84,6 +85,7 @@ export const questions = {
   },
   science: {
     page: 30,
+    number: "대표 예제 1",
     image: scienceQuestion,
     connections: [
       ["화학", "의 ‘철 이온의 산화’와"],

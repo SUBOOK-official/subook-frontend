@@ -20,7 +20,7 @@ import { usePageMeta } from "../lib/usePageMeta";
 import "./PublicIlseongWolsimPage.css";
 import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
 import LoopVideo from "./ilseong-wolsim/LoopVideo";
-import OrderSection, { DiscountBadge } from "./ilseong-wolsim/OrderSection";
+import OrderSection, { DiscountBadge, SalePeriod } from "./ilseong-wolsim/OrderSection";
 import PackageHero from "./ilseong-wolsim/PackageHero";
 import PhotoFrame from "./ilseong-wolsim/PhotoFrame";
 import ProductSections from "./ilseong-wolsim/ProductSections";
@@ -302,9 +302,7 @@ function LimitedSale() {
         <PlusIcon className="ilseong-sale__plus" strokeLinecap="butt" strokeWidth={2.4} />
         <div className="ilseong-sale__offer">
           <DiscountBadge />
-          <p className="ilseong-sale__period">
-            <span>12.27 - 1.05</span> <strong>단 10일만!</strong>
-          </p>
+          <SalePeriod />
           <p className="ilseong-sale__price">
             <s><span className="public-visually-hidden">정가 </span>{won(setOriginalPrice)}</s>
             <strong><span className="public-visually-hidden">할인가 </span>{won(setPrice)}</strong>
