@@ -192,6 +192,8 @@ ${renderProductList(bestItems)}
     <title>${escapeHtml(PAGE_TITLE)}</title>
     <meta name="description" content="${escapeHtml(PAGE_DESCRIPTION)}" />
     <meta name="keywords" content="${escapeHtml(PAGE_KEYWORDS)}" />
+    <!-- Meta 도메인 인증 태그 — index.html과 동일. Meta의 확인 요청도 이 응답을 받으므로 제거 금지 -->
+    <meta name="facebook-domain-verification" content="jvoe3xrnyxdods16t8n8flc5m4w3fu" />
     <link rel="canonical" href="${canonicalUrl}" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="${escapeHtml(PAGE_TITLE)}" />

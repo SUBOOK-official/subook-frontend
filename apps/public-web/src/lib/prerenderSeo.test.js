@@ -52,6 +52,11 @@ test("홈 검색 문서는 현재 BEST와 판매 안내를 제공하고 삭제�
   assert.match(body, /&lt;script&gt;/);
   assert.doesNotMatch(body, /<script>|중복 교재/);
   assert.equal(res.headers.Vary, "User-Agent");
+  // Meta 도메인 인증 태그는 사람용 index.html과 검색로봇용 홈 응답에 같은 값으로 있어야 한다.
+  const verification = /<meta name="facebook-domain-verification" content="([a-z0-9]+)" \/>/;
+  const head = res.body.split("<body>")[0];
+  assert.match(head, verification);
+  assert.equal(verification.exec(head)[1], verification.exec(indexHtml)[1]);
 });
 
 test("홈 조회의 일시 장애는 재시도하고 계속 실패하면 빈 홈 대신 503을 반환한다", async (t) => {
