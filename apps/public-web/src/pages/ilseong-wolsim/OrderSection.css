@@ -137,7 +137,7 @@
 .ilseong-order__pricing {
   display: flex;
   align-items: center;
-  margin-bottom: calc(var(--original-size) * 0.94);
+  margin-bottom: calc(var(--original-size) * 0.65);
   gap: min(2.2cqw, 12px);
   white-space: nowrap;
 }
@@ -145,29 +145,23 @@
 .ilseong-order__discount { color: var(--bright-pink); }
 
 .ilseong-order__price s {
-  position: relative;
   font-size: var(--original-size);
   line-height: var(--title-line);
-  text-decoration: none;
-}
-
-/* 정가의 취소선과 판매가를 가리키는 번개를 한 획으로 잇는다. */
-.ilseong-order__price s svg {
-  position: absolute;
-  right: -1%;
-  top: 50%;
-  width: 176%;
-  height: 2.26em;
-  overflow: visible;
-  color: var(--sale-red);
-  pointer-events: none;
+  text-decoration: line-through var(--sale-red) 0.11em;
 }
 
 .ilseong-order__price strong {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
   font-size: calc(var(--original-size) * 1.21);
   line-height: var(--title-line);
   letter-spacing: -0.035em;
+}
+
+.ilseong-order__price strong svg {
+  width: 3.3em;
+  color: var(--sale-red);
 }
 
 .ilseong-action {
