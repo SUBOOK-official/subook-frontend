@@ -1,0 +1,349 @@
+.ilseong-authors {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #374047;
+  color: white;
+}
+
+.ilseong-authors__fabric {
+  position: absolute;
+  z-index: -1;
+  top: -4.47cqw;
+  left: 0;
+  width: 164.88cqw;
+  max-width: none;
+  filter: brightness(0.68);
+}
+
+.ilseong-authors .ilseong-heading__label {
+  color: #ffc3da;
+}
+
+.ilseong-authors .ilseong-heading__lead {
+  margin-bottom: 0.12em;
+}
+
+.ilseong-authors__location {
+  position: relative;
+  display: inline-block;
+}
+
+.ilseong-authors__location::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 0.3em) -10% auto;
+  aspect-ratio: 290 / 24;
+  background: url("../../assets/ilseong-wolsim/authors-underline.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.ilseong-authors .ilseong-copy {
+  color: #d5deec;
+  line-height: 1.7;
+}
+
+.ilseong-authors strong {
+  color: white;
+  font-weight: 700;
+}
+
+.ilseong-authors__question {
+  display: grid;
+  place-items: center;
+  width: 78.65cqw;
+  aspect-ratio: 1573 / 322;
+  margin: var(--copy-gap) auto;
+  background: url("../../assets/ilseong-wolsim/authors-paper.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0.2cqw 0.1cqw rgb(0 0 0 / 25%));
+}
+
+.ilseong-authors__question span {
+  translate: 0 -0.55cqw;
+  color: var(--navy);
+  font-family: "Gapyeong Hanseokbong", serif;
+  font-weight: 400;
+  font-size: 3.6cqw;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-authors__question span {
+    mask-image: linear-gradient(90deg, black 42%, transparent 58%);
+    mask-size: 240% 100%;
+    mask-position: 100% 0;
+    transition: mask-position 1.3s ease-in-out;
+  }
+
+  .ilseong-authors__question.is-visible span {
+    mask-position: 0 0;
+  }
+}
+
+.ilseong-authors__signature {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5cqw;
+  margin-top: 10cqw;
+  font-size: 4.42cqw;
+  line-height: 1.32;
+  font-weight: 700;
+}
+
+.ilseong-routine {
+  background: linear-gradient(white, #ffd5e4);
+}
+
+.ilseong-routine .ilseong-heading {
+  font-size: calc(var(--title-size) * 1.05);
+}
+
+.ilseong-routine .ilseong-heading__lead {
+  font-size: calc(var(--lead-size) * 1.05);
+}
+
+.ilseong-routine .ilseong-kedu-line {
+  display: inline-block;
+  font-size: 1.12em;
+  white-space: nowrap;
+}
+
+.ilseong-routine .ilseong-heading__lead,
+.ilseong-research .ilseong-heading__lead {
+  color: var(--bright-pink);
+}
+
+.ilseong-routine__cycle {
+  --stage-time: 1.6s;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48cqw;
+  aspect-ratio: 1;
+  margin: 12cqw auto;
+  color: var(--navy);
+  font-size: max(12px, var(--body-size));
+  font-weight: 700;
+}
+
+.ilseong-routine__photo {
+  width: 64%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 1cqw 2cqw #19244130;
+}
+
+.ilseong-routine__photo img {
+  object-position: right center;
+}
+
+.ilseong-routine__cycle svg {
+  position: absolute;
+  width: 100%;
+  color: var(--bright-pink);
+}
+
+.ilseong-routine__cycle ol {
+  position: absolute;
+  inset: 0;
+}
+
+.ilseong-routine__cycle li {
+  list-style: none;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 1.15cqw 2.25cqw;
+  background: white;
+  border-radius: 4cqw;
+  box-shadow: 0 0.4cqw 1.6cqw rgb(108 40 59 / 9%);
+  white-space: nowrap;
+}
+
+.ilseong-routine__cycle li:nth-child(2) { top: 50%; left: 0; }
+.ilseong-routine__cycle li:nth-child(3) { top: 100%; }
+.ilseong-routine__cycle li:nth-child(4) { top: 50%; left: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-routine__cycle.is-visible li {
+    animation: ilseong-routine-stage calc(4 * var(--stage-time)) ease-in-out infinite;
+    animation-delay: calc((var(--stage-index) - 4) * var(--stage-time));
+  }
+}
+
+@keyframes ilseong-routine-stage {
+  0%, 21% {
+    background-color: var(--bright-pink);
+    color: white;
+    scale: 1.06;
+  }
+  25%, 96% {
+    background-color: white;
+    color: var(--navy);
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilseong-routine__cycle li:first-child {
+    background-color: var(--bright-pink);
+    color: white;
+  }
+}
+
+.ilseong-routine > h3 {
+  font-size: var(--subheading-size);
+  font-weight: 700;
+}
+
+.ilseong-routine__steps {
+  display: grid;
+  gap: 2cqw;
+  width: var(--content-width);
+  margin: 4cqw auto 0;
+  text-align: left;
+  font-size: max(12px, 3.1cqw);
+}
+
+.ilseong-routine__steps li {
+  display: grid;
+  grid-template-columns: 17cqw 1fr;
+  align-items: center;
+  padding: 3.25cqw 3.5cqw 3.25cqw 0;
+  background: white;
+  border-radius: 3cqw;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ilseong-routine__steps li:not(.is-visible) {
+    opacity: 0;
+  }
+
+  .ilseong-routine__steps li.is-visible {
+    animation: ilseong-step-in 500ms ease-out calc(var(--step-index) * 520ms) backwards;
+  }
+
+  @keyframes ilseong-step-in {
+    from { opacity: 0; transform: translateY(3cqw); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+.ilseong-routine__steps img {
+  justify-self: center;
+  width: 10cqw;
+  height: 12cqw;
+  object-fit: contain;
+}
+
+.ilseong-routine__steps h4 {
+  font-size: var(--label-size);
+  font-weight: 700;
+  line-height: var(--title-line);
+  margin-bottom: var(--title-gap);
+}
+
+.ilseong-research__photo {
+  width: var(--content-width);
+  margin: var(--copy-gap) auto 0;
+  aspect-ratio: 16 / 9;
+}
+
+.ilseong-papers {
+  display: flex;
+  position: relative;
+  gap: 4cqw;
+  margin-top: var(--copy-gap);
+  padding: 3cqw 12cqw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.ilseong-paper {
+  position: relative;
+  flex: 0 0 76cqw;
+  scroll-snap-align: center;
+  background: white;
+  box-shadow: 0 0.7cqw 2.5cqw rgb(24 38 63 / 13%);
+}
+
+.ilseong-paper__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 320 / 150;
+  object-fit: contain;
+  background-color: white;
+}
+
+.ilseong-paper__summary {
+  display: grid;
+  gap: 12px;
+  padding: 8px 6px 20px;
+  line-height: 1.6;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.ilseong-paper__summary p[lang="en"] {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (min-width: 600px) {
+  .ilseong-authors__fabric { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ilseong-authors__question { width: min(86%, 600px); }
+  .ilseong-authors__question span { font-size: min(3.8cqw, 26px); translate: 0 -3px; }
+  .ilseong-authors .ilseong-copy { max-width: 740px; text-wrap: balance; }
+  .ilseong-authors__signature { gap: 10px; margin-top: 42px; font-size: 22px; }
+  .ilseong-authors .ilseong-wordmark { width: 114px; }
+
+  .ilseong-routine__cycle { width: min(48cqw, 350px); margin: 68px auto; }
+  .ilseong-routine__cycle li { padding: 9px 18px; border-radius: 28px; }
+  .ilseong-routine__steps { width: min(88cqw, 600px); margin-top: 24px; gap: 14px; font-size: 16px; }
+  .ilseong-routine__steps li {
+    grid-template-columns: 88px 1fr;
+    border-radius: 20px;
+    padding: 20px 26px 20px 0;
+  }
+  .ilseong-routine__steps img { width: 52px; height: 66px; }
+  .ilseong-routine__steps h4 { font-size: 20px; margin-bottom: 5px; }
+
+  .ilseong-research__photo { max-width: 660px; }
+  .ilseong-papers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: var(--content-width);
+    margin-inline: auto;
+    gap: 20px;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .ilseong-paper { box-shadow: 0 4px 20px #18263f1f; }
+}
+
+@media (min-width: 900px) {
+  .ilseong-routine, .ilseong-research {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    padding-inline: var(--gutter);
+    column-gap: 5%;
+    align-items: center;
+  }
+  .ilseong-routine > .ilseong-heading { grid-column: 1 / -1; margin-bottom: var(--block-gap); }
+  .ilseong-routine__cycle { width: 68%; margin-block: 32px; grid-row: 2 / 4; }
+  .ilseong-routine > h3 { align-self: end; font-size: clamp(22px, 2.05cqw, 26px); }
+  .ilseong-routine__steps { align-self: start; width: 100%; }
+  .ilseong-research { text-align: left; }
+  .ilseong-research > .ilseong-heading { width: 100%; max-width: none; align-self: end; }
+  .ilseong-research > .ilseong-copy { width: 100%; align-self: start; line-height: 1.7; }
+  .ilseong-research__photo { grid-area: 1 / 2 / 3; width: 100%; margin: 0; aspect-ratio: 1.34; }
+  .ilseong-papers {
+    grid-column: 1 / -1;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--block-gap);
+  }
+}

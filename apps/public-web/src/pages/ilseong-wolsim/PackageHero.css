@@ -1,0 +1,398 @@
+/* 피그마 2000 × 3548. 낮은 화면은 하늘의 빈 공간을 먼저 줄인다. */
+.ilseong-hero {
+  --available: calc(100svh - 60px - var(--buy-height) - var(--buy-inset));
+  --frame: clamp(140cqw, var(--available) + 2.5cqw, 187cqw);
+  --offset: min(0px, (var(--frame) - 177.4cqw) * 0.55);
+  --content-offset: calc(var(--offset) * 0.74 + 8cqw);
+  /* 구매 바 위 문의 버튼(60px)을 피하면서 배지와 전체샷을 배치한다. */
+  --badge-top: calc(67.5cqw + var(--content-offset));
+  --product-space: clamp(57cqw, var(--available) - var(--badge-top) - 60px, 100cqw);
+  --badge-size: min(26.3cqw, var(--product-space) * 0.29);
+  --package-top: calc(var(--badge-top) + var(--badge-size) * 0.75);
+  --package-height: min(var(--product-space) - var(--badge-size) + 2cqw, 94cqw * 883 / 1350);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--frame);
+  background: white;
+  text-align: center;
+}
+
+.ilseong-hero__campus {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.ilseong-hero__campus img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: brightness(1.1);
+}
+
+/* 제목과 제품의 색은 유지하고 배경에만 연한 분홍빛을 더한다. */
+.ilseong-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 66% calc(var(--package-height) * 0.77) at 50% calc(var(--package-top) + var(--package-height) / 2), #ffffffeb, #ffffff99 56%, transparent),
+    radial-gradient(ellipse at 100% 0%, #ffabd885, transparent 55%),
+    linear-gradient(155deg, #ffaddd40, #ffbcd51a 45%, #ff9cc848);
+  mix-blend-mode: screen;
+}
+
+.ilseong-hero__sparkles {
+  position: absolute;
+  inset: calc(var(--offset) / 2) 0 auto 2.2%;
+  aspect-ratio: 1956 / 2310;
+  background: url("../../assets/ilseong-wolsim/intro/sky-glow.svg") center / contain no-repeat;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.ilseong-hero__sparkles::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/ilseong-wolsim/intro/glints.svg") center / contain no-repeat;
+  mix-blend-mode: screen;
+}
+
+.ilseong-hero h1,
+.ilseong-hero p,
+.ilseong-hero__badge,
+.ilseong-hero__package {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.ilseong-hero h1 {
+  top: calc(var(--section-inset) + var(--content-offset));
+  display: grid;
+  justify-items: center;
+  gap: 3.55cqw;
+}
+
+.ilseong-hero__reading {
+  color: white;
+  font-size: 8cqw;
+  line-height: 1.1;
+  letter-spacing: 0.025em;
+  text-shadow: 0 0.42cqw 1cqw rgb(53 64 148 / 55%);
+}
+
+.ilseong-hero__name {
+  position: relative;
+  width: 81.6%;
+  container-type: inline-size;
+  aspect-ratio: 390 / 84.958;
+  background: url("../../assets/ilseong-wolsim/intro/title-ink.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0.2cqw 0.3cqw rgb(83 48 84 / 14%));
+}
+
+.ilseong-hero__name::before,
+.ilseong-hero__name::after {
+  position: absolute;
+  inset: 13.36% 2.72% 13.74%;
+  mask: url("../../assets/ilseong-wolsim/intro/title-letters.svg") center / contain no-repeat;
+}
+
+/* 한자 폭에 비례해 글리터 패턴도 함께 조절한다. */
+.ilseong-hero__name::before {
+  content: "";
+  background: url("../../assets/ilseong-wolsim/intro/glitter.webp") -6.05cqw -19.35cqw / 105.81cqw auto no-repeat;
+  filter: saturate(1.55) brightness(0.96) contrast(1.12);
+}
+
+.ilseong-hero__reading,
+.ilseong-hero__badge {
+  font-family: var(--title-font);
+  font-weight: 800;
+}
+
+.ilseong-hero p {
+  top: calc(54.58cqw + var(--content-offset));
+  color: white;
+  font-family: var(--subtitle-font);
+  font-size: 4.65cqw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  text-shadow: 0 0.28cqw 0.8cqw rgb(53 64 148 / 65%);
+}
+
+.ilseong-hero p mark,
+.ilseong-hero__badge {
+  color: var(--bright-pink);
+}
+
+.ilseong-hero p mark {
+  --mark-color: white;
+  padding-inline: 0.05em;
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-hero__badge {
+    transform-origin: 89% 9%;
+    animation: ilseong-badge-swing 1.85s ease-in-out infinite alternate;
+  }
+
+  @keyframes ilseong-badge-swing {
+    from { rotate: -2.5deg; }
+    to { rotate: 2.5deg; }
+  }
+
+  .ilseong-hero__sparkles {
+    animation: ilseong-glow-in 1.25s ease-out both;
+  }
+
+  .ilseong-hero__sparkles::after {
+    animation: ilseong-glow 3.4s ease-in-out infinite alternate;
+  }
+
+  .ilseong-hero__name::after {
+    content: "";
+    background: linear-gradient(112deg, transparent 42%, #ffffffa8 50%, transparent 58%) 100% 0 / 260% 100% no-repeat;
+    animation: ilseong-title-shimmer 5.6s 320ms ease-in-out infinite;
+  }
+
+  @keyframes ilseong-glow-in {
+    from { opacity: 0; transform: translateY(3cqw) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes ilseong-glow {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+  }
+
+  @keyframes ilseong-title-shimmer {
+    0% { background-position: 100% 0; }
+    30%, 100% { background-position: 0 0; }
+  }
+
+  .ilseong-hero__petals {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: ilseong-fade 650ms ease-out both;
+  }
+
+  .ilseong-hero__petals span {
+    --drift: 6cqw;
+    position: absolute;
+    top: -4cqw;
+    width: 3cqw;
+    aspect-ratio: 1.4;
+    border-radius: 85% 35% 78% 30%;
+    background: linear-gradient(130deg, #fff5f8 8%, #ffb3cc 48%, #f7789e);
+    clip-path: polygon(0 0, 65% 0, 72% 27%, 87% 0, 100% 0, 100% 100%, 0 100%);
+    animation: ilseong-petal 12.6s linear infinite;
+  }
+
+  .ilseong-hero__petals span:nth-child(even) {
+    --drift: -5cqw;
+    width: 2.25cqw;
+    animation-duration: 10.2s;
+  }
+
+  .ilseong-hero__petals span:nth-child(3n) {
+    animation-duration: 11.4s;
+  }
+
+  @keyframes ilseong-petal {
+    0% { transform: translate(0, 0) rotate(10deg); opacity: 0.9; }
+    24% { transform: translate(var(--drift), calc(var(--frame) * 0.24)) rotate(124deg) scaleY(0.6); }
+    48% { transform: translate(calc(var(--drift) * -0.6), calc(var(--frame) * 0.48)) rotate(240deg); }
+    74% { transform: translate(var(--drift), calc(var(--frame) * 0.74)) rotate(345deg) scaleY(0.55); opacity: 0.85; }
+    100% { transform: translate(0, calc(var(--frame) + 4cqw)) rotate(480deg); opacity: 0; }
+  }
+}
+
+/* 학교 지붕 오른쪽, 피그마의 클립과 하트 중심을 기준으로 배치한다. */
+.ilseong-hero__badge {
+  inset: var(--badge-top) 4.9% auto auto;
+  z-index: 1;
+  width: var(--badge-size);
+  aspect-ratio: 526 / 520;
+  font-size: calc(var(--badge-size) * 0.171);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.ilseong-hero__badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  rotate: 12deg;
+  background: url("../../assets/ilseong-wolsim/intro/exam-heart.svg") center / contain no-repeat;
+}
+
+/* 클립을 제외한 하트의 중심과 기울기에 맞춘다. */
+.ilseong-hero__badge > span {
+  position: absolute;
+  left: 51%;
+  top: 62%;
+  translate: -50% -50%;
+  rotate: -17deg;
+  white-space: nowrap;
+}
+
+/* 하트 배지와 고정 구매 바 사이에서 패키지의 원본 비율을 유지한다. */
+.ilseong-hero__package {
+  top: var(--package-top);
+  width: 94%;
+  height: var(--package-height);
+  margin-inline: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 2.8cqw rgb(255 255 255 / 70%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilseong-hero__petals { display: none; }
+}
+
+@media (min-width: 600px), (min-width: 500px) and (orientation: landscape) {
+  .ilseong-hero {
+    /* 태블릿 원화에서 시계탑이 시작되는 68% 지점 위에 제품을 놓는다. */
+    --frame: clamp(820px, 130cqw, 1120px);
+    --badge-size: min(16cqw, 130px);
+    --package-top: calc(var(--frame) * 0.36);
+    --package-height: calc(var(--frame) * 0.306);
+  }
+
+  .ilseong-hero__campus img { object-position: center bottom; }
+  .ilseong-hero h1, .ilseong-hero p { position: static; }
+  .ilseong-hero__intro {
+    position: absolute;
+    inset: 5% 0 auto;
+    width: min(64%, 500px);
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+
+  .ilseong-hero h1 { gap: 4cqw; }
+  .ilseong-hero__reading { font-size: 9cqw; }
+  .ilseong-hero__name { width: 90%; }
+
+  .ilseong-hero p { margin-top: 5cqw; font-size: 5.25cqw; line-height: 1.45; }
+  .ilseong-hero__display {
+    position: absolute;
+    inset: var(--package-top) 0 auto;
+    width: min(90%, var(--package-height) * 1350 / 883);
+    margin-inline: auto;
+  }
+  .ilseong-hero__package { position: static; width: 100%; height: auto; }
+  .ilseong-hero__badge { inset: 0 -14% auto auto; translate: 0 -56%; }
+  .ilseong-hero__petals span { width: min(2.3cqw, 21px); }
+  .ilseong-hero__petals span:nth-child(even) { width: min(1.65cqw, 15px); }
+}
+
+@media (min-width: 500px) and (max-width: 899px) and (orientation: landscape) {
+  .ilseong-hero {
+    /* 2.5:1 가로 원화의 상단 벚꽃부터 하단 보도까지 보이게 한다. */
+    --frame: max(410px, 40cqw, min(49cqw, 490px + 15cqw));
+    --stage: min(91cqw, 1240px);
+    --badge-size: calc(var(--stage) * 0.127);
+    display: grid;
+    grid-template-columns: calc(var(--stage) * 0.415) calc(var(--stage) * 0.475);
+    gap: calc(var(--stage) * 0.11);
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #54a4ff 12%, #8abbff 60%, #cedeff);
+  }
+
+  .ilseong-hero::before {
+    background:
+      radial-gradient(ellipse calc(var(--stage) * 0.33) 43% at calc(50% + var(--stage) * 0.26) 43%, #ffffffe6, #ffffff88 60%, transparent),
+      radial-gradient(ellipse at 95% 0, #ffb7e78c, transparent 55%),
+      linear-gradient(145deg, #ffc0dd55, #ffccf326 44%, #ffc3d865);
+  }
+  .ilseong-hero__sparkles { inset: 0 0 auto 4%; width: min(48cqw, 680px); }
+  .ilseong-hero__intro, .ilseong-hero__display {
+    position: relative;
+    inset: auto auto 8%;
+    width: 100%;
+    margin: 0;
+  }
+  .ilseong-hero__badge { right: -4%; translate: 0 -42%; }
+  .ilseong-hero__package { filter: drop-shadow(0 4px 16px #ffffffe0); }
+  .ilseong-hero p { font-size: max(min(2.25vw, 16px), 5.05cqw); }
+}
+
+@media (min-width: 500px) and (max-width: 899px) and (max-height: 540px) and (orientation: landscape) {
+  .ilseong-hero {
+    --frame: clamp(max(260px, 40cqw), 100svh - 60px, 49cqw);
+    --stage: min(91cqw, var(--frame) * 1.88);
+  }
+}
+
+@media (min-width: 900px) {
+  .ilseong-hero {
+    --intro-width: min(76cqw, 1160px);
+    --photo-width: min(61cqw, 860px);
+    --badge-size: min(16cqw, 212px);
+    --school-height: 11cqw;
+    display: grid;
+    grid-template-columns: 100%;
+    justify-items: center;
+    height: auto;
+    padding-block: min(7.5cqw, 124px) var(--school-height);
+  }
+
+  /* 세로로 길어진 표지의 하늘만 이어서 벚꽃과 학교의 원래 비율을 유지한다. */
+  .ilseong-hero__campus {
+    background: linear-gradient(#008af1, #259fff 45%, #70bffe);
+    filter: brightness(1.1);
+  }
+  .ilseong-hero__campus::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../../assets/ilseong-wolsim/intro/campus-wide.webp") center top / 100% auto no-repeat;
+    mask-image: linear-gradient(black 9cqw, transparent 21cqw);
+  }
+  .ilseong-hero__campus img {
+    position: absolute;
+    bottom: 0;
+    height: auto;
+    aspect-ratio: 1983 / 793;
+    filter: none;
+    mask-image: linear-gradient(transparent 24%, black 58%);
+  }
+  .ilseong-hero::before {
+    background:
+      radial-gradient(ellipse calc(var(--photo-width) * 0.69) calc(var(--photo-width) * 0.48) at center calc(100% - var(--school-height) - var(--photo-width) * 0.327), #ffffffeb, #ffffff80 58%, transparent),
+      radial-gradient(ellipse at 100% 0%, #ffabd885, transparent 55%),
+      linear-gradient(155deg, #ffaddd40, #ffbcd51a 45%, #ff9cc848);
+  }
+  .ilseong-hero__sparkles { inset: 0 0 auto; width: 100%; }
+  .ilseong-hero__petals { container-type: size; --frame: 100cqh; }
+  .ilseong-hero__intro, .ilseong-hero__display {
+    position: relative;
+    inset: auto;
+    margin: 0;
+  }
+  .ilseong-hero__intro { width: var(--intro-width); }
+  .ilseong-hero h1 { gap: 2.3cqw; }
+  .ilseong-hero__reading { font-size: 8.75cqw; }
+  .ilseong-hero__name { width: 92%; }
+  .ilseong-hero p {
+    margin-top: 2.5cqw;
+    font-size: 5.35cqw;
+    line-height: 1.38;
+  }
+  .ilseong-hero__display {
+    width: var(--photo-width);
+    margin-top: min(10.5cqw, 148px);
+  }
+  .ilseong-hero__badge { right: -9%; translate: 0 -48%; }
+  .ilseong-hero__package { filter: drop-shadow(0 4px 16px #ffffffe0); }
+}

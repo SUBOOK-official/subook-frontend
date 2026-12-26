@@ -32,11 +32,49 @@ export function CartIcon(props) {
   );
 }
 
+export function AppleIcon(props) {
+  return (
+    <IconBase filled {...props}>
+      <path d="M16.9 1.1c.1 1.4-.5 2.8-1.4 3.8-.9 1-2.2 1.7-3.6 1.6-.2-1.4.5-2.8 1.4-3.7.9-1 2.3-1.6 3.6-1.7Z" />
+      <path d="M20.4 8.4a5.1 5.1 0 0 0-4.3-2.3c-1.7 0-3.1 1-4.1 1-1 0-2.3-1-3.9-.9C5 6.3 2.6 9 2.6 13c0 4 3.2 10 6 10 1.3 0 2.1-.9 3.8-.9 1.6 0 2.4.9 3.8.8 2.1 0 4-3.3 5-5.9a4.9 4.9 0 0 1-.8-8.6Z" />
+    </IconBase>
+  );
+}
+
+export function GooglePlayIcon(props) {
+  return (
+    <IconBase filled {...props}>
+      <path fill="#4285f4" d="M3.7 1.6A1.8 1.8 0 0 0 3 3v18c0 .6.3 1.1.7 1.4L14.2 12Z" />
+      <path fill="#34a853" d="M3.7 1.6a1.8 1.8 0 0 1 2-.1l11.6 6.7-3.8 3.8Z" />
+      <path fill="#ea4335" d="m3.7 22.4 9.8-10.5 3.8 3.9-11.6 6.7a1.8 1.8 0 0 1-2-.1Z" />
+      <path fill="#fbbc04" d="m13.5 12 3.8-3.8 4 2.3c1.1.7 1.1 2.3 0 3l-4 2.3Z" />
+    </IconBase>
+  );
+}
+
 export function BellIcon(props) {
   return (
     <IconBase {...props}>
       <path d="M12 4a5 5 0 0 0-5 5v3.2l-1.6 3a.7.7 0 0 0 .6 1h12a.7.7 0 0 0 .6-1l-1.6-3V9a5 5 0 0 0-5-5Z" />
       <path d="M10 19.2a2 2 0 0 0 4 0" />
+    </IconBase>
+  );
+}
+
+export function CalendarCheckIcon(props) {
+  return (
+    <IconBase {...props}>
+      <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+      <path d="M8 3v4m8-4v4M3.5 10h17M9 15l2 2 4-4" />
+    </IconBase>
+  );
+}
+
+export function MessageCircleIcon(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M21 11.5c0 4.4-4 8-9 8a10 10 0 0 1-3.6-.65L4 20.5l1.2-4A7.5 7.5 0 0 1 3 11.5c0-4.4 4-8 9-8s9 3.6 9 8Z" />
+      <path d="M8.4 11.5h.1m3.45 0h.1m3.45 0h.1" strokeWidth={2.1} />
     </IconBase>
   );
 }

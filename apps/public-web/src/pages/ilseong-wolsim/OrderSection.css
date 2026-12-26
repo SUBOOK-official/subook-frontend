@@ -1,0 +1,386 @@
+@font-face {
+  font-family: "Winter Trendy";
+  src: url("/fonts/ilseong-wolsim/WinterTrendy-Digits.woff") format("woff");
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+.ilseong-section.ilseong-order {
+  padding-block: 0;
+  color: var(--navy);
+}
+
+.ilseong-order .ilseong-heading__label {
+  color: black;
+  margin-bottom: 2.5cqw;
+}
+
+.ilseong-order .ilseong-heading {
+  color: var(--bright-pink);
+  font-size: 13.5cqw;
+}
+
+.ilseong-order__card {
+  width: 92cqw;
+  margin: var(--block-gap) auto 0;
+  text-align: left;
+}
+
+.ilseong-order__photo {
+  background: #ffd9eb;
+  padding: 6cqw 1.5cqw 2cqw;
+  border-radius: 3cqw 3cqw 0 0;
+}
+
+.ilseong-order__photo > img {
+  height: auto;
+}
+
+.ilseong-order__items {
+  padding: 4.5cqw 5.5cqw 7cqw 8cqw;
+  list-style: disc;
+  font-size: max(13px, 3.3cqw);
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.ilseong-order__items li + li { margin-top: 1cqw; }
+.ilseong-order__items li::marker { font-size: 0.8em; }
+
+.ilseong-order__items p {
+  margin: 0.85cqw 0 0 2.8cqw;
+  color: #686571;
+  font-weight: 400;
+  font-size: max(12px, 3.1cqw);
+  line-height: 1.5;
+}
+
+.ilseong-order__offer {
+  --badge-size: clamp(76px, 22cqw, 106px);
+  --offer-padding: 4.3cqw;
+  position: relative;
+  padding: min(3cqw, 16px) var(--offer-padding) 5.5cqw;
+  border-radius: 0 0 3cqw 3cqw;
+  background: #ffe0ee;
+  color: #221e1f;
+}
+
+.ilseong-order__offer .ilseong-sale__period {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  margin: 0 calc(-1 * var(--offer-padding)) 0.65em;
+  padding: 0.55em 0 0.55em calc(var(--badge-size) * 0.85);
+  background: white;
+  color: #111;
+  font-size: clamp(14px, 4.3cqw, 21px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ilseong-order__price {
+  --original-size: min(6.1cqw, 30px);
+  --price-gap: calc(var(--original-size) * 2.4);
+  display: grid;
+  justify-items: end;
+  margin: 0 1.8cqw 4cqw;
+  font-size: max(13px, 3.3cqw);
+  font-weight: 700;
+  text-align: right;
+}
+
+.ilseong-order__price .ilseong-discount-badge {
+  top: calc(var(--badge-size) * -0.2);
+  left: max(-3cqw, -16px);
+}
+
+.ilseong-discount-badge {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--badge-size);
+  aspect-ratio: 1;
+  clip-path: polygon(
+    48% 0%, 54% 5%, 61% 1%, 66% 8%, 73% 6%, 76% 13%, 84% 13%, 85% 21%,
+    92% 24%, 91% 31%, 98% 35%, 94% 43%, 100% 48%, 95% 54%, 99% 61%, 92% 66%,
+    94% 73%, 87% 76%, 87% 84%, 79% 85%, 76% 92%, 69% 91%, 65% 98%, 57% 94%,
+    52% 100%, 46% 95%, 39% 99%, 34% 92%, 27% 94%, 24% 87%, 16% 87%, 15% 79%,
+    8% 76%, 9% 69%, 2% 65%, 6% 57%, 0% 52%, 5% 46%, 1% 39%, 8% 34%,
+    6% 27%, 13% 24%, 13% 16%, 21% 15%, 24% 8%, 31% 9%, 35% 2%, 43% 6%
+  );
+  background: var(--sale-red);
+  color: white;
+  font-family: var(--title-font);
+  font-size: calc(var(--badge-size) * 0.218);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.ilseong-discount-badge__rate {
+  display: flex;
+  align-items: center;
+  font-size: 1.25em;
+  transform: translateY(0.08em);
+}
+
+.ilseong-discount-badge__rate > span {
+  margin-right: -0.025em;
+  font-family: "Winter Trendy", var(--title-font);
+  font-size: 1.333em;
+  font-weight: 400;
+}
+
+.ilseong-order__pricing {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--price-gap);
+  gap: min(2.2cqw, 12px);
+  white-space: nowrap;
+}
+
+.ilseong-order__discount { color: var(--bright-pink); }
+
+.ilseong-order__price s {
+  position: relative;
+  margin-right: 0.65em;
+  font-size: var(--original-size);
+  line-height: var(--title-line);
+  text-decoration: none;
+}
+
+/* 정가의 취소선에서 시작해 판매가 바로 위까지 한 획으로 이어진다. */
+.ilseong-order__price s svg {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 116%;
+  height: calc(var(--price-gap) + 0.6em);
+  overflow: visible;
+  color: var(--sale-red);
+  pointer-events: none;
+}
+
+.ilseong-order__price strong {
+  font-size: calc(var(--original-size) * 1.21);
+  line-height: var(--title-line);
+  letter-spacing: -0.035em;
+}
+
+.ilseong-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 1.5cqw;
+  min-height: max(46px, 13cqw);
+  border-radius: 2.5cqw;
+  background: var(--selection);
+  color: var(--bright-pink);
+  font-size: max(16px, var(--label-size));
+  font-weight: 700;
+}
+
+.ilseong-inquiry .ilseong-action {
+  background: #a0e6ff;
+  color: var(--navy);
+}
+
+.ilseong-order__offer > .ilseong-action {
+  min-height: max(48px, 13cqw);
+  gap: 3cqw;
+  border-radius: 2cqw;
+  background: #29151e;
+  color: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-order__offer.is-visible::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 1cqw 4cqw #ff519440;
+    animation: ilseong-offer-glow 3s ease-in-out infinite;
+  }
+
+  .ilseong-order__offer > .ilseong-action {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .ilseong-order__offer > .ilseong-action::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -50% auto -50% 0;
+    width: 44%;
+    background: linear-gradient(90deg, transparent, #ffffff12 30%, #ffffff38 52%, #ffffff12 67%, transparent);
+    pointer-events: none;
+    animation: ilseong-payment-shine 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes ilseong-offer-glow {
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 1; }
+}
+
+@keyframes ilseong-payment-shine {
+  from { transform: translateX(-150%) skewX(-24deg); }
+  62%, to { transform: translateX(280%) skewX(-24deg); }
+}
+
+.ilseong-inquiry {
+  padding: 5px 6px 6px;
+  font-size: 14px;
+}
+
+.ilseong-inquiry p {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.ilseong-inquiry__row,
+.ilseong-inquiry__option,
+.ilseong-inquiry__quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ilseong-inquiry__option {
+  padding-block: 5px;
+  font-size: 13px;
+  border-block: 1px solid #e8e7ed;
+}
+
+.ilseong-inquiry__option label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  word-break: keep-all;
+}
+
+.ilseong-inquiry__option button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  color: var(--navy);
+}
+
+.ilseong-inquiry__option input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.ilseong-inquiry__option strong {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--bright-pink);
+}
+
+.ilseong-inquiry__quantity {
+  margin-block: 12px;
+  border-radius: 8px;
+  border: 1px solid #e8e7ed;
+}
+
+.ilseong-inquiry__quantity button {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+}
+
+.ilseong-inquiry__quantity output {
+  min-width: 32px;
+  text-align: center;
+}
+
+.ilseong-inquiry__quantity button:disabled { color: #aaa; }
+
+.ilseong-inquiry__total {
+  border-top: 1px solid #e8e7ed;
+  padding-block: 15px;
+  font-weight: 700;
+}
+
+.ilseong-inquiry__total strong {
+  color: var(--bright-pink);
+  font-size: 22px;
+}
+
+.ilseong-workbook {
+  padding: 6px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.ilseong-workbook img {
+  display: block;
+  margin: 0 auto 20px;
+  width: 56%;
+  max-height: 42dvh;
+  object-fit: contain;
+}
+
+.ilseong-workbook p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+@media (min-width: 600px) {
+  .ilseong-order .ilseong-heading { font-size: clamp(54px, 6.2cqw, 80px); }
+  .ilseong-order .ilseong-heading__label { margin-bottom: 14px; }
+  .ilseong-order__card { width: min(90%, 620px); }
+  .ilseong-order__photo { padding: 32px 14px; border-radius: 24px 24px 0 0; }
+  .ilseong-order__items { padding: 32px 20px 32px 40px; font-size: var(--body-size); }
+  .ilseong-order__items li + li { margin-top: 9px; }
+  .ilseong-order__items p { margin: 3px 0 0; font-size: 15px; }
+  .ilseong-order__offer { --offer-padding: 26px; padding-bottom: var(--offer-padding); border-radius: 0 0 24px 24px; }
+  .ilseong-order__price { margin: 0 4px 20px; font-size: 18px; }
+  .ilseong-action, .ilseong-order__offer > .ilseong-action { min-height: 60px; gap: 14px; border-radius: 14px; font-size: 20px; }
+  .ilseong-inquiry, .ilseong-inquiry__option { font-size: 16px; }
+  .ilseong-detail:has(.ilseong-inquiry) { width: 520px; }
+}
+
+@media (min-width: 900px) {
+  .ilseong-order {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 5%;
+    padding-inline: var(--gutter);
+  }
+  .ilseong-order .ilseong-heading {
+    grid-area: 1 / 1;
+    margin-bottom: 28px;
+    font-size: clamp(44px, 5cqw, 68px);
+  }
+  .ilseong-order__card { display: contents; }
+  .ilseong-order__photo {
+    grid-area: 2 / 1 / 4;
+    display: grid;
+    align-items: center;
+    border-radius: 24px;
+    background: radial-gradient(ellipse at center, white, #ffdeee);
+    padding: 16px;
+  }
+  .ilseong-order__items {
+    grid-area: 1 / 2 / 3;
+    padding: 0 0 22px 22px;
+    font-size: clamp(16px, 1.4cqw, 18px);
+  }
+  .ilseong-order__offer { grid-area: 3 / 2; --offer-padding: 20px; border-radius: 20px; }
+}

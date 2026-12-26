@@ -8,6 +8,7 @@ import brandLogoImage from "../assets/brand/logo-horizontal.png";
 import PublicToastMessage from "../components/PublicToastMessage";
 import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon } from "../components/icons";
 import { usePublicAuth } from "../contexts/PublicAuthContext";
+import { parseIlseongOrder } from "../lib/ilseongOrder";
 import { getPublicAccountAccessState } from "../lib/publicAuthAccess";
 import {
   buildSocialDuplicateSignupMessage,
@@ -94,6 +95,9 @@ function PublicSignupPage() {
   const [referralCode] = useState(() => getSignupReferralCode(location.search));
   const { hasSession, isAdminAccount, isAuthenticated, signOut, refreshProfile } = usePublicAuth();
   const [phoneProof, setPhoneProof] = useState(null);
+  const orderPath = parseIlseongOrder(location.state?.from) ? location.state.from : null;
+  const loginState = orderPath ? { from: orderPath } : undefined;
+  const returnPath = orderPath ?? (referralCode ? referralReturnPath(referralCode) : null);
 
   const [formValues, setFormValues] = useState(() => ({
     // location.state.prefillEmail 로 넘어온 경우(로그인 페이지에서 legacy 안내 → 회원가입 CTA) 자동 입력
@@ -122,13 +126,13 @@ function PublicSignupPage() {
 
   // OTP 인증으로 인해 isAuthenticated가 true가 됐어도, 사용자는 비번/이름/약관 입력 단계를 마쳐야 함.
   // verificationStatus가 "idle"인 경우(= 이미 가입된 사용자가 /signup 직접 방문)에만 자동 redirect.
-  // 가입 완료 시점에는 handleSubmit이 navigate("/")를 명시적으로 호출.
+  // 가입 완료 시점에는 handleSubmit에서 복귀 경로로 이동한다.
   // (useEffect는 verificationStatus 선언 *이후*에 두어야 TDZ 에러를 피한다.)
   useEffect(() => {
     if (isAuthenticated && verificationStatus === "idle") {
-      navigate("/", { replace: true });
+      navigate(orderPath ?? "/", { replace: true });
     }
-  }, [isAuthenticated, navigate, verificationStatus]);
+  }, [isAuthenticated, navigate, orderPath, verificationStatus]);
 
   // 가입 버튼 disabled 가드: 이미 로그인된 사용자만 차단. OTP 인증 직후(verifyOtp가 세션 발급)에는
   // hasSession=true가 되지만 verificationStatus="verified"인 mid-signup 상태이므로 가입 진행 허용.
@@ -750,7 +754,7 @@ function PublicSignupPage() {
       tone: "success",
     });
     setIsSubmitting(false);
-    navigate(referralCode ? referralReturnPath(referralCode) : "/", { replace: true });
+    navigate(returnPath ?? "/", { replace: true });
   };
 
   // 이메일에 6자리 인증코드 발송. user는 임시 생성됨(비번 없음).
@@ -908,7 +912,7 @@ function PublicSignupPage() {
                   return;
                 }
 
-                navigate("/login");
+                navigate("/login", { state: loginState });
               }}
               type="button"
             >
@@ -928,6 +932,11 @@ function PublicSignupPage() {
               <h1 className="public-auth-card__title" id="public-signup-heading">
                 회원가입
               </h1>
+              {orderPath && (
+                <Link className="public-auth-link-row__link" to="/login" state={loginState}>
+                  이미 수북 회원이신가요? 로그인하기
+                </Link>
+              )}
             </div>
 
             <PublicOAuthButtons
@@ -936,7 +945,7 @@ function PublicSignupPage() {
               dividerLabel="또는 이메일로 계속"
               dividerPosition="bottom"
               placement="top"
-              redirectTo={`${window.location.origin}/auth/callback?next=${encodeURIComponent(referralCode ? referralReturnPath(referralCode) : "/mypage")}`}
+              redirectTo={`${window.location.origin}/auth/callback?next=${encodeURIComponent(returnPath ?? "/mypage")}`}
             />
 
             {referralCode ? <p className="public-auth-alert public-auth-alert--info">가입을 완료하면 나와 초대한 친구에게 각각 4,000원 쿠폰이 지급됩니다. 교재 3만원 이상 구매 시 사용할 수 있습니다.</p> : null}
@@ -981,6 +990,7 @@ function PublicSignupPage() {
                         })
                       }
                       to="/login"
+                      state={loginState}
                     >
                       로그인하기 <ArrowRightIcon size={13} />
                     </Link>

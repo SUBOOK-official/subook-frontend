@@ -1,0 +1,434 @@
+.ilseong-section.ilseong-goods {
+  padding-block: 0;
+}
+
+.ilseong-goods .ilseong-heading {
+  font-size: 7.4cqw;
+}
+
+.ilseong-goods .ilseong-heading__lead {
+  font-size: 6.5cqw;
+}
+
+.ilseong-good-detail__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.ilseong-detail__content > .ilseong-good-detail__photo + .ilseong-good-detail__photo {
+  margin-top: 12px;
+  border: none;
+}
+
+.ilseong-goods__guide,
+.ilseong-stickers {
+  width: calc(var(--content-width) + 8cqw);
+  margin-inline: auto;
+  padding: 4cqw;
+  background: var(--soft-pink);
+}
+
+.ilseong-goods__guide {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 2cqw;
+  margin-top: var(--block-gap);
+  padding-bottom: 3cqw;
+  text-align: left;
+}
+
+.ilseong-goods__guide li {
+  display: grid;
+  grid-template-columns: 25.5cqw minmax(0, 1fr);
+  gap: 3.5cqw;
+  background: white;
+  border-radius: 3cqw;
+  padding: 3.5cqw;
+  color: var(--muted);
+}
+
+.ilseong-goods__guide p {
+  text-wrap: balance;
+}
+
+.ilseong-goods__guide .ilseong-photo {
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 2cqw;
+}
+
+.ilseong-goods__guide li:first-child img { object-position: 34% center; }
+.ilseong-goods__guide li:last-child img { object-position: right center; }
+
+.ilseong-goods__step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8cqw;
+  width: fit-content;
+  color: #ff579f;
+  font-family: var(--title-font);
+  font-size: 3.3cqw;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ilseong-goods__step strong {
+  font-size: 5.2cqw;
+  font-weight: inherit;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* 각 사진이 화면에 들어올 때 시작하고, 세 카드가 한꺼번에 보여도 순서를 둔다. */
+  .ilseong-goods__guide li:has(.ilseong-photo:not(.is-visible)) {
+    opacity: 0.25;
+    transform: translateY(2cqw);
+  }
+
+  .ilseong-goods__guide li:has(.ilseong-photo.is-visible) {
+    --step-delay: calc(var(--step-index) * 460ms);
+    transition: opacity 520ms ease-out, transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--step-delay);
+  }
+
+  .ilseong-goods__step {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ilseong-goods__guide li:has(.ilseong-photo.is-visible) .ilseong-goods__step::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -0.25em;
+    background: #ffe1ed;
+    transform-origin: left;
+    animation: ilseong-step-mark 850ms ease-out var(--step-delay) both;
+  }
+
+  @keyframes ilseong-step-mark {
+    0% { transform: scaleX(0); opacity: 0; }
+    35%, 60% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+}
+
+.ilseong-goods__guide h3 {
+  margin: 1.2cqw 0;
+  font-size: var(--label-size);
+  line-height: 1.3;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.ilseong-goods__catalog {
+  margin-top: 12cqw;
+  padding: 12cqw 6.5cqw 14cqw;
+  background: var(--bright-pink);
+  color: #180d16;
+}
+
+.ilseong-goods__title {
+  --label-size: 4.25cqw;
+  color: white;
+  font-family: var(--title-font);
+  font-size: 6.4cqw;
+  font-weight: 800;
+  line-height: var(--title-line);
+}
+
+.ilseong-goods__title strong {
+  font-size: 1.24em;
+  font-weight: inherit;
+  line-height: 1;
+}
+
+.ilseong-goods__board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5cqw 3.5cqw;
+  margin-top: var(--block-gap);
+}
+
+.ilseong-good {
+  position: relative;
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  font-weight: 700;
+  font-size: max(12px, 3.4cqw);
+  letter-spacing: -0.035em;
+  line-height: var(--body-line);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ilseong-good__art {
+  --photo-start-opacity: 1;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1.05cqw solid #fff1f7;
+  border-radius: 50%;
+  background: #fce4ef;
+  isolation: isolate;
+}
+
+.ilseong-good__zoom {
+  position: absolute;
+  top: 6.6cqw;
+  right: 6.6cqw;
+  width: 6.2cqw;
+  height: 6.2cqw;
+  color: white;
+}
+
+.ilseong-good__number {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5.8cqw;
+  aspect-ratio: 1;
+  margin: -2.9cqw 0 2.6cqw;
+  border-radius: 50%;
+  background: #fff1f7;
+  font-size: 3.6cqw;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* 촬영본에서 각 제품이 원 가운데에 오도록 목록 사진만 조정한다. */
+.ilseong-good--timer img {
+  scale: 1.65;
+  transform-origin: 50% 62%;
+  filter: brightness(1.08);
+}
+
+/* 함께 촬영한 필통과 색연필은 각각 옆 제품이 보이는 가장자리만 가린다. */
+.ilseong-good--pouch .ilseong-good__art { background: #f8e2ca; }
+.ilseong-good--pencil .ilseong-good__art { background: #f9e7d4; }
+
+.ilseong-good--pouch img {
+  scale: 1.09;
+  translate: -1% -1%;
+  rotate: 23deg;
+  mask-image: linear-gradient(to right, black 80%, transparent 87%);
+}
+
+.ilseong-good--pencil img {
+  scale: 1.86;
+  translate: 14% -7%;
+  transform-origin: 50% 66%;
+  rotate: -28deg;
+  mask-image: linear-gradient(to right, transparent 24%, black 33%);
+}
+
+/* 촬영 조명이 다른 썸네일 간 밝기를 맞춘다. */
+.ilseong-good--stickers img {
+  scale: 1.17;
+  transform-origin: 70% 62%;
+  filter: contrast(1.1) brightness(1.09);
+}
+.ilseong-good--board img { scale: 1.14; filter: brightness(0.98); }
+.ilseong-good--memo img { scale: 1.12; filter: contrast(1.1) brightness(1.11); }
+.ilseong-good--card img { scale: 1.42; filter: brightness(0.96); }
+.ilseong-good:active .ilseong-good__art { filter: brightness(0.94); }
+
+.ilseong-stickers__hint {
+  margin-bottom: clamp(12px, 3.5cqw, 20px);
+  color: var(--navy);
+  font-family: var(--title-font);
+  font-size: clamp(17px, 4.8cqw, 26px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ilseong-stickers__hint span { color: #ff579f; }
+
+.ilseong-stickers__board {
+  position: relative;
+  aspect-ratio: 5 / 2;
+  background: #a4d7f9;
+  box-shadow: 0 0.8cqw 2.2cqw rgb(36 66 104 / 16%);
+}
+
+.ilseong-stickers__sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 12%;
+}
+
+.ilseong-stickers__title {
+  position: absolute;
+  inset: 12% 0 auto;
+  color: white;
+  font-size: 2.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  filter: drop-shadow(0 0.35cqw 0.7cqw #22629680);
+}
+
+.ilseong-stickers__title .ilseong-wordmark {
+  width: 36%;
+  margin: 0 auto 1.2cqw;
+}
+
+.ilseong-stickers__stamp {
+  position: absolute;
+  z-index: 1;
+  top: 10%;
+  right: 2.5%;
+  width: 23%;
+  rotate: 10deg;
+  pointer-events: none;
+}
+
+.ilseong-stickers__stamp[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.ilseong-stickers__days {
+  position: absolute;
+  inset: 72% 3% auto;
+  translate: 0 -50%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.ilseong-stickers__days button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: white;
+  font-size: max(12px, var(--body-size));
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.ilseong-stickers__days button[aria-pressed="false"]::before {
+  content: "";
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 64%);
+  box-shadow: inset 0 0 0 1px #ffffffcc, 0 0.4cqw 1.4cqw #28599118;
+}
+
+.ilseong-stickers__days button::before,
+.ilseong-stickers__days button > span { grid-area: 1 / 1; }
+
+/* 원본의 투명 여백을 감안해 과일 부분을 빈칸 원에 맞춘다. */
+.ilseong-stickers__fruit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -52%;
+  width: 150%;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 0.45cqw 0.75cqw #203e6829);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilseong-stickers__fruit {
+    animation: ilseong-stick 300ms ease-out;
+  }
+
+  .ilseong-stickers__stamp[aria-hidden="false"] {
+    animation: ilseong-stamp 480ms ease-out 220ms backwards;
+  }
+}
+
+@keyframes ilseong-stick {
+  from { opacity: 0; transform: scale(1.18) rotate(-10deg); }
+  65% { transform: scale(0.95); }
+}
+
+@keyframes ilseong-stamp {
+  0% { opacity: 0; transform: scale(1.75) rotate(-12deg); }
+  42% { opacity: 1; transform: scale(0.9); }
+  66% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@media (min-width: 600px) {
+  .ilseong-goods .ilseong-heading { font-size: var(--title-size); }
+  .ilseong-goods .ilseong-heading__lead { font-size: var(--lead-size); }
+  .ilseong-goods__guide, .ilseong-stickers {
+    width: var(--content-width);
+    padding: 24px;
+  }
+  .ilseong-goods__guide { gap: 18px; border-radius: 24px 24px 0 0; }
+  .ilseong-goods__guide li {
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 22px;
+    padding: 16px;
+    align-items: center;
+    border-radius: 18px;
+  }
+  .ilseong-goods__guide .ilseong-photo { border-radius: 10px; }
+  .ilseong-goods__step { gap: 5px; font-size: 19px; }
+  .ilseong-goods__step strong { font-size: 29px; }
+  .ilseong-goods__guide h3 { margin: 10px 0 8px; font-size: clamp(18px, 1.7cqw, 21px); }
+  .ilseong-goods__guide p { font-size: 16px; }
+  .ilseong-stickers { padding-top: 10px; padding-bottom: 38px; border-radius: 0 0 24px 24px; }
+  .ilseong-stickers__board { width: min(100%, 630px); margin-inline: auto; container-type: inline-size; }
+  .ilseong-stickers__title { font-size: 3.2cqw; }
+  .ilseong-stickers__days button { font-size: 4cqw; }
+  .ilseong-goods__catalog { margin-top: var(--section-inset); padding: var(--section-inset) var(--gutter); }
+  .ilseong-goods__title { font-size: var(--title-size); --label-size: clamp(20px, 2.2cqw, 26px); }
+  .ilseong-goods__board {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 34px 18px;
+  }
+  .ilseong-goods__board li { grid-column: span 2; container-type: inline-size; }
+  .ilseong-good { font-size: clamp(14px, 9.8cqw, 19px); }
+  .ilseong-good__art { border-width: 5px; }
+  .ilseong-good__zoom { top: 16%; right: 16%; width: 15cqw; height: 15cqw; }
+  .ilseong-good__number {
+    width: 16cqw;
+    margin: -8cqw 0 5cqw;
+    font-size: clamp(14px, 9cqw, 19px);
+  }
+}
+
+/* 태블릿에서는 마지막 줄에 한 상품만 남지 않도록 두 개씩 가운데에 놓는다. */
+@media (600px <= width < 720px) {
+  .ilseong-goods__board li:nth-last-child(4),
+  .ilseong-goods__board li:nth-last-child(2) { grid-column: 2 / span 2; }
+}
+
+@media (720px <= width < 900px) {
+  .ilseong-goods__board { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .ilseong-goods__board li:nth-last-child(2) { grid-column: 3 / span 2; }
+}
+
+@media (min-width: 820px) {
+  .ilseong-goods__guide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ilseong-goods__guide li {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 20px;
+    padding-bottom: 26px;
+  }
+  .ilseong-goods__guide .ilseong-photo { aspect-ratio: 4 / 3; }
+  .ilseong-goods__guide li > div { text-align: center; }
+  .ilseong-goods__step { margin-inline: auto; }
+}
+
+@media (min-width: 900px) {
+  .ilseong-goods__board {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 42px clamp(16px, 2.25cqw, 32px);
+  }
+  .ilseong-goods__board li { grid-column: auto; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ilseong-good:hover .ilseong-good__art { border-color: white; box-shadow: 0 5px 20px #a2266836; }
+}
