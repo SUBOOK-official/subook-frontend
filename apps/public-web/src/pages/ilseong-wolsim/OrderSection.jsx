@@ -136,15 +136,15 @@ export default function OrderSection() {
             <DiscountBadge decorative />
             <div className="ilseong-order__pricing">
               <span className="ilseong-order__discount">{discount}% 할인</span>
-              <s>{won(setOriginalPrice)}</s>
+              <s>
+                {won(setOriginalPrice)}
+                <svg aria-hidden="true" viewBox="0 0 280 153" preserveAspectRatio="none" fill="none"
+                  stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M0 0 Q262 -1 271 3 C235 34 179 55 126 75 Q267 65 279 69 Q238 96 174 152 M175 119 L174 152 Q202 158 215 153" />
+                </svg>
+              </s>
             </div>
-            <strong>
-              <svg aria-hidden="true" viewBox="0 0 106 32" fill="none"
-                stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 22 17 8 15 24 32 6 29 25 46 7 43 24 60 8 57 19 Q78 15 102 16 M90 6 102 16 89 26" />
-              </svg>
-              {won(setPrice)}
-            </strong>
+            <strong>{won(setPrice)}</strong>
           </div>
           <button type="button" className="ilseong-action" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             지금 바로 구매하기 <ArrowRightIcon size="1.15em" strokeWidth={2.6} />
