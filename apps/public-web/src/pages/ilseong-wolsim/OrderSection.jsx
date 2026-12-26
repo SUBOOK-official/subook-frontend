@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import arrival from "../../assets/ilseong-wolsim/preview/arrival.webp";
 import { ArrowRightIcon, SearchIcon } from "../../components/icons";
+import { trackIlseongBuyClick } from "../../lib/analytics";
 import { ilseongOrderPath, optionPrice, setOriginalPrice, setPrice, won } from "../../lib/ilseongOrder";
 import DetailDialog from "./DetailDialog";
 import { packagePhoto } from "./packagePhoto";
@@ -77,7 +78,14 @@ function OrderDialog({ onClose }) {
           상품 합계
           <strong aria-live="polite">{won(total)}</strong>
         </div>
-        <button className="ilseong-action" onClick={() => navigate(ilseongOrderPath(quantity, extra))} type="button">
+        <button
+          className="ilseong-action"
+          onClick={() => {
+            trackIlseongBuyClick(total);
+            navigate(ilseongOrderPath(quantity, extra));
+          }}
+          type="button"
+        >
           구매하기
         </button>
       </div>

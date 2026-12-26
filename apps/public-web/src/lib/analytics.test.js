@@ -3,19 +3,29 @@ import assert from "node:assert/strict";
 import {
   makeOnceGuard,
   sanitizeParams,
+  setIlseongProductIdsLoader,
+  trackBeginCheckout,
   trackBuyClick,
   trackAddToCart,
   trackEvent,
   trackException,
+  trackIlseongBuyClick,
+  trackIlseongPackageView,
   trackPurchase,
   trackSelectContent,
   trackViewItem,
 } from "./analytics.js";
 
 // gtag 호출을 가로채는 최소 window 스텁 — 모듈은 호출 시점에만 window를 읽는다.
+const SUBOOK_PIXEL = "27962792746720705";
+const ILSEONG_PIXEL = "1648318823270330";
+// 일성월심 판별은 비동기 조회 뒤에 보내므로 대기열을 한 번 비운다.
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 let calls = [];
 beforeEach(() => {
   calls = [];
+  setIlseongProductIdsLoader(null);
   globalThis.window = {
     location: { origin: "https://subook.kr" },
     gtag: (...args) => {
@@ -105,9 +115,10 @@ test("Meta: 조회·장바구니 상품 ID 매칭을 유지하고 구매는 브�
   trackViewItem(line);
   trackAddToCart([line]);
   trackPurchase({ transactionId: "TEST-ONLY", value: 59000, items: [line] });
-  assert.deepEqual(metaCalls.map((call) => call[1]), ["ViewContent", "AddToCart"]);
-  for (const [method, , params] of metaCalls) {
-    assert.equal(method, "track");
+  assert.deepEqual(metaCalls.map((call) => call[2]), ["ViewContent", "AddToCart"]);
+  for (const [method, pixelId, , params] of metaCalls) {
+    assert.equal(method, "trackSingle");
+    assert.equal(pixelId, SUBOOK_PIXEL);
     assert.deepEqual(params.content_ids, ["gxav9zwrza"]);
     assert.equal(params.content_type, "product");
     assert.deepEqual(params.contents, [{ id: "gxav9zwrza", quantity: 1, item_price: 59000 }]);
@@ -123,6 +134,72 @@ test("Meta: 픽셀이 다른 경로로 설치됐더라도 개발 도메인의 �
   window.location.origin = "http://localhost:5183";
   trackViewItem({ productId: 2370, price: 59000, quantity: 1 });
   assert.equal(metaCalls.length, 0);
+});
+
+test("Meta: 일성월심 상품이 실린 이벤트만 일성월심 데이터 세트로도 보낸다", async () => {
+  const metaCalls = [];
+  window.fbq = (...args) => metaCalls.push(args);
+  let lookups = 0;
+  setIlseongProductIdsLoader(async () => {
+    lookups += 1;
+    return new Set([3001]);
+  });
+  trackViewItem({ productId: 2370, title: "중고 교재", price: 59000, quantity: 1 });
+  trackViewItem({ productId: 3001, title: "일성월심", price: 259000, quantity: 1 });
+  trackBeginCheckout([
+    { productId: 3001, title: "일성월심", price: 259000, quantity: 1 },
+    { productId: 2370, title: "중고 교재", price: 59000, quantity: 1 },
+  ]);
+  await flush();
+  const sent = metaCalls.map(([method, pixelId, name, params]) => [method, pixelId, name, params.value]);
+  assert.deepEqual(sent.filter((call) => call[1] === SUBOOK_PIXEL), [
+    ["trackSingle", SUBOOK_PIXEL, "ViewContent", 59000],
+    ["trackSingle", SUBOOK_PIXEL, "ViewContent", 259000],
+    ["trackSingle", SUBOOK_PIXEL, "InitiateCheckout", 318000],
+  ]);
+  assert.deepEqual(sent.filter((call) => call[1] === ILSEONG_PIXEL), [
+    ["trackSingle", ILSEONG_PIXEL, "ViewContent", 259000],
+    ["trackSingle", ILSEONG_PIXEL, "InitiateCheckout", 318000],
+  ]);
+  assert.equal(lookups, 1);
+});
+
+test("Meta: 일성월심 상품 조회가 실패하면 수북 쪽만 보내고 다음 이벤트에서 다시 조회한다", async () => {
+  const metaCalls = [];
+  window.fbq = (...args) => metaCalls.push(args);
+  let lookups = 0;
+  setIlseongProductIdsLoader(async () => {
+    lookups += 1;
+    if (lookups === 1) throw new Error("offline");
+    return new Set([3001]);
+  });
+  const line = { productId: 3001, title: "일성월심", price: 259000, quantity: 1 };
+  trackViewItem(line);
+  await flush();
+  assert.deepEqual(metaCalls.map((call) => call[1]), [SUBOOK_PIXEL]);
+  trackViewItem(line);
+  await flush();
+  assert.deepEqual(metaCalls.map((call) => call[1]), [SUBOOK_PIXEL, SUBOOK_PIXEL, ILSEONG_PIXEL]);
+  assert.equal(lookups, 2);
+});
+
+test("Meta: 일성월심 전용 페이지의 조회·구매하기는 두 데이터 세트 모두 받는다", () => {
+  const metaCalls = [];
+  window.fbq = (...args) => metaCalls.push(args);
+  trackIlseongPackageView(259000);
+  trackIlseongBuyClick(274000);
+  assert.deepEqual(
+    metaCalls.map(([method, pixelId, name, params]) => [method, pixelId, name, params.value, params.currency]),
+    [
+      ["trackSingle", SUBOOK_PIXEL, "ViewContent", 259000, "KRW"],
+      ["trackSingle", ILSEONG_PIXEL, "ViewContent", 259000, "KRW"],
+      ["trackSingle", SUBOOK_PIXEL, "AddToCart", 274000, "KRW"],
+      ["trackSingle", ILSEONG_PIXEL, "AddToCart", 274000, "KRW"],
+    ],
+  );
+  assert.equal(metaCalls[0][3].content_name, "일성월심 8주 패키지");
+  // 전용 페이지 이벤트는 GA4로 보내지 않는다(page_view로 충분).
+  assert.equal(calls.length, 0);
 });
 
 test("trackSelectContent: content_id 없으면 생략", () => {

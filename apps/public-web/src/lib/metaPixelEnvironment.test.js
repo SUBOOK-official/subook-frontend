@@ -26,7 +26,11 @@ test("Meta 초기화는 운영 빌드에서 한 번만 실행되고 개발 환�
   assert.equal(installMetaPixel({ production: true, window, document }), true);
   assert.equal(installMetaPixel({ production: true, window, document }), false);
   assert.equal(scripts.length, 1);
-  assert.deepEqual(window.fbq.queue.map((args) => Array.from(args)), [["init", "27962792746720705"], ["track", "PageView"]]);
+  assert.deepEqual(window.fbq.queue.map((args) => Array.from(args)), [
+    ["init", "27962792746720705"],
+    ["init", "1648318823270330"],
+    ["track", "PageView"],
+  ]);
 });
 
 test("Meta 쿠키는 실제 유효한 값만 전달하고 fbclid·잘못된 인코딩을 생성/복원하지 않는다", () => {

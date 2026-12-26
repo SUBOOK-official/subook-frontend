@@ -20,6 +20,15 @@ export async function fetchMyOrderAppAccess(orderId) {
   return { data: { state: data.state, appDownloadUrl: url }, error: null };
 }
 
+// 앱 패키지로 지정된 상품 id 전체(공개 읽기). 광고 이벤트를 일성월심 데이터 세트로도 보낼지
+// 가르는 데 쓴다(analytics.js). 실패하면 던져서 다음 이벤트에서 다시 조회하게 한다.
+export async function fetchAllAppPackageProductIds() {
+  if (!isSupabaseConfigured || !supabase) return new Set();
+  const { data, error } = await supabase.from("ilseong_app_products").select("product_id").limit(500);
+  if (error || !Array.isArray(data)) throw new Error("ilseong_app_products_unavailable");
+  return new Set(data.map((row) => Number(row.product_id)));
+}
+
 // 상품 id 중 앱 패키지인 것(상품 페이지·주문서 안내 표시용, 공개 읽기)
 export async function fetchAppPackageProductIds(productIds) {
   const ids = [...new Set((productIds ?? []).map(Number).filter((id) => Number.isInteger(id) && id > 0))];

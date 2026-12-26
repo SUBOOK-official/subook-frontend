@@ -1,11 +1,12 @@
 import { getMetaContentId } from "../../../../packages/shared-domain/src/metaCatalog.js";
-import { isMetaTrackingAllowed } from "./metaPixel.js";
+import { ILSEONG_META_PIXEL_ID, META_PIXEL_ID, isMetaTrackingAllowed } from "./metaPixel.js";
 import { experimentParams } from "./growthExperiments.js";
 import { isMypageDemoLocation } from "./publicMypageDemo.js";
 
 // GA4 + Meta Pixel 이벤트 헬퍼 — 태그 미로드 환경(애드블록, 미설정 로컬/데모)에서는
 // 조용히 no-op. GA4는 index.html, Meta는 main.jsx의 운영 도메인 가드로 설치된다.
-// (GA4 G-EMNCLZKPMS, Meta Pixel 27962792746720705). SPA page_view/PageView는 양쪽 모두
+// (GA4 G-EMNCLZKPMS, Meta Pixel 27962792746720705 + 일성월심 1648318823270330).
+// SPA page_view/PageView는 양쪽 모두
 // 자동 수집이라 여기서 다루지 않는다(수동 추가 시 이중 집계 — 금지).
 // 향상된 측정(자동 수집)이 켜져 있어 scroll(90%)·외부 링크 click·form_start/form_submit·
 // view_search_results(?q=)도 자동이다 — 같은 의미의 수동 이벤트를 만들지 말 것.
@@ -87,14 +88,75 @@ function gtagEvent(eventName, params) {
   }
 }
 
-function fbqEvent(eventName, params) {
-  if (typeof window !== "undefined" && isMypageDemoLocation(window.location)) return;
-  if (!isMetaTrackingAllowed() || typeof window.fbq !== "function") return;
+// ── Meta 픽셀: 이벤트를 받을 데이터 세트 ─────────────────────────────────────
+// 픽셀이 둘이라 track(초기화한 픽셀 전부) 대신 trackSingle로 받을 쪽을 지정한다.
+// - 수북 데이터 세트: 사이트 전체 이벤트
+// - 일성월심 데이터 세트: 일성월심 상품(앱 패키지로 지정된 상품)이 실린 이벤트와
+//   일성월심 전용 페이지 이벤트만. 방문 기록(PageView)은 metaPixel.js가 양쪽에 보낸다.
+// 일성월심 광고의 결제·구매 수에 중고 교재가 섞이지 않게 하려는 구분이다(2026-12-26).
+// 결제 완료 Purchase는 서버가 같은 기준으로 보낸다(backend/supabase/META_PURCHASE_TRACKING.md).
+// https://developers.facebook.com/documentation/meta-pixel/advanced
+function canSendMeta() {
+  if (typeof window === "undefined" || isMypageDemoLocation(window.location)) return false;
+  return isMetaTrackingAllowed() && typeof window.fbq === "function";
+}
+
+function fbqSingle(pixelId, eventName, params) {
   try {
-    window.fbq("track", eventName, params);
+    window.fbq("trackSingle", pixelId, eventName, params);
   } catch {
     // 계측 실패가 사용자 흐름을 깨면 안 된다 — 조용히 무시.
   }
+}
+
+// main.jsx가 앱 패키지 상품 id 조회 함수를 꽂는다. 꽂지 않은 환경(테스트 등)에서는
+// 일성월심 상품이 없는 것으로 본다. 조회는 상품이 실린 첫 이벤트에서 한 번만 한다.
+let ilseongProductIdsLoader = null;
+let ilseongProductIdsPromise = null;
+
+function setIlseongProductIdsLoader(loader) {
+  ilseongProductIdsLoader = typeof loader === "function" ? loader : null;
+  ilseongProductIdsPromise = null;
+}
+
+function loadIlseongProductIds() {
+  if (!ilseongProductIdsLoader) return Promise.resolve(new Set());
+  if (!ilseongProductIdsPromise) {
+    const pending = Promise.resolve()
+      .then(() => ilseongProductIdsLoader())
+      .then((ids) => new Set(Array.from(ids ?? [], Number)))
+      .catch(() => {
+        // 조회 실패는 다음 이벤트에서 다시 시도한다.
+        if (ilseongProductIdsPromise === pending) ilseongProductIdsPromise = null;
+        return new Set();
+      });
+    ilseongProductIdsPromise = pending;
+  }
+  return ilseongProductIdsPromise;
+}
+
+// productIds: 이벤트에 실린 상품 id들. 하나라도 일성월심 상품이면 일성월심 데이터 세트에도 보낸다.
+function fbqEvent(eventName, params, productIds) {
+  if (!canSendMeta()) return;
+  fbqSingle(META_PIXEL_ID, eventName, params);
+  const ids = (productIds ?? []).map(Number).filter((id) => Number.isInteger(id) && id > 0);
+  if (ids.length === 0) return;
+  loadIlseongProductIds().then((ilseongIds) => {
+    if (ids.some((id) => ilseongIds.has(id)) && canSendMeta()) {
+      fbqSingle(ILSEONG_META_PIXEL_ID, eventName, params);
+    }
+  });
+}
+
+// 일성월심 전용 페이지 이벤트 — 두 데이터 세트 모두 받는다.
+function fbqIlseongEvent(eventName, params) {
+  if (!canSendMeta()) return;
+  fbqSingle(META_PIXEL_ID, eventName, params);
+  fbqSingle(ILSEONG_META_PIXEL_ID, eventName, params);
+}
+
+function lineProductIds(lines) {
+  return lines.map((line) => line?.productId);
 }
 
 // 추가 파라미터 병합 — 각 track* 함수의 마지막 인자 `extra`(선택)를 표준 파라미터 뒤에
@@ -249,7 +311,7 @@ function trackViewItem(line, extra) {
     content_name: line.title ?? "",
     currency: CURRENCY,
     value: Number(line.price) || 0,
-  });
+  }, lineProductIds([line]));
 }
 
 // 장바구니 담기 (실제로 담기에 성공한 라인만 전달할 것)
@@ -270,7 +332,7 @@ function trackAddToCart(lines, extra) {
     ...toMetaContentParams(lines),
     currency: CURRENCY,
     value: sumLineValue(lines),
-  });
+  }, lineProductIds(lines));
 }
 
 // 장바구니 조회 (장바구니 페이지 로드 성공 시 1회)
@@ -318,7 +380,7 @@ function trackAddToWishlist(productId, meta = {}) {
   fbqEvent("AddToWishlist", {
     content_ids: [getMetaContentId(productId)],
     content_type: "product",
-  });
+  }, [productId]);
 }
 
 // 찜 해제 — GA4 표준에 없어 커스텀. 찜 이탈률(추가 대비 해제) 관찰용.
@@ -352,7 +414,7 @@ function trackBeginCheckout(lines, extra) {
     num_items: sumLineQuantity(lines),
     currency: CURRENCY,
     value: sumLineValue(lines),
-  });
+  }, lineProductIds(lines));
 }
 
 // 배송 정보 확정 — 주문서 제출이 검증을 통과한 시점(주소가 실제 제출됨).
@@ -394,7 +456,7 @@ function trackAddPaymentInfo({ lines, paymentType, coupon, ...extra }) {
     ...toMetaContentParams(lines),
     currency: CURRENCY,
     value: sumLineValue(lines),
-  });
+  }, lineProductIds(lines));
 }
 
 // 결제 확인된 주문만 호출한다. value는 배송비 제외 실결제 상품금액이다.
@@ -532,6 +594,29 @@ function trackDeliveryTrackClick(uiSurface, extra) {
     "delivery_track_click",
     withExtra({ ui_surface: uiSurface || "unknown" }, extra),
   );
+}
+
+// ── 일성월심 전용 페이지(/ilseong-wolsim) ────────────────────────────────────
+// 등록 상품의 상세 페이지가 아니라 소개·구매 전용 페이지라 상품 id 없이 보낸다.
+// 결제 시작·구매는 주문서와 서버 전송이 상품 id로 일성월심을 가려서 보낸다.
+const ILSEONG_META_CONTENT = { content_name: "일성월심 8주 패키지", content_category: "일성월심" };
+
+// 전용 페이지 조회 (페이지 진입 1회)
+function trackIlseongPackageView(value) {
+  fbqIlseongEvent("ViewContent", {
+    ...ILSEONG_META_CONTENT,
+    currency: CURRENCY,
+    value: Number(value) || 0,
+  });
+}
+
+// 옵션 창의 「구매하기」 — 전용 페이지에는 장바구니가 없어 이 클릭을 장바구니 담기로 보낸다.
+function trackIlseongBuyClick(value) {
+  fbqIlseongEvent("AddToCart", {
+    ...ILSEONG_META_CONTENT,
+    currency: CURRENCY,
+    value: Number(value) || 0,
+  });
 }
 
 // ── 프로모션 노출·클릭·닫기 ────────────────────────────────────────────────
@@ -1005,6 +1090,7 @@ function trackBuyClick(buyType, { productId, itemCount, value, uiSurface, ...ext
 export {
   makeOnceGuard,
   sanitizeParams,
+  setIlseongProductIdsLoader,
   trackAddPaymentInfo,
   trackAddShippingInfo,
   trackAddToCart,
@@ -1034,6 +1120,8 @@ export {
   trackFortuneCookieDraw,
   trackGenerateLead,
   trackGuestOrderLookup,
+  trackIlseongBuyClick,
+  trackIlseongPackageView,
   trackImageZoom,
   trackJeonilLaunchAlert,
   trackKakaoCouponClaim,

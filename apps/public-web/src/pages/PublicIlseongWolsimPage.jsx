@@ -17,6 +17,7 @@ import { setOriginalPrice, setPrice, won } from "../lib/ilseongOrder";
 import { useEntranceRef } from "./ilseong-wolsim/useEntranceRef";
 import { useScrollMotion } from "./ilseong-wolsim/useScrollMotion";
 import { usePageMeta } from "../lib/usePageMeta";
+import { trackIlseongPackageView } from "../lib/analytics";
 import "./PublicIlseongWolsimPage.css";
 import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
 import LoopVideo from "./ilseong-wolsim/LoopVideo";
@@ -523,6 +524,11 @@ export default function PublicIlseongWolsimPage() {
     description: "과목별 하루 20분, 겨울방학 8주 완성 수능 학습지 일성월심",
     noindex: true,
   });
+
+  // 광고가 이 페이지로 들어오므로 상품 상세 조회로 집계한다(페이지 진입 1회).
+  useEffect(() => {
+    trackIlseongPackageView(setPrice);
+  }, []);
 
   useLayoutEffect(() => {
     const previous = window.history.scrollRestoration;

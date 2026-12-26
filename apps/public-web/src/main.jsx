@@ -11,6 +11,8 @@ import { installChunkReloadGuard } from "./lib/chunkReloadGuard";
 import { installAppBridge } from "./lib/appBridge";
 import { installStorageImageFallback } from "../../../packages/shared-domain/src/storageImage.js";
 import { installMetaPixel } from "./lib/metaPixel";
+import { setIlseongProductIdsLoader } from "./lib/analytics";
+import { fetchAllAppPackageProductIds } from "./lib/ilseongApp";
 import {
   applyOrderAttributionAnalyticsContext,
   captureOrderAttribution,
@@ -52,6 +54,8 @@ if (!showMaintenance) {
   const attribution = captureOrderAttribution({ production: import.meta.env.PROD });
   applyOrderAttributionAnalyticsContext({ attribution });
   installMetaPixel({ production: import.meta.env.PROD });
+  // 일성월심 상품이 실린 광고 이벤트만 일성월심 데이터 세트로도 보낸다.
+  setIlseongProductIdsLoader(fetchAllAppPackageProductIds);
 
   // Sentry 초기화 (VITE_SENTRY_DSN 있을 때만 실제 활성화)
   initSentry();
