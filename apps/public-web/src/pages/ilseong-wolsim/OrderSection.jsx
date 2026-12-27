@@ -146,9 +146,9 @@ export default function OrderSection() {
               <span className="ilseong-order__discount">{discount}% 할인</span>
               <s>
                 {won(setOriginalPrice)}
-                <svg aria-hidden="true" viewBox="0 0 280 153" preserveAspectRatio="none" fill="none"
-                  stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M0 0 Q262 -1 271 3 C235 34 179 55 126 75 Q267 65 279 69 Q238 96 174 152 M175 119 L174 152 Q202 158 215 153" />
+                <svg aria-hidden="true" viewBox="0 0 280 100" preserveAspectRatio="none" fill="none"
+                  stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M0 0 H270 A5 5 0 0 1 273 9 L157 96 M161 68 L157 96 L185 100" />
                 </svg>
               </s>
             </div>

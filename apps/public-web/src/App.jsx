@@ -127,11 +127,13 @@ function ScrollToTop() {
     if (navigationType === "POP") return;
     // 홈 스토어 섹션으로 스크롤하려는 의도가 담긴 내비게이션은 그쪽(HomeStoreGrid) 로직이 처리하므로 건드리지 않음.
     if (location.state?.scrollToStorefront) return;
+    // 일성월심 배너의 이벤트·구매 위치는 상세 페이지에서 직접 맞춘다.
+    if (location.pathname === "/ilseong-wolsim" && ["#sale", "#order"].includes(location.hash)) return;
     // pathname이 그대로면(=검색어/필터/페이지네이션처럼 query만 변경) 스크롤을 건드리지 않는다.
     // 페이지 넘길 때 시야가 유지되고, 위로 튕기지 않게 함.
     if (prevPath === location.pathname) return;
     window.scrollTo(0, 0);
-  }, [location.pathname, location.search, location.state, navigationType]);
+  }, [location.pathname, location.search, location.hash, location.state, navigationType]);
 
   return null;
 }

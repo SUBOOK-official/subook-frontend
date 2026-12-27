@@ -8,6 +8,10 @@ import ThemeQuickLinks from "../components/home/ThemeQuickLinks";
 import B2bCTA from "../components/home/B2bCTA";
 import AutomaticHeroBanner from "../components/home/AutomaticHeroBanner";
 import useAutomaticBookBanners from "../lib/useAutomaticBookBanners";
+import { homeHeroSlides } from "../lib/ilseongHome";
+import ilseongEvent from "../assets/ilseong-wolsim/home-banner-1.webp";
+import ilseongIntro from "../assets/ilseong-wolsim/home-banner-2.webp";
+import ilseongSet from "../assets/ilseong-wolsim/home-banner-3.webp";
 import HomeStoreGrid from "../components/home/HomeStoreGrid";
 import PickupCTA from "../components/home/PickupCTA";
 import FortuneCookie from "../components/FortuneCookie";
@@ -20,6 +24,7 @@ import useSitePromotions from "../lib/useSitePromotions";
 import { isPromotionUrl } from "@shared-domain/sitePromotions";
 
 const SELL_GUIDE_PATH = "/sell";
+const ilseongImages = [ilseongEvent, ilseongIntro, ilseongSet];
 
 function PublicHomePage() {
   // 홈 브랜드 메타는 index.html·prerender-home.js와 동일하게 유지.
@@ -32,7 +37,7 @@ function PublicHomePage() {
     imageMobile: isPromotionUrl(row.mobile_image_url) ? row.mobile_image_url : null,
     imageAlt: row.alt_text, href: isPromotionUrl(row.link_url) ? row.link_url : null,
   }));
-  const heroSlides = [...automaticSlides, ...manualSlides];
+  const heroSlides = homeHeroSlides([...automaticSlides, ...manualSlides], ilseongImages);
   const { requireMember, memberGateDialog } = usePublicMemberGate();
   const { favoriteIds, toggleFavorite } = usePublicWishlist();
   // 배너(대치동 현강/교재 보러가기) 클릭 시 스크롤 도착 지점 — 배너 바로 아래 상품 구역.

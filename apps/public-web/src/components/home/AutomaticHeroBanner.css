@@ -4,6 +4,8 @@
 .automatic-hero__rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .automatic-hero__rail::-webkit-scrollbar{display:none}
 .automatic-hero__card{position:relative;display:block;flex:0 0 calc(100% / 3);min-width:0;aspect-ratio:1;overflow:hidden;scroll-snap-align:start;color:#fff;background:#666b70;text-decoration:none;isolation:isolate}
+/* 포춘쿠키(900)가 행사 문구를 가리지 않게 하되 키보드로 선택하면 다시 보이게 한다. */
+.automatic-hero:has(~ .fc-layer:not(:focus-within)) .automatic-hero__card[href^="/ilseong-wolsim"]{z-index:901}
 .automatic-hero__card picture,.automatic-hero__card img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .automatic-hero__card img{object-fit:cover;transition:transform .45s ease}
 .automatic-hero__card--book:hover img{transform:scale(1.025)}

@@ -82,7 +82,7 @@
 
 .ilseong-order__price {
   --original-size: min(6.1cqw, 30px);
-  --price-gap: calc(var(--original-size) * 2.4);
+  --price-gap: calc(var(--original-size) * 1.55);
   display: grid;
   justify-items: end;
   margin: 0 1.8cqw 4cqw;
@@ -159,7 +159,7 @@
   top: 50%;
   left: 0;
   width: 116%;
-  height: calc(var(--price-gap) + 0.6em);
+  height: calc(var(--price-gap) + 0.5em);
   overflow: visible;
   color: var(--sale-red);
   pointer-events: none;
