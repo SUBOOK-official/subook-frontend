@@ -5,6 +5,10 @@
 export const SHIPPING_FEE = 3000;
 export const FREE_SHIPPING_THRESHOLD = 50000;
 
+// 일성월심 패키지는 사이트 배송비 규칙과 따로 간다: 금액·수량과 상관없이 주문당 한 번(도서산간 추가비는 별도).
+// 실제 청구는 ilseong_app_settings.shipping_fee가 결정한다.
+export const ILSEONG_SHIPPING_FEE = 3500;
+
 export function calculateShippingFee(subtotal) {
   return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { formatCurrency } from "@shared-domain/format";
 import { useBodyScrollLock } from "@shared-domain/useBodyScrollLock";
 import ContentContainer from "../components/ContentContainer";
@@ -32,7 +32,8 @@ import {
   trackViewItemList,
 } from "../lib/analytics";
 import { useInViewOnce } from "../lib/useInViewOnce";
-import { fetchAppPackageProductIds } from "../lib/ilseongApp";
+import { fetchAppPackageProductIds, isIlseongPagePackage } from "../lib/ilseongApp";
+import { ILSEONG_ORDER_SECTION } from "../lib/ilseongOrder";
 import { AppPackageNotice } from "../components/OrderAppAccess";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE, addToCart } from "../lib/cart";
 import usePublicMemberGate from "../lib/publicMemberGate";
@@ -858,9 +859,14 @@ function PublicProductDetailPage() {
   }, [productId]);
   // 일성월심 앱 패키지 상품이면 앱 이용 안내(구매한 계정에만 등록, 환불 시 종료 — 공개 읽기 표시 테이블)
   const [isAppPackage, setIsAppPackage] = useState(false);
+  // 일성월심은 전용 페이지에서만 판다 — 스토어·검색·최근 본 교재에서 눌러도 그리로 보낸다
+  const [ilseongPageProductId, setIlseongPageProductId] = useState(null);
   useEffect(() => {
     if (!productId) return undefined;
     let cancelled = false;
+    isIlseongPagePackage(productId).then((found) => {
+      if (!cancelled && found) setIlseongPageProductId(productId);
+    });
     fetchAppPackageProductIds([productId]).then((ids) => {
       if (!cancelled) setIsAppPackage(ids.has(Number(productId)));
     });
@@ -2363,6 +2369,8 @@ function PublicProductDetailPage() {
       </div>)}
     </div>
   );
+
+  if (ilseongPageProductId === productId) return <Navigate replace to={ILSEONG_ORDER_SECTION} />;
 
   return <PublicPageFrame>{pageContent}</PublicPageFrame>;
 }

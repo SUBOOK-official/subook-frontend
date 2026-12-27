@@ -248,6 +248,15 @@
   line-height: 1.6;
 }
 
+.ilseong-inquiry .ilseong-inquiry__note { margin: 8px 0 0; }
+
+.ilseong-inquiry small {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+
+.ilseong-order__offer > .ilseong-action:disabled { opacity: 0.72; }
+
 .ilseong-inquiry__row,
 .ilseong-inquiry__option,
 .ilseong-inquiry__quantity {

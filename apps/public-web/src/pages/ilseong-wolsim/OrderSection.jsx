@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import arrival from "../../assets/ilseong-wolsim/preview/arrival.webp";
 import { ArrowRightIcon, SearchIcon } from "../../components/icons";
 import { trackIlseongBuyClick } from "../../lib/analytics";
-import { ilseongOrderPath, optionPrice, setOriginalPrice, setPrice, won } from "../../lib/ilseongOrder";
+import {
+  formatOpensAt, ilseongOrderPath, isSalePeriod, optionPrice, setOriginalPrice, setPrice, won,
+} from "../../lib/ilseongOrder";
 import DetailDialog from "./DetailDialog";
 import { packagePhoto } from "./packagePhoto";
 import PhotoFrame from "./PhotoFrame";
@@ -15,6 +17,7 @@ import "./OrderSection.css";
 const discount = Math.round((1 - setPrice / setOriginalPrice) * 100);
 
 export function SalePeriod() {
+  if (!isSalePeriod()) return null;
   return (
     <p className="ilseong-sale__period">
       <span>12.27 - 1.05</span> <strong>단 10일만!</strong>
@@ -31,19 +34,34 @@ export function DiscountBadge({ decorative = false }) {
   );
 }
 
-function OrderDialog({ onClose }) {
+// 지금 살 수 없는 이유. 살 수 있거나 판매 정보를 아직 못 읽었으면 null(주문서가 다시 확인한다)
+export function offerClosedLabel(offer) {
+  if (!offer || offer.canOrder) return null;
+  if (offer.state === "scheduled" && offer.opensAt) return `${formatOpensAt(offer.opensAt)} 오픈`;
+  return offer.state === "sold_out" ? "품절되었어요" : "지금은 구매할 수 없어요";
+}
+
+function OrderDialog({ offer, onClose }) {
   const navigate = useNavigate();
-  const [quantity, setQuantity] = useState(1);
-  const [extra, setExtra] = useState(true);
+  const [wanted, setWanted] = useState(1);
+  const [extraWanted, setExtraWanted] = useState(true);
   const [showWorkbook, setShowWorkbook] = useState(false);
-  const total = (setPrice + (extra ? optionPrice : 0)) * quantity;
+
+  // 두 구성은 재고가 따로다. 한쪽이 다 팔리면 남은 구성만 고를 수 있다
+  const soldOut = { base: Boolean(offer) && !offer.base, workbook: Boolean(offer) && !offer.workbook };
+  const extra = soldOut.base || (extraWanted && !soldOut.workbook);
+  const basePrice = offer?.base?.price ?? setPrice;
+  const extraPrice = offer?.workbook ? offer.workbook.price - basePrice : optionPrice;
+  const max = Math.min(99, (extra ? offer?.workbook : offer?.base)?.stock ?? 99);
+  const quantity = Math.min(wanted, max);
+  const total = (basePrice + (extra ? extraPrice : 0)) * quantity;
 
   return (
     <DetailDialog title="일성월심 8주 패키지" onClose={onClose}>
       <div className="ilseong-inquiry">
         <div className="ilseong-inquiry__row">
           <strong>기본 세트</strong>
-          <strong>{won(setPrice)}</strong>
+          <strong>{won(basePrice)}</strong>
         </div>
         <p>학습지 32권 · 영단어장 1권<br />학습 굿즈 10종 · PDF · 전용 앱</p>
         <div className="ilseong-inquiry__option">
@@ -52,7 +70,8 @@ function OrderDialog({ onClose }) {
               type="checkbox"
               aria-describedby="ilseong-workbook-price"
               checked={extra}
-              onChange={(event) => setExtra(event.target.checked)}
+              disabled={soldOut.base || soldOut.workbook}
+              onChange={(event) => setExtraWanted(event.target.checked)}
             />
             수학 도착편 워크북 추가
           </label>
@@ -64,14 +83,15 @@ function OrderDialog({ onClose }) {
           >
             <SearchIcon size={18} />
           </button>
-          <strong id="ilseong-workbook-price">+{won(optionPrice)}</strong>
+          <strong id="ilseong-workbook-price">{soldOut.workbook ? "품절" : `+${won(extraPrice)}`}</strong>
         </div>
+        {soldOut.base && <p className="ilseong-inquiry__note">워크북을 추가한 구성만 남아 있어요.</p>}
         <div className="ilseong-inquiry__row">
-          수량
+          <span>수량{max < 99 && quantity === max && <small> · 남은 수량 {max}세트</small>}</span>
           <div className="ilseong-inquiry__quantity">
-            <button aria-label="수량 줄이기" disabled={quantity === 1} onClick={() => setQuantity(quantity - 1)} type="button">−</button>
+            <button aria-label="수량 줄이기" disabled={quantity === 1} onClick={() => setWanted(quantity - 1)} type="button">−</button>
             <output>{quantity}</output>
-            <button aria-label="수량 늘리기" disabled={quantity === 99} onClick={() => setQuantity(quantity + 1)} type="button">+</button>
+            <button aria-label="수량 늘리기" disabled={quantity >= max} onClick={() => setWanted(quantity + 1)} type="button">+</button>
           </div>
         </div>
         <div className="ilseong-inquiry__row ilseong-inquiry__total">
@@ -102,8 +122,9 @@ function OrderDialog({ onClose }) {
   );
 }
 
-export default function OrderSection() {
+export default function OrderSection({ offer }) {
   const [open, setOpen] = useState(false);
+  const closedLabel = offerClosedLabel(offer);
   const offerRef = useEntranceRef();
   return (
     <section aria-labelledby="order-title" className="ilseong-section ilseong-order" id="order">
@@ -154,12 +175,16 @@ export default function OrderSection() {
             </div>
             <strong>{won(setPrice)}</strong>
           </div>
-          <button type="button" className="ilseong-action" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            지금 바로 구매하기 <ArrowRightIcon size="1.15em" strokeWidth={2.6} />
-          </button>
+          {closedLabel ? (
+            <button type="button" className="ilseong-action" disabled>{closedLabel}</button>
+          ) : (
+            <button type="button" className="ilseong-action" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              지금 바로 구매하기 <ArrowRightIcon size="1.15em" strokeWidth={2.6} />
+            </button>
+          )}
         </div>
       </div>
-      {open && <OrderDialog onClose={() => setOpen(false)} />}
+      {open && !closedLabel && <OrderDialog offer={offer} onClose={() => setOpen(false)} />}
     </section>
   );
 }

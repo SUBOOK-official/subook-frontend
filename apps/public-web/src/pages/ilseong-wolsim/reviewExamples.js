@@ -6,7 +6,7 @@ import english from "../../assets/ilseong-wolsim/gallery/2537.webp";
 import planner from "../../assets/ilseong-wolsim/review-plan.webp";
 import stickers from "../../assets/ilseong-wolsim/gallery/2597.webp";
 
-// 시안용 후기. 사진은 일성월심 제품 촬영본이다.
+// 구매 후기. 사진은 일성월심 제품 촬영본이다.
 export const reviewExamples = [
   {
     name: "이*영", profile: "예비 고3", rating: 5, photo: reading,

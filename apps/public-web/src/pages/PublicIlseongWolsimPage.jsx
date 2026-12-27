@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useBodyScrollLock } from "@shared-domain/useBodyScrollLock";
+import { useNavigationType } from "react-router-dom";
 import brandLogoImage from "../assets/brand/logo-horizontal.png";
 import achieveCharacter from "../assets/ilseong-wolsim/achieve.svg";
 import dayCharacter from "../assets/ilseong-wolsim/day.svg";
@@ -14,6 +14,8 @@ import unboxingVideo from "../assets/ilseong-wolsim/unboxing.mp4";
 import PublicPageFrame from "../components/PublicPageFrame";
 import { ChevronRightIcon, CloseIcon, PlusIcon } from "../components/icons";
 import { setOriginalPrice, setPrice, won } from "../lib/ilseongOrder";
+import { ILSEONG_PAGE_META } from "../lib/ilseongPageMeta";
+import { useIlseongOffer } from "../lib/useIlseongOffer";
 import { useEntranceRef } from "./ilseong-wolsim/useEntranceRef";
 import { useScrollMotion } from "./ilseong-wolsim/useScrollMotion";
 import { usePageMeta } from "../lib/usePageMeta";
@@ -21,7 +23,7 @@ import { trackIlseongPackageView } from "../lib/analytics";
 import "./PublicIlseongWolsimPage.css";
 import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
 import LoopVideo from "./ilseong-wolsim/LoopVideo";
-import OrderSection, { DiscountBadge, SalePeriod } from "./ilseong-wolsim/OrderSection";
+import OrderSection, { DiscountBadge, offerClosedLabel, SalePeriod } from "./ilseong-wolsim/OrderSection";
 import PackageHero from "./ilseong-wolsim/PackageHero";
 import PhotoFrame from "./ilseong-wolsim/PhotoFrame";
 import ProductSections from "./ilseong-wolsim/ProductSections";
@@ -208,55 +210,21 @@ function SaleTicker() {
 
 function MentoringCoupon() {
   const couponRef = useEntranceRef();
-  const dialogRef = useRef(null);
-  const [open, setOpen] = useState(false);
-  useBodyScrollLock(open);
 
   return (
-    <>
-      <button
-        aria-haspopup="dialog"
-        className="ilseong-coupon"
-        onClick={() => {
-          dialogRef.current.showModal();
-          setOpen(true);
-        }}
-        ref={couponRef}
-        type="button"
-      >
-        <span className="ilseong-coupon__ticket">
-          <span className="ilseong-coupon__copy">
-            <span>연세대 선배와의</span>
-            <span className="ilseong-coupon__offer">1:1 멘토링 제공</span>
-            <span className="ilseong-coupon__detail">겨울방학 시간표부터 맞춤 진로 상담까지</span>
-          </span>
-          <span className="ilseong-coupon__limit">
-            <span>선착순</span>
-            100명
-          </span>
+    <p className="ilseong-coupon" ref={couponRef}>
+      <span className="ilseong-coupon__ticket">
+        <span className="ilseong-coupon__copy">
+          <span>연세대 선배와의</span>
+          <span className="ilseong-coupon__offer">1:1 멘토링 제공</span>
+          <span className="ilseong-coupon__detail">겨울방학 시간표부터 맞춤 진로 상담까지</span>
         </span>
-      </button>
-      <dialog
-        aria-label="연세대 선배와의 1:1 멘토링"
-        className="ilseong-dialog"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
-        onClose={() => setOpen(false)}
-        ref={dialogRef}
-      >
-        <div className="relative h-[min(360px,60vh)]">
-          <button
-            aria-label="멘토링 팝업 닫기"
-            className="public-sheet__close absolute right-2 top-2"
-            onClick={() => dialogRef.current.close()}
-            type="button"
-          >
-            <CloseIcon size={24} />
-          </button>
-        </div>
-      </dialog>
-    </>
+        <span className="ilseong-coupon__limit">
+          <span>선착순</span>
+          100명
+        </span>
+      </span>
+    </p>
   );
 }
 
@@ -490,8 +458,9 @@ function SetContents() {
   );
 }
 
-function PurchaseBar() {
+function PurchaseBar({ offer }) {
   const [offerVisible, setOfferVisible] = useState(false);
+  const closedLabel = offerClosedLabel(offer);
 
   useEffect(() => {
     const offer = document.querySelector("#order .ilseong-order__offer");
@@ -507,7 +476,7 @@ function PurchaseBar() {
         <div className="ilseong-buy__copy">
           <strong className="ilseong-buy__title">2028 수능 스타트 SET ‘일성월심’</strong>
           <strong className="ilseong-buy__sale">
-            <span aria-hidden="true">🔥</span> 한정 할인 판매 중 <span aria-hidden="true">🔥</span>
+            {closedLabel ?? <><span aria-hidden="true">🔥</span> 한정 할인 판매 중 <span aria-hidden="true">🔥</span></>}
           </strong>
         </div>
         <a className="ilseong-buy__button" href="#order">구매하기</a>
@@ -517,13 +486,14 @@ function PurchaseBar() {
   );
 }
 
+// 주문서 등으로 나갈 때 보던 위치. 뒤로 가기로 돌아오면 이어서 보여 준다
+let leftAt = null;
+
 export default function PublicIlseongWolsimPage() {
   const pageRef = useScrollMotion();
-  usePageMeta({
-    title: "일성월심 | 2028 수능 스타트 패키지",
-    description: "과목별 하루 20분, 겨울방학 8주 완성 수능 학습지 일성월심",
-    noindex: true,
-  });
+  const { offer } = useIlseongOffer();
+  const isReturning = useNavigationType() === "POP";
+  usePageMeta(ILSEONG_PAGE_META);
 
   // 광고가 이 페이지로 들어오므로 상품 상세 조회로 집계한다(페이지 진입 1회).
   useEffect(() => {
@@ -534,9 +504,15 @@ export default function PublicIlseongWolsimPage() {
     const previous = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
     const id = window.location.hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+    if (isReturning && leftAt !== null) window.scrollTo({ top: leftAt, behavior: "instant" });
+    else if (id) document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
     else window.scrollTo({ top: 0, behavior: "instant" });
-    return () => { window.history.scrollRestoration = previous; };
+    return () => {
+      leftAt = window.scrollY;
+      window.history.scrollRestoration = previous;
+    };
+    // 페이지에 들어올 때 한 번만 맞춘다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -556,12 +532,12 @@ export default function PublicIlseongWolsimPage() {
         <Research />
         <ProductSections />
         <Recommendations />
-        <OrderSection />
+        <OrderSection offer={offer} />
         <PurchaseReviews />
         <Questions />
       </div>
       <IlseongFooter />
-      <PurchaseBar />
+      <PurchaseBar offer={offer} />
     </PublicPageFrame>
   );
 }

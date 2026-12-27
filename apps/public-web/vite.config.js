@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSellGuidePages } from "./build/sellGuideHtml.js";
+import { buildIlseongPage, buildSellGuidePages } from "./build/sellGuideHtml.js";
 
 const appRoot = dirname(fileURLToPath(import.meta.url));
 const frontendRepoRoot = resolve(appRoot, "../..");
@@ -61,6 +61,7 @@ export default defineConfig({
       const outputDir = resolve(appRoot, options.dir ?? "dist");
       await writeFile(resolve(outputDir, "sell-page.html"), clientHtml);
       await writeFile(resolve(outputDir, "sell-crawler.html"), crawlerHtml);
+      await writeFile(resolve(outputDir, "ilseong-page.html"), buildIlseongPage(indexHtml));
     },
   }],
   build: {

@@ -131,6 +131,10 @@
       "destination": "/sell-page.html"
     },
     {
+      "source": "/ilseong-wolsim",
+      "destination": "/ilseong-page.html"
+    },
+    {
       "source": "/:path*",
       "destination": "/index.html"
     }

@@ -9,6 +9,8 @@ import B2bCTA from "../components/home/B2bCTA";
 import AutomaticHeroBanner from "../components/home/AutomaticHeroBanner";
 import useAutomaticBookBanners from "../lib/useAutomaticBookBanners";
 import { homeHeroSlides } from "../lib/ilseongHome";
+import { isSalePeriod } from "../lib/ilseongOrder";
+import { useIlseongOffer } from "../lib/useIlseongOffer";
 import ilseongEvent from "../assets/ilseong-wolsim/home-banner-1.webp";
 import ilseongIntro from "../assets/ilseong-wolsim/home-banner-2.webp";
 import ilseongSet from "../assets/ilseong-wolsim/home-banner-3.webp";
@@ -37,7 +39,10 @@ function PublicHomePage() {
     imageMobile: isPromotionUrl(row.mobile_image_url) ? row.mobile_image_url : null,
     imageAlt: row.alt_text, href: isPromotionUrl(row.link_url) ? row.link_url : null,
   }));
-  const heroSlides = homeHeroSlides([...automaticSlides, ...manualSlides], ilseongImages);
+  // 일성월심 배너는 가격과 행사 기간이 그림에 들어 있어, 실제로 팔고 있는 행사 기간에만 보인다.
+  const { offer: ilseongOffer, isLoading: ilseongLoading } = useIlseongOffer();
+  const showIlseong = ilseongOffer?.state === "on_sale" && isSalePeriod();
+  const heroSlides = homeHeroSlides([...automaticSlides, ...manualSlides], showIlseong ? ilseongImages : []);
   const { requireMember, memberGateDialog } = usePublicMemberGate();
   const { favoriteIds, toggleFavorite } = usePublicWishlist();
   // 배너(대치동 현강/교재 보러가기) 클릭 시 스크롤 도착 지점 — 배너 바로 아래 상품 구역.
@@ -95,7 +100,7 @@ function PublicHomePage() {
 
       {/* 화면에 소개 영역을 추가하지 않고 스크린리더용 페이지 제목만 유지한다. */}
       <h1 className="public-visually-hidden">수북 SUBOOK, 수능 교재 구매·위탁판매</h1>
-      <AutomaticHeroBanner onSlideAction={handleHeroAction} slides={heroSlides} isLoading={promotionsLoading || automaticSlidesLoading} />
+      <AutomaticHeroBanner onSlideAction={handleHeroAction} slides={heroSlides} isLoading={promotionsLoading || automaticSlidesLoading || ilseongLoading} />
       {/* 배너 클릭 스크롤 도착 지점. sticky 헤더에 가리지 않도록 scroll-margin-top 확보. */}
       <div id="products" aria-hidden="true" ref={productsRef} style={{ scrollMarginTop: "80px" }} />
       <ThemeQuickLinks />

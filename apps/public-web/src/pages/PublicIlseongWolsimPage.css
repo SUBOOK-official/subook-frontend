@@ -355,16 +355,6 @@
   font-size: 6.83cqw;
 }
 
-.ilseong-dialog {
-  width: min(360px, 100% - 40px);
-  margin: auto;
-  border-radius: 0;
-}
-
-.ilseong-dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
-}
-
 .ilseong-story {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 33cqw;

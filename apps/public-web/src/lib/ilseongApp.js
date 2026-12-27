@@ -1,4 +1,6 @@
 import { isSupabaseConfigured, supabase } from "@shared-supabase/publicSupabaseClient";
+import { ILSEONG_APP_PRODUCT_CODE } from "@shared-domain/ilseongApp";
+import { parseIlseongOffer } from "./ilseongOrder";
 
 // 일성월심 앱 패키지 — 구매자 화면용 조회.
 // 앱 코드는 구매자에게 내려오지 않는다(DB가 상태만 준다). 교재는 구매한 수북 계정으로 앱에 로그인하면 등록된다.
@@ -18,6 +20,30 @@ export async function fetchMyOrderAppAccess(orderId) {
     ? data.app_download_url
     : null;
   return { data: { state: data.state, appDownloadUrl: url }, error: null };
+}
+
+// 전용 페이지에서 파는 패키지의 판매 상태·가격·남은 수량(공개 읽기). 읽지 못하면 던진다.
+export async function fetchIlseongOffer() {
+  if (!isSupabaseConfigured || !supabase) throw new Error("ilseong_offer_unavailable");
+  const { data, error } = await supabase
+    .rpc("get_ilseong_package_offer", { p_app_product_code: ILSEONG_APP_PRODUCT_CODE })
+    .abortSignal(AbortSignal.timeout(10_000));
+  const offer = error ? null : parseIlseongOffer(data);
+  if (!offer) throw new Error("ilseong_offer_unavailable");
+  return offer;
+}
+
+// 전용 페이지(/ilseong-wolsim)에서 파는 상품인지. 상품 상세로 들어온 사람을 전용 페이지로 보낼 때 쓴다.
+export async function isIlseongPagePackage(productId) {
+  const id = Number(productId);
+  if (!isSupabaseConfigured || !supabase || !Number.isInteger(id) || id <= 0) return false;
+  const { data } = await supabase
+    .from("ilseong_app_products")
+    .select("product_id")
+    .eq("product_id", id)
+    .eq("app_product_code", ILSEONG_APP_PRODUCT_CODE)
+    .maybeSingle();
+  return Boolean(data);
 }
 
 // 앱 패키지로 지정된 상품 id 전체(공개 읽기). 광고 이벤트를 일성월심 데이터 세트로도 보낼지

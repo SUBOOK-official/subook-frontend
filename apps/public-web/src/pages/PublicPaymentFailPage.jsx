@@ -6,6 +6,7 @@ import PublicFooter from "../components/PublicFooter";
 import PublicPageFrame from "../components/PublicPageFrame";
 import PublicSiteHeader from "../components/PublicSiteHeader";
 import { trackEvent, trackPaymentFail, trackSelectContent } from "../lib/analytics";
+import { recallIlseongOrder } from "../lib/ilseongOrder";
 import { NICEPAY_READY } from "../lib/nicepay";
 import { PG_OVERRIDE } from "../lib/pgReviewMode";
 import { usePageMeta } from "../lib/usePageMeta";
@@ -34,6 +35,8 @@ function PublicPaymentFailPage() {
   // StrictMode 이중 실행으로 취소가 두 번 호출되는 것 방지 (RPC 자체는 pending 아니면 거부)
   const calledRef = useRef(false);
   const [autoCancelled, setAutoCancelled] = useState(false);
+  // 일성월심은 장바구니를 거치지 않으므로 방금 쓰던 주문서로 돌아간다
+  const [ilseongOrder] = useState(() => recallIlseongOrder());
 
   // GA4 payment_fail — 실패 복귀 1회 (실패 코드 분포 관찰용). orderNumber 없어도 발화.
   const failTrackedRef = useRef(false);
@@ -107,10 +110,10 @@ function PublicPaymentFailPage() {
               {/* GA4 select_content — 실패 후 어디로 복귀하는지(재시도 vs 이탈) */}
               <Link
                 className="order-complete-card__btn order-complete-card__btn--primary"
-                onClick={() => trackSelectContent("payment_fail_cta", "back_to_cart")}
-                to="/cart"
+                onClick={() => trackSelectContent("payment_fail_cta", ilseongOrder ? "back_to_order" : "back_to_cart")}
+                to={ilseongOrder ?? "/cart"}
               >
-                장바구니로 돌아가기
+                {ilseongOrder ? "주문서로 돌아가기" : "장바구니로 돌아가기"}
               </Link>
               <Link
                 className="order-complete-card__btn order-complete-card__btn--secondary"

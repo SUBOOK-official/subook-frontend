@@ -2,10 +2,9 @@ import {
   SELL_GUIDE_META, SELL_GUIDE_HEADING, SELL_GUIDE_LEAD, SELL_GUIDE_STEPS,
   SELL_GUIDE_CONDITIONS, SELL_GUIDE_REJECTED, SELL_GUIDE_FAQS,
 } from "../src/lib/sellGuideContent.js";
+import { ILSEONG_PAGE_META } from "../src/lib/ilseongPageMeta.js";
 import { PICKUP_INTRO_NOTES } from "../src/lib/pickupGuideContent.js";
 import { PICKUP_FEE_POLICY } from "../../../packages/shared-domain/src/settlement.js";
-
-const CANONICAL_URL = `https://subook.kr${SELL_GUIDE_META.canonicalPath}`;
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -13,7 +12,7 @@ function escapeHtml(value) {
 }
 
 function replaceRequired(html, pattern, replacement, name) {
-  if (!pattern.test(html)) throw new Error(`판매 안내 HTML 생성 실패: ${name} 없음`);
+  if (!pattern.test(html)) throw new Error(`안내 HTML 생성 실패: ${name} 없음`);
   return html.replace(pattern, () => replacement);
 }
 
@@ -52,28 +51,48 @@ function renderGuideBody() {
 </main>`;
 }
 
-// 빌드된 SPA의 JS/CSS·소유확인 태그는 보존하고 /sell의 초기 메타와 noscript만 교체한다.
-// 봇용 본문도 같은 공통 원본으로 생성해 안내/정책이 따로 낡지 않게 한다.
-export function buildSellGuidePages(indexHtml) {
-  const title = `${SELL_GUIDE_META.title} | 수북 SUBOOK`;
-  let clientHtml = replaceRequired(indexHtml, /<title>[\s\S]*?<\/title>/i,
+// 빌드된 SPA의 JS/CSS·소유확인 태그는 보존하고 초기 메타와 noscript만 그 페이지의 것으로 바꾼다.
+export function applyPageMeta(indexHtml, { title: pageTitle, description, canonicalPath, image, body }) {
+  const title = `${pageTitle} | 수북 SUBOOK`;
+  const url = `https://subook.kr${canonicalPath}`;
+  let html = replaceRequired(indexHtml, /<title>[\s\S]*?<\/title>/i,
     `<title>${escapeHtml(title)}</title>`, "title");
   for (const [attr, key, value] of [
-    ["name", "description", SELL_GUIDE_META.description],
+    ["name", "description", description],
     ["property", "og:title", title],
-    ["property", "og:description", SELL_GUIDE_META.description],
-    ["property", "og:url", CANONICAL_URL],
+    ["property", "og:description", description],
+    ["property", "og:url", url],
     ["name", "twitter:title", title],
-    ["name", "twitter:description", SELL_GUIDE_META.description],
+    ["name", "twitter:description", description],
+    ...(image ? [
+      ["property", "og:image", `https://subook.kr${image}`],
+      ["property", "og:image:type", "image/jpeg"],
+      ["property", "og:image:alt", title],
+      ["name", "twitter:image", `https://subook.kr${image}`],
+    ] : []),
   ]) {
-    clientHtml = replaceRequired(clientHtml, new RegExp(`<meta\\b[^>]*${attr}="${key}"[^>]*>`, "i"),
+    html = replaceRequired(html, new RegExp(`<meta\\b[^>]*${attr}="${key}"[^>]*>`, "i"),
       `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`, key);
   }
-  clientHtml = replaceRequired(clientHtml, /<link\b[^>]*rel="canonical"[^>]*>/i,
-    `<link rel="canonical" href="${CANONICAL_URL}" />`, "canonical");
-  const body = renderGuideBody();
-  clientHtml = replaceRequired(clientHtml, /<noscript>[\s\S]*?<\/noscript>/i,
+  html = replaceRequired(html, /<link\b[^>]*rel="canonical"[^>]*>/i,
+    `<link rel="canonical" href="${url}" />`, "canonical");
+  return replaceRequired(html, /<noscript>[\s\S]*?<\/noscript>/i,
     `<noscript>${body}</noscript>`, "noscript");
+}
+
+// 일성월심 전용 페이지: 카카오톡·SNS 공유 미리보기와 검색 결과에 이 페이지의 제목·그림이 나오게 한다.
+export function buildIlseongPage(indexHtml) {
+  return applyPageMeta(indexHtml, {
+    ...ILSEONG_PAGE_META,
+    body: `<main><h1>일성월심 2028 수능 스타트 SET</h1><p>${escapeHtml(ILSEONG_PAGE_META.description)}</p>
+<p>학습지 32권, 영어 VOCA 1권, 학습 굿즈 10종, 학습지 PDF와 수북 앱</p></main>`,
+  });
+}
+
+// 봇용 본문도 같은 공통 원본으로 생성해 안내/정책이 따로 낡지 않게 한다.
+export function buildSellGuidePages(indexHtml) {
+  const body = renderGuideBody();
+  const clientHtml = applyPageMeta(indexHtml, { ...SELL_GUIDE_META, body });
 
   // 검색용 정적 문서에는 SPA/분석 스크립트를 실행하지 않는다.
   const crawlerHead = clientHtml.match(/<head>[\s\S]*?<\/head>/i)?.[0]

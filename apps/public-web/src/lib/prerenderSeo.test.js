@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import homeHandler from "../../api/prerender-home.js";
-import { buildSellGuidePages } from "../../build/sellGuideHtml.js";
+import { buildIlseongPage, buildSellGuidePages } from "../../build/sellGuideHtml.js";
 import { SELL_GUIDE_META, SELL_GUIDE_FAQS } from "./sellGuideContent.js";
 
 const indexHtml = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
@@ -115,6 +115,21 @@ test("판매 안내의 비용·조건·FAQ를 검색 문서에 보존하고 삭�
 
 test("초기 템플릿에 필수 메타가 없어지면 잘못된 문서를 배포하지 않고 빌드를 중단한다", () => {
   assert.throws(() => buildSellGuidePages(indexHtml.replace(/<link rel="canonical"[^>]*>/, "")), /canonical 없음/);
+});
+
+test("일성월심 전용 페이지를 공유하면 이 페이지의 제목·주소·그림이 나온다", () => {
+  const html = buildIlseongPage(indexHtml);
+  assert.match(html, /<title>일성월심 \| 2028 수능 스타트 패키지 \| 수북 SUBOOK<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/subook.kr\/ilseong-wolsim"/);
+  const image = html.match(/<meta property="og:image" content="https:\/\/subook.kr(\/[^"]+)"/)[1];
+  assert.ok(readFileSync(new URL(`../../public${image}`, import.meta.url)).length > 0);
+  assert.ok(html.includes(`<meta name="twitter:image" content="https://subook.kr${image}"`));
+  assert.match(html, /<div id="root"><\/div>/);
+  assert.doesNotMatch(html, /noindex/);
+  const { rewrites } = JSON.parse(readFileSync(new URL("../../vercel.deploy.json", import.meta.url), "utf8"));
+  const index = rewrites.findIndex((rule) => rule.source === "/ilseong-wolsim");
+  assert.equal(rewrites[index].destination, "/ilseong-page.html");
+  assert.ok(index < rewrites.findIndex((rule) => rule.source === "/:path*"));
 });
 
 test("판매 안내 rewrite는 검색로봇·방문자 문서를 SPA fallback보다 먼저 선택한다", () => {
