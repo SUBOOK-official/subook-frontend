@@ -52,6 +52,7 @@ export default function AdminReturnRefundDialog({ order, onClose, onCompleted, o
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [paymentDetails, setPaymentDetails] = useState({});
+  const [ilseongItemIds, setIlseongItemIds] = useState([]);
   const [ids, setIds] = useState([]);
   const [deliveryRoute, setDeliveryRoute] = useState("");
   const [notSentReason, setNotSentReason] = useState("");
@@ -100,12 +101,18 @@ export default function AdminReturnRefundDialog({ order, onClose, onCompleted, o
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [{ data, error: loadError }, payment] = await Promise.all([
+      const [{ data, error: loadError }, payment, itemProducts, ilseongProducts] = await Promise.all([
         supabase.rpc("admin_get_order_returns", { p_order_id: order.id }).abortSignal(AbortSignal.timeout(15000)),
         supabase.from("orders").select("pg_provider,total_amount,subtotal,shipping_fee,discount_amount,coupon_discount_amount,points_used,refunded_amount").eq("id", order.id).single().abortSignal(AbortSignal.timeout(15000)),
+        supabase.from("order_items").select("id, product_id").eq("order_id", order.id).abortSignal(AbortSignal.timeout(15000)),
+        supabase.from("ilseong_app_products").select("product_id").abortSignal(AbortSignal.timeout(15000)),
       ]);
       if (loadError) throw loadError;
       if (payment.error) throw payment.error;
+      if (itemProducts.error) throw itemProducts.error;
+      if (ilseongProducts.error) throw ilseongProducts.error;
+      const ilseongIds = new Set(ilseongProducts.data.map(row => row.product_id));
+      setIlseongItemIds(itemProducts.data.filter(item => ilseongIds.has(item.product_id)).map(item => item.id));
       setPgProvider(payment.data.pg_provider);
       setPaymentDetails(payment.data);
       setCases(Array.isArray(data) ? data : []); setLoadFailed(false);
@@ -144,14 +151,14 @@ export default function AdminReturnRefundDialog({ order, onClose, onCompleted, o
     await onChanged?.();
   };
   const preview = getReturnRefundPreview(currentOrder, active ? active.items.map(i => i.id) : ids,
-    active?.reason_code ?? reasonCode, active?.requires_return);
+    active?.reason_code ?? reasonCode, active?.requires_return, ilseongItemIds);
   const suggestedAmount = getUndiscountedRefundSuggestion(currentOrder, ids);
   const manualRequired = manual || !preview.automatic;
   const amountNum = Number(amount);
   const deductionNum = Number(deduction);
   const manualValid = !manualRequired || (amount.trim() !== "" && deduction.trim() !== ""
     && Number.isInteger(amountNum) && amountNum > 0 && Number.isInteger(deductionNum)
-    && deductionNum >= 0 && deductionNum <= 6000 && amountNum + deductionNum <= preview.remaining && amountNote.trim().length >= 5);
+    && deductionNum >= 0 && deductionNum <= preview.maxDeduction && amountNum + deductionNum <= preview.remaining && amountNote.trim().length >= 5);
   const noReturnManualValid = preview.automatic || (amount.trim() !== "" && Number.isInteger(amountNum)
     && amountNum > 0 && amountNum <= preview.remaining && amountNote.trim().length >= 5);
   const noReturnRefundAmount = preview.automatic ? preview.amount : (noReturnManualValid ? amountNum : null);
@@ -373,7 +380,8 @@ export default function AdminReturnRefundDialog({ order, onClose, onCompleted, o
                   <div className="space-y-3 rounded-lg bg-amber-50 p-3">
                     <p className="text-sm">쿠폰·포인트 할인, 이전 환불과 배송비 차감 내역을 확인해주세요. 현금 환불액에 포인트를 더하지 않습니다.</p>
                     <label className="block text-sm">최종 환불액 (원)<input className="input-base mt-1" type="number" min="1" step="1" value={amount} onChange={e => setAmount(e.target.value)} /></label>
-                    <label className="block text-sm">이번 배송비 차감액 (0~6,000원)<input className="input-base mt-1" type="number" min="0" max="6000" step="1" value={deduction} onChange={e => setDeduction(e.target.value)} /></label>
+                    {preview.ilseongSets > 0 ? <p className="text-sm">일성월심 패키지의 단순 변심 반품은 박스당 왕복 8,000원을 차감합니다.</p> : null}
+                    <label className="block text-sm">이번 배송비 차감액 (0~{formatCurrency(preview.maxDeduction)})<input className="input-base mt-1" type="number" min="0" max={preview.maxDeduction} step="1" value={deduction} onChange={e => setDeduction(e.target.value)} /></label>
                     <label className="block text-sm">계산·조정 근거<textarea className="input-base mt-1" value={amountNote} onChange={e => setAmountNote(e.target.value)} maxLength={1000} /></label>
                   </div>
                 ) : (

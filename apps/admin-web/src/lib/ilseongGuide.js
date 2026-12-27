@@ -3,6 +3,7 @@
 // 학습지 하나는 네 단계를 차례로 밟는다: 구성 → 교재 PDF → 판매 상품 → 판매 시작.
 // 어디까지 왔는지는 따로 적어 두지 않고, 있는 것(교재·올린 쪽·수북 상품·공개 여부)을 보고 그때그때 정한다.
 
+import { formatDateTime } from "./ilseongFormat.js";
 import { ilseongPath } from "./ilseongPaths.js";
 import { storeProductsOf } from "./ilseongProducts.js";
 
@@ -52,6 +53,7 @@ export function pageCounts(subjects) {
  *   done: { structure: boolean, pages: boolean, store: boolean, sell: boolean },
  *   current: string|null,     지금 할 단계의 key. 다 끝났으면 null
  *   selling: boolean,         사이트에서 팔고 있다
+ *   opensAt: string|null,     판매를 예약한 시각(가장 이른 것)
  *   unknownStore: boolean,    수북 상품을 아직 읽지 못했다
  * }}
  */
@@ -61,6 +63,7 @@ export function seriesProgress(series, storeProducts) {
   const unknownStore = storeProducts === null || storeProducts === undefined;
   const store = unknownStore ? [] : storeProductsOf(storeProducts, series?.product?.code);
   const selling = store.some((item) => item.is_listed);
+  const opensAt = store.filter((item) => !item.is_listed && item.sale_opens_at).map((item) => item.sale_opens_at).sort()[0] ?? null;
   const done = {
     structure: pages.total > 0,
     pages: pages.total > 0 && pages.ready === pages.total,
@@ -75,7 +78,7 @@ export function seriesProgress(series, storeProducts) {
   else if (!done.store) current = "store";
   else if (!done.sell) current = "sell";
   else if (!done.pages) current = "pages";
-  return { counts: { subjects: subjects.length, ...pages }, store, done, current, selling, unknownStore };
+  return { counts: { subjects: subjects.length, ...pages }, store, done, current, selling, opensAt, unknownStore };
 }
 
 /** 학습지 목록·홈에 보이는 한 줄: 지금 상태와 색. */
@@ -86,6 +89,7 @@ export function seriesStatus(progress) {
       ? { tone: "orange", label: "판매 중", note: `교재 ${waiting}권이 아직 앱에서 안 보여요` }
       : { tone: "green", label: "판매 중", note: "할 일이 없어요" };
   }
+  if (progress.opensAt) return { tone: "blue", label: "판매 예약", note: `${formatDateTime(progress.opensAt)}에 판매를 시작해요` };
   if (!progress.current) return { tone: "grey", label: "확인 중", note: "" };
   const step = STEPS.find((entry) => entry.key === progress.current);
   return { tone: "blue", label: "준비 중", note: `다음 할 일: ${stepNumber(step.key)}단계 ${step.title}` };

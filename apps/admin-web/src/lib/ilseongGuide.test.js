@@ -53,6 +53,10 @@ test("목록의 상태 한 줄", () => {
   assert.deepEqual(seriesStatus(seriesProgress(series([noPdf]), [])), { tone: "blue", label: "준비 중", note: "다음 할 일: 2단계 교재 PDF 올리기" });
   const listed = [{ product_id: 7, app_product_code: "SET", is_listed: true }];
   assert.equal(seriesStatus(seriesProgress(series([ready, noPdf, noRanges]), listed)).note, "교재 2권이 아직 앱에서 안 보여요");
+  const scheduled = seriesProgress(series([ready]), listed.map((item) => ({ ...item, is_listed: false, sale_opens_at: "2026-12-28T01:00:00+00:00" })));
+  assert.equal(scheduled.selling, false);
+  assert.equal(seriesStatus(scheduled).label, "판매 예약");
+  assert.match(seriesStatus(scheduled).note, /28.*10:00에 판매를 시작해요/);
   assert.deepEqual(seriesStatus(seriesProgress(series([ready]), listed)), { tone: "green", label: "판매 중", note: "할 일이 없어요" });
 });
 

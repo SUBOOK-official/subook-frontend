@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useIlseongData, useIlseongSales } from "../../lib/ilseongAdmin";
+import { formatDateTime } from "../../lib/ilseongFormat";
 import { STEPS, seriesProgress, seriesStatus, stepNumber } from "../../lib/ilseongGuide";
 import { ChevronLeftIcon } from "../icons";
 import { ilseongAdmin } from "../../lib/ilseongAdmin";
@@ -161,7 +162,9 @@ function SeriesDetail({ series, catalog, sales }) {
       ? "판매 상품을 만들면 할 수 있어요."
       : done.sell
         ? "수북 사이트에서 팔고 있어요. 산 사람이 앱에 로그인하면 교재가 등록돼요."
-        : "아직 사이트에 보이지 않아요.",
+        : progress.opensAt
+          ? `${formatDateTime(progress.opensAt)}에 판매를 시작해요.`
+          : "아직 사이트에 보이지 않아요.",
   };
 
   return (

@@ -72,10 +72,11 @@ export default function IlseongOrders() {
   };
 
   const orderAction = async (action, done) => {
-    const result = await run({ action, orderId: detail.order.id }, done);
+    const result = await run({ action, orderId: detail.order.id });
     if (!result) return;
     if (result.order) setDetail(result);
     if (result.notified === false) setError(new Error("안내 알림톡을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요."));
+    else toast(done);
     void sales.reload();
   };
 

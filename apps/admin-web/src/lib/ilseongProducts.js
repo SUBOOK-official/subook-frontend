@@ -39,5 +39,29 @@ export function storeProductProblem(form) {
   const quantity = Number(form.quantity);
   if (!quantity) return "재고가 몇 세트인지 넣어 주세요.";
   if (quantity > 5000) return "재고는 한 번에 5000세트까지 만들 수 있어요.";
+  if (form.extraOn) {
+    const label = String(form.extraLabel || "").trim();
+    if (!label) return "추가 구성의 이름을 넣어 주세요.";
+    if (label.includes(",")) return "추가 구성의 이름에는 쉼표를 넣을 수 없어요.";
+    if (!Number(form.extraPrice)) return "추가 구성의 금액을 넣어 주세요.";
+    const extraQuantity = Number(form.extraQuantity);
+    if (!extraQuantity) return "추가 구성까지 든 세트가 몇 세트인지 넣어 주세요.";
+    if (extraQuantity > 5000) return "재고는 한 번에 5000세트까지 만들 수 있어요.";
+  }
   return null;
+}
+
+/** 구성(옵션)별 재고를 상품 하나의 가격·재고로 묶는다. 가격은 기본 구성의 것이다. */
+export function storeStockOf(entry) {
+  const options = entry?.options ?? [];
+  const base = options.find((option) => option.label === "") ?? options[0];
+  const sum = (key) => options.reduce((total, option) => total + Number(option[key] || 0), 0);
+  return {
+    price: base?.price ?? null,
+    originalPrice: base?.original_price ?? null,
+    cover: entry?.cover || null,
+    onSale: sum("on_sale"),
+    visible: sum("visible"),
+    options,
+  };
 }

@@ -64,6 +64,48 @@ test("클라이언트: 오류 코드와 재시도 여부를 나눈다", async ()
   await assert.rejects(make(respond(200, {})).getOrder("주문/1"), (err) => err.code === "INVALID_REF");
 });
 
+test("클라이언트: 머리만 오고 본문이 멈춰도 시간 제한에 걸린다", async () => {
+  const fetchImpl = async (_url, { signal }) => ({
+    ok: true,
+    status: 200,
+    text: () => new Promise((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })));
+    }),
+  });
+  const client = createIlseongClient({ baseUrl: "http://x.test", secret: SECRET, fetchImpl, timeoutMs: 20 });
+  await assert.rejects(client.getOrder("A1"), (err) => err.code === "TIMEOUT" && err.retryable === true);
+});
+
+test("크론: 다시 보내도 같은 오류에는 [확인 필요]를 붙여 첫 실패에 알리게 한다", async () => {
+  const finish = async (error) => {
+    const errors = [];
+    let claimed = false;
+    const service = {
+      rpc: async (name, args) => {
+        if (name === "ilseong_app_claim_job") {
+          if (claimed) return { data: null, error: null };
+          claimed = true;
+          return { data: { id: 1, order_id: 7 }, error: null };
+        }
+        if (name === "ilseong_app_order_context") {
+          return { data: { order: { id: 7, order_number: "ORD-1", payment_status: "paid", user_id: null }, lines: [{ line_ref: "1-1", status: "pending", app_product_code: "X" }] }, error: null };
+        }
+        if (name === "ilseong_app_finish_job") errors.push(args.p_error);
+        return { data: null, error: null };
+      },
+    };
+    await runQueue({
+      service,
+      config: { configured: true, baseUrl: "http://x.test", secret: SECRET },
+      notify: async () => ({ ok: true }),
+      clientFactory: () => ({ issueCodes: async () => { throw error; } }),
+    });
+    return errors[0];
+  };
+  assert.equal(await finish(new IlseongApiError("상품 코드 없음", { status: 404, code: "PRODUCT_NOT_FOUND", retryable: false })), "[확인 필요] 상품 코드 없음");
+  assert.equal(await finish(new IlseongApiError("연결 실패")), "연결 실패");
+});
+
 test("설정: 두 환경 변수가 모두 있어야 켜진다", () => {
   assert.equal(getIlseongConfig({}).configured, false);
   assert.equal(getIlseongConfig({ ILSEONG_API_BASE_URL: "https://api.test" }).configured, false);

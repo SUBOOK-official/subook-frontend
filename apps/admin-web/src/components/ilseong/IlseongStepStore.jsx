@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import AdminDialog from "../AdminDialog";
 import { BusyText } from "../Loading";
 import { COVER_BUCKET, uploadImageToBucket, validateImageFile } from "../../lib/adminImageUpload";
-import { formatCount } from "../../lib/ilseongFormat";
+import { fromKstInput, toKstInput } from "../../lib/adminDateTime";
+import { formatCount, formatDateTime } from "../../lib/ilseongFormat";
 import { sellBlockers } from "../../lib/ilseongGuide";
 import { finalPrice, storeProductProblem } from "../../lib/ilseongProducts";
 import {
+  addStoreStock,
+  cancelSchedule,
   createStoreProduct,
   deleteTaxRule,
   findStoreProduct,
@@ -15,6 +18,7 @@ import {
   readStoreStock,
   readTaxRules,
   saveTaxRule,
+  scheduleSelling,
   startSelling,
   stopSelling,
   unlinkStoreProduct,
@@ -31,6 +35,9 @@ import { Badge, ErrorNote, FIELD_CLASS, Field, SMALL_BUTTON, WarnNote, useIlseon
 const onlyDigits = (text, max = 9) => text.replace(/\D/g, "").slice(0, max);
 const won = (value) => (value === null || value === undefined ? "—" : `${formatCount(value)}원`);
 
+// 재고를 더하면 이 신호로 3·4단계가 함께 다시 읽는다
+const STOCK_CHANGED = "subook:ilseong-stock-changed";
+
 /** 이 학습지에 이어진 수북 상품들의 가격·표지·재고. { [상품 번호]: 재고 정보 } */
 function useStoreStock(store) {
   const ids = store.map((item) => item.product_id).join(",");
@@ -38,14 +45,15 @@ function useStoreStock(store) {
   const load = useCallback(async () => {
     if (!ids) return;
     try {
-      const entries = await Promise.all(ids.split(",").map(async (id) => [id, await readStoreStock(Number(id))]));
-      setState({ ids, stock: Object.fromEntries(entries), error: null });
+      setState({ ids, stock: await readStoreStock(ids.split(",").map(Number)), error: null });
     } catch (error) {
       setState((prev) => ({ ...prev, ids, error }));
     }
   }, [ids]);
   useEffect(() => {
     void load();
+    window.addEventListener(STOCK_CHANGED, load);
+    return () => window.removeEventListener(STOCK_CHANGED, load);
   }, [load]);
   return { stock: state.ids === ids ? state.stock : {}, error: state.error, reload: load };
 }
@@ -97,9 +105,21 @@ function ProductLine({ item, stock, tax = null }) {
             ? <>판매가 {won(stock.price)}{stock.originalPrice && stock.originalPrice !== stock.price ? <span className="text-slate-400"> (정가 {won(stock.originalPrice)})</span> : null} · 재고 {formatCount(stock.onSale)}세트</>
             : "가격과 재고를 확인하는 중이에요."}
         </p>
+        {stock?.options.length > 1 ? <OptionLines options={stock.options} /> : null}
         {tax}
       </div>
     </div>
+  );
+}
+
+/** 구성(옵션)마다의 가격과 재고. */
+function OptionLines({ options }) {
+  return (
+    <ul className="mt-1 space-y-0.5 text-[13px] tabular-nums text-slate-500">
+      {options.map((option) => (
+        <li key={option.label}>{option.label || "기본 구성"} · {won(option.price)} · {formatCount(option.on_sale)}세트</li>
+      ))}
+    </ul>
   );
 }
 
@@ -112,6 +132,7 @@ export function StoreStep({ series, progress, onChanged }) {
   const { rules, loaded: rulesLoaded, error: rulesError } = useTaxRules(progress.store);
   const [linking, setLinking] = useState(false);
   const [taxEditing, setTaxEditing] = useState(null);
+  const [stockAdding, setStockAdding] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -184,6 +205,7 @@ export function StoreStep({ series, progress, onChanged }) {
               <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={!rulesLoaded} onClick={() => setTaxEditing(item)} type="button">
                 {rules[item.product_id] ? "과세·면세 원가 고치기" : "과세·면세 원가 넣기"}
               </button>
+              <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={!stock[item.product_id]?.options.length} onClick={() => setStockAdding(item)} type="button">재고 더하기</button>
               <Link className={`btn-secondary ${SMALL_BUTTON}`} to={`/admin/products?product=${item.product_id}`}>가격·표지·재고 고치기</Link>
               <button className={`btn-danger-weak ${SMALL_BUTTON}`} disabled={busy} onClick={() => void unlink(item)} type="button">학습지에서 떼기</button>
             </span>
@@ -203,16 +225,88 @@ export function StoreStep({ series, progress, onChanged }) {
             setTaxEditing(null);
             window.dispatchEvent(new Event(TAX_RULES_CHANGED));
           }}
+          options={stock[taxEditing.product_id]?.options ?? []}
           price={stock[taxEditing.product_id]?.price ?? null}
           rule={rules[taxEditing.product_id] ?? null}
+        />
+      ) : null}
+      {stockAdding ? (
+        <StockDialog
+          item={stockAdding}
+          onClose={() => setStockAdding(null)}
+          onSaved={() => {
+            setStockAdding(null);
+            window.dispatchEvent(new Event(STOCK_CHANGED));
+          }}
+          options={stock[stockAdding.product_id].options}
         />
       ) : null}
     </div>
   );
 }
 
+/** 이미 있는 구성에 재고를 더하는 창. 가격·표지는 그 구성의 것을 그대로 쓴다. */
+function StockDialog({ item, options, onClose, onSaved }) {
+  const { toast } = useIlseongFeedback();
+  const formId = useId();
+  const [label, setLabel] = useState(options[0].label);
+  const [quantity, setQuantity] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const problem = Number(quantity) > 5000 ? "재고는 한 번에 5000세트까지 더할 수 있어요." : null;
+
+  const save = async (event) => {
+    event.preventDefault();
+    if (busy || !Number(quantity) || problem) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await addStoreStock({ productId: item.product_id, option: label, quantity });
+      toast(`재고 ${formatCount(quantity)}세트를 더했어요`);
+      onSaved();
+    } catch (requestError) {
+      setError(requestError);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AdminDialog
+      busy={busy}
+      footer={
+        <div className="flex justify-end gap-2">
+          <button className="btn-secondary !px-4 !py-2" disabled={busy} onClick={onClose} type="button">닫기</button>
+          <button className="btn-primary !w-auto !px-5 !py-2" disabled={busy || !Number(quantity) || Boolean(problem)} form={formId} type="submit">
+            {busy ? <BusyText>더하는 중</BusyText> : "재고 더하기"}
+          </button>
+        </div>
+      }
+      onClose={onClose}
+      open
+      size="md"
+      title="재고 더하기"
+    >
+      <form className="space-y-4 px-6 py-5" id={formId} onSubmit={save}>
+        <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+        {options.length > 1 ? (
+          <Field label="어느 구성?">
+            <select className={FIELD_CLASS} onChange={(event) => setLabel(event.target.value)} value={label}>
+              {options.map((option) => <option key={option.label} value={option.label}>{option.label || "기본 구성"} (지금 {formatCount(option.on_sale)}세트)</option>)}
+            </select>
+          </Field>
+        ) : null}
+        <Field className="max-w-[14rem]" label="더할 세트 수">
+          <input autoFocus className={`${FIELD_CLASS} tabular-nums`} inputMode="numeric" onChange={(event) => { setError(null); setQuantity(onlyDigits(event.target.value, 4)); }} placeholder="예: 50" value={quantity} />
+        </Field>
+        {problem ? <WarnNote>{problem}</WarnNote> : null}
+        <ErrorNote error={error} />
+      </form>
+    </AdminDialog>
+  );
+}
+
 /** 세트의 굿즈(과세)·교재(면세) 원가를 넣는 창. 이 원가의 비율로 결제액이 면세·과세로 나뉜다. */
-function TaxRuleDialog({ item, price, rule, onClose, onSaved }) {
+function TaxRuleDialog({ item, price, options, rule, onClose, onSaved }) {
   const { confirm, toast } = useIlseongFeedback();
   const formId = useId();
   const [form, setForm] = useState({
@@ -237,7 +331,7 @@ function TaxRuleDialog({ item, price, rule, onClose, onSaved }) {
     setBusy(true);
     setError(null);
     try {
-      await saveTaxRule({ productId: item.product_id, ...form });
+      await saveTaxRule({ productId: item.product_id, options, ...form });
       toast("과세·면세 원가를 저장했어요");
       onSaved();
     } catch (requestError) {
@@ -257,7 +351,7 @@ function TaxRuleDialog({ item, price, rule, onClose, onSaved }) {
     setBusy(true);
     setError(null);
     try {
-      await deleteTaxRule(item.product_id);
+      await deleteTaxRule(item.product_id, options);
       toast("과세·면세 원가를 지웠어요");
       onSaved();
     } catch (requestError) {
@@ -301,6 +395,7 @@ function TaxRuleDialog({ item, price, rule, onClose, onSaved }) {
         <Field label="판매가에 든 면세 옵션 값(원) — 없으면 비워 두세요">
           <input className={`${FIELD_CLASS} max-w-[14rem] tabular-nums`} inputMode="numeric" onChange={(event) => set("taxFreeExtra")(onlyDigits(event.target.value))} placeholder="예: 15000" value={form.taxFreeExtra} />
         </Field>
+        {options.length > 1 ? <p className="text-[13px] leading-relaxed text-slate-500">{options.filter((option) => option.label).map((option) => option.label).join(", ")}: 기본 구성보다 비싼 만큼은 전부 면세(교재)로 함께 저장돼요.</p> : null}
         <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm tabular-nums text-slate-700">
           {price === null
             ? "판매가를 확인하는 중이에요."
@@ -327,6 +422,12 @@ function StoreProductForm({ series, onCreated }) {
     discountType: "none",
     discountValue: "",
     quantity: "",
+    extraOn: false,
+    extraLabel: "",
+    extraPrice: "",
+    extraQuantity: "",
+    taxableCost: "",
+    taxFreeCost: "",
   });
   const [cover, setCover] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -337,8 +438,11 @@ function StoreProductForm({ series, onCreated }) {
     setError(null);
     setForm((prev) => ({ ...prev, [key]: value }));
   };
-  const problem = storeProductProblem(form) ?? (cover ? null : "표지 이미지를 넣어 주세요. 표지가 있어야 사이트에 보여요.");
   const price = finalPrice(form);
+  const problem = storeProductProblem(form)
+    ?? taxRuleProblem(form, price)
+    ?? (cover ? null : "표지 이미지를 넣어 주세요. 표지가 있어야 사이트에 보여요.");
+  const split = taxSplitOf({ price, ...form });
 
   const pickCover = async (event) => {
     const file = event.target.files?.[0];
@@ -362,7 +466,7 @@ function StoreProductForm({ series, onCreated }) {
     setSaving(true);
     setError(null);
     try {
-      await createStoreProduct({ appProductCode: series.product.code, form, coverUrl: cover });
+      await createStoreProduct({ appProductCode: series.product.code, form, coverUrl: cover, tax: form });
       toast("판매 상품을 만들었어요");
       onCreated();
     } catch (requestError) {
@@ -406,6 +510,46 @@ function StoreProductForm({ series, onCreated }) {
       <Field className="max-w-[14rem]" label="재고 몇 세트?">
         <input className={`${FIELD_CLASS} tabular-nums`} inputMode="numeric" onChange={(event) => set("quantity")(onlyDigits(event.target.value, 4))} placeholder="예: 300" value={form.quantity} />
       </Field>
+
+      <div className="space-y-3">
+        <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <input checked={form.extraOn} onChange={(event) => set("extraOn")(event.target.checked)} type="checkbox" />
+          교재를 더한 구성도 함께 팔기
+        </label>
+        {form.extraOn ? (
+          <>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="구성 이름">
+                <input className={FIELD_CLASS} maxLength={60} onChange={(event) => set("extraLabel")(event.target.value)} placeholder="예: 도착편 워크북 포함" value={form.extraLabel} />
+              </Field>
+              <Field label="더 받는 금액(원)">
+                <input className={`${FIELD_CLASS} tabular-nums`} inputMode="numeric" onChange={(event) => set("extraPrice")(onlyDigits(event.target.value))} placeholder="예: 15000" value={form.extraPrice} />
+              </Field>
+              <Field label="이 구성은 몇 세트?">
+                <input className={`${FIELD_CLASS} tabular-nums`} inputMode="numeric" onChange={(event) => set("extraQuantity")(onlyDigits(event.target.value, 4))} placeholder="예: 100" value={form.extraQuantity} />
+              </Field>
+            </div>
+            <p className="text-[13px] leading-relaxed text-slate-500">
+              이 구성의 재고는 위의 재고와 따로 세요.{price !== null && Number(form.extraPrice) ? ` 판매가는 ${won(price + Number(form.extraPrice))}이에요.` : ""}
+            </p>
+          </>
+        ) : null}
+      </div>
+
+      <div className="space-y-2">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="굿즈 원가 합계(원, 부가세 빼고)">
+            <input className={`${FIELD_CLASS} tabular-nums`} inputMode="decimal" onChange={(event) => set("taxableCost")(onlyCost(event.target.value))} placeholder="예: 17498" value={form.taxableCost} />
+          </Field>
+          <Field label="교재 원가 합계(원)">
+            <input className={`${FIELD_CLASS} tabular-nums`} inputMode="decimal" onChange={(event) => set("taxFreeCost")(onlyCost(event.target.value))} placeholder="예: 57657.6" value={form.taxFreeCost} />
+          </Field>
+        </div>
+        <p className="text-[13px] leading-relaxed text-slate-500">
+          한 세트의 원가예요. 이 비율로 결제액이 과세와 면세로 나뉘어 카드사와 세금 신고에 쓰여요.
+          {split ? <span className="block tabular-nums text-slate-700">판매가 {won(price)} → <TaxSplitText split={split} /></span> : null}
+        </p>
+      </div>
 
       <div className="space-y-2">
         <p className="text-sm font-semibold text-slate-600">표지 이미지</p>
@@ -565,6 +709,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
   const { stock, error: stockError, reload: reloadStock } = useStoreStock(progress.store);
   const { rules, loaded: rulesLoaded, error: rulesError } = useTaxRules(progress.store);
   const [guide, setGuide] = useState(null);
+  const [opensInput, setOpensInput] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -583,8 +728,15 @@ export function SellStep({ series, progress, sales, onChanged }) {
   const hidden = progress.store.filter((item) => !item.is_listed);
   const listed = progress.store.filter((item) => item.is_listed);
   const main = progress.store[0];
-  const mainStock = main ? stock[main.product_id] : null;
-  const blockers = sellBlockers({ sales, stock: mainStock });
+  const stocks = progress.store.map((item) => ({ item, stock: stock[item.product_id] ?? null }));
+  const stockLoaded = stocks.length > 0 && stocks.every((entry) => entry.stock);
+  const lacking = stocks.find((entry) => entry.stock && (!entry.stock.cover || entry.stock.onSale === 0))?.item ?? main;
+  const blockers = sellBlockers({
+    sales,
+    stock: stockLoaded
+      ? { cover: stocks.every((entry) => entry.stock.cover), onSale: Math.min(...stocks.map((entry) => entry.stock.onSale)) }
+      : null,
+  });
   if (!salesEnabled && GUIDE_STATUS_TEXT[guide]) {
     blockers.push({ key: "guide-status", dev: true, text: `구매한 사람에게 보낼 안내 알림톡을 ${GUIDE_STATUS_TEXT[guide]}.` });
   }
@@ -592,9 +744,13 @@ export function SellStep({ series, progress, sales, onChanged }) {
   const waiting = counts.total - counts.ready;
   // 과세·면세 원가를 넣지 않은 상품은 결제액 전부가 면세로 처리된다 — 굿즈가 든 세트가 그렇게 팔리지 않게, 원가를 넣어야 시작할 수 있다
   const mainRule = main ? rules[main.product_id] : null;
-  const mainSplit = mainRule && mainStock ? taxSplitOf({ price: mainStock.price, ...mainRule }) : null;
+  const mainPrice = main ? stock[main.product_id]?.price : null;
+  const mainSplit = mainRule && mainPrice ? taxSplitOf({ price: mainPrice, ...mainRule }) : null;
   const noTaxRule = progress.store.filter((item) => rulesLoaded && !rules[item.product_id]);
   const taxReady = rulesLoaded && !hidden.some((item) => !rules[item.product_id]);
+
+  const canStart = blockers.length === 0 && Boolean(sales) && stockLoaded && taxReady;
+  const hiddenIds = hidden.map((item) => item.product_id);
 
   const run = async (work, done) => {
     if (busy) return;
@@ -603,6 +759,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
     try {
       await work();
       await Promise.all([onChanged(), reloadStock()]);
+      setOpensInput(null);
       toast(done);
     } catch (requestError) {
       setError(requestError);
@@ -618,7 +775,34 @@ export function SellStep({ series, progress, sales, onChanged }) {
         `수북 사이트에 바로 보이고 살 수 있게 돼요. 결제가 확인되면 산 사람의 앱에 교재가 등록되고 안내 알림톡이 나가요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}`,
       confirm: "판매 시작",
     });
-    if (ok) await run(() => startSelling({ productIds: hidden.map((item) => item.product_id), salesEnabled }), "판매를 시작했어요");
+    if (ok) await run(() => startSelling({ productIds: hiddenIds, salesEnabled }), "판매를 시작했어요");
+  };
+
+  const schedule = async (event) => {
+    event.preventDefault();
+    let opensAt;
+    try {
+      opensAt = fromKstInput(opensInput);
+    } catch (inputError) {
+      setError(inputError);
+      return;
+    }
+    if (!opensAt || Date.parse(opensAt) <= Date.now()) {
+      setError(new Error("지금보다 뒤의 시각을 골라 주세요."));
+      return;
+    }
+    const ok = await confirm({
+      title: `${formatDateTime(opensAt)}에 판매를 시작할까요?`,
+      message:
+        `그 시각이 되면 수북 사이트에 저절로 보이고 살 수 있게 돼요. 그전에는 관리자 계정으로만 전용 페이지에서 시험 구매할 수 있어요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}`,
+      confirm: "판매 예약",
+    });
+    if (ok) await run(() => scheduleSelling({ productIds: hiddenIds, opensAt, salesEnabled }), "판매를 예약했어요");
+  };
+
+  const unschedule = async () => {
+    const ok = await confirm({ title: "판매 예약을 풀까요?", message: "정한 시각이 되어도 판매가 시작되지 않아요.", confirm: "예약 풀기", danger: true });
+    if (ok) await run(() => cancelSchedule({ productIds: hiddenIds }), "예약을 풀었어요");
   };
 
   const stop = async () => {
@@ -632,7 +816,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
   };
 
   // 사이트에 보이게 했는데 표지·재고가 모자라 실제로는 한 세트도 보이지 않는 경우
-  const invisible = selling && mainStock && mainStock.visible === 0;
+  const invisible = stocks.find((entry) => entry.item.is_listed && entry.stock?.visible === 0)?.item ?? null;
 
   return (
     <div className="space-y-4">
@@ -645,13 +829,14 @@ export function SellStep({ series, progress, sales, onChanged }) {
               ? `교재 ${counts.total}권 가운데 ${counts.ready}권을 앱에서 볼 수 있어요. 나머지 ${waiting}권은 팔면서 올려도 돼요(그동안 '준비 중'으로 보여요).`
               : `교재 ${counts.total}권을 모두 앱에서 볼 수 있어요.`}
         </CheckLine>
-        {main ? (
-          <CheckLine ok={Boolean(mainStock?.cover) && mainStock.onSale > 0}>
-            {mainStock
-              ? <>판매 상품 <strong className="font-semibold">{main.title}</strong> · {won(mainStock.price)} · 재고 {formatCount(mainStock.onSale)}세트{mainStock.cover ? "" : " · 표지 없음"}</>
+        {stocks.map(({ item, stock: itemStock }) => (
+          <CheckLine key={item.product_id} ok={Boolean(itemStock?.cover) && itemStock.onSale > 0}>
+            {itemStock
+              ? <>판매 상품 <strong className="font-semibold">{item.title}</strong> · {won(itemStock.price)} · 재고 {formatCount(itemStock.onSale)}세트{itemStock.cover ? "" : " · 표지 없음"}</>
               : "판매 상품의 가격과 재고를 확인하는 중이에요."}
+            {itemStock?.options.length > 1 ? <OptionLines options={itemStock.options} /> : null}
           </CheckLine>
-        ) : null}
+        ))}
         {main && rulesLoaded ? (
           <CheckLine ok={noTaxRule.length === 0}>
             {noTaxRule.length === 0
@@ -667,15 +852,15 @@ export function SellStep({ series, progress, sales, onChanged }) {
             {blocker.text}{" "}
             {blocker.dev
               ? <span className="text-slate-600">개발자에게 알려 주세요.</span>
-              : main ? <Link className="font-semibold text-brand hover:underline" to={`/admin/products?product=${main.product_id}`}>상품 재고에서 고치기</Link> : null}
+              : lacking ? <Link className="font-semibold text-brand hover:underline" to={`/admin/products?product=${lacking.product_id}`}>상품 재고에서 고치기</Link> : null}
           </CheckLine>
         ))}
       </ul>
 
       {invisible ? (
         <WarnNote>
-          판매를 시작했지만 사이트에는 아직 보이지 않아요. 표지 이미지와 재고가 있어야 보여요.{" "}
-          <Link className="font-semibold underline" to={`/admin/products?product=${main.product_id}`}>상품 재고에서 확인하기</Link>
+          {invisible.title}: 판매를 시작했지만 사이트에는 보이지 않아요. 표지 이미지와 재고가 있어야 보여요.{" "}
+          <Link className="font-semibold underline" to={`/admin/products?product=${invisible.product_id}`}>상품 재고에서 확인하기</Link>
         </WarnNote>
       ) : null}
 
@@ -688,17 +873,37 @@ export function SellStep({ series, progress, sales, onChanged }) {
             </a>
           ) : null}
           {hidden.length > 0 ? (
-            <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={busy || !taxReady} onClick={() => void start()} type="button">숨겨진 상품 {hidden.length}개도 판매 시작</button>
+            <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={busy || !canStart} onClick={() => void start()} type="button">숨겨진 상품 {hidden.length}개도 판매 시작</button>
           ) : null}
           <button className={`btn-danger-weak ${SMALL_BUTTON}`} disabled={busy} onClick={() => void stop()} type="button">
             {busy ? <BusyText>처리 중</BusyText> : "판매 중지"}
           </button>
         </div>
+      ) : progress.opensAt ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <Badge tone="blue">판매 예약</Badge>
+          <span className="text-sm font-semibold tabular-nums text-slate-900">{formatDateTime(progress.opensAt)}에 사이트에 저절로 열려요</span>
+          <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={busy || !canStart} onClick={() => void start()} type="button">지금 판매 시작</button>
+          <button className={`btn-danger-weak ${SMALL_BUTTON}`} disabled={busy} onClick={() => void unschedule()} type="button">
+            {busy ? <BusyText>처리 중</BusyText> : "예약 풀기"}
+          </button>
+        </div>
+      ) : opensInput !== null ? (
+        <form className="flex flex-wrap items-end gap-3" onSubmit={schedule}>
+          <Field label="판매를 시작할 시각 (한국시간)">
+            <input autoFocus className={`${FIELD_CLASS} tabular-nums`} min={toKstInput(Date.now())} onChange={(event) => { setError(null); setOpensInput(event.target.value); }} required type="datetime-local" value={opensInput} />
+          </Field>
+          <button className="btn-primary !w-auto !px-6" disabled={busy || !canStart || !opensInput} type="submit">
+            {busy ? <BusyText>예약하는 중</BusyText> : "판매 예약"}
+          </button>
+          <button className="btn-secondary !px-4" disabled={busy} onClick={() => { setError(null); setOpensInput(null); }} type="button">취소</button>
+        </form>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn-primary !w-auto !px-6" disabled={busy || blockers.length > 0 || !sales || !mainStock || !taxReady} onClick={() => void start()} type="button">
+          <button className="btn-primary !w-auto !px-6" disabled={busy || !canStart} onClick={() => void start()} type="button">
             {busy ? <BusyText>시작하는 중</BusyText> : "판매 시작"}
           </button>
+          <button className="btn-secondary !w-auto !px-5" disabled={busy || !canStart} onClick={() => setOpensInput("")} type="button">시각을 정해 예약</button>
           {blockers.length > 0 || (rulesLoaded && !taxReady) ? <span className="text-sm text-slate-500">위의 표시된 것을 먼저 풀어야 시작할 수 있어요.</span> : null}
         </div>
       )}
