@@ -158,6 +158,12 @@ export async function cancelSchedule({ productIds }) {
   if (error) fail(error, "예약을 풀지 못했어요.");
 }
 
+/** 공개 전에 전용 페이지에서 결제까지 시험할 수 있는 회원 한 명을 이메일로 정한다. 빈 값이면 해제. */
+export async function setTestBuyer(email) {
+  const { error } = await supabase.rpc("admin_set_ilseong_test_buyer", { p_email: email.trim() });
+  if (error) fail(error, "시험 구매 회원을 정하지 못했어요.");
+}
+
 /** 판매 중지: 이 학습지의 상품만 사이트에서 숨긴다. 이미 결제된 주문은 그대로 처리된다. */
 export async function stopSelling({ productIds }) {
   const { error } = await supabase.rpc("admin_bulk_set_products_visibility", { p_product_ids: productIds, p_is_public: false });

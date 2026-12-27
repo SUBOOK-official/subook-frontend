@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ILSEONG_APP_PRODUCT_CODE } from "@shared-domain/ilseongApp";
 import AdminDialog from "../AdminDialog";
 import { BusyText } from "../Loading";
 import { COVER_BUCKET, uploadImageToBucket, validateImageFile } from "../../lib/adminImageUpload";
@@ -19,6 +20,7 @@ import {
   readTaxRules,
   saveTaxRule,
   scheduleSelling,
+  setTestBuyer,
   startSelling,
   stopSelling,
   unlinkStoreProduct,
@@ -700,6 +702,54 @@ function CheckLine({ ok, children }) {
   );
 }
 
+/** 공개 전에 전용 페이지에서 결제까지 해 볼 회원 한 명. 관리자 계정으로는 수북 사이트에 로그인할 수 없다. */
+function TestBuyer({ email, onChanged }) {
+  const { toast } = useIlseongFeedback();
+  const [input, setInput] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const save = async (value) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await setTestBuyer(value);
+      await onChanged();
+      setInput(null);
+      toast(value ? "시험 구매 회원을 정했어요" : "시험 구매 회원을 해제했어요");
+    } catch (requestError) {
+      setError(requestError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2 border-t border-slate-100 pt-4">
+      <p className="text-sm text-slate-600">
+        <strong className="font-semibold text-slate-900">시험 구매 회원</strong> · 판매를 시작하기 전에도{" "}
+        <a className="font-semibold text-brand hover:underline" href="https://subook.kr/ilseong-wolsim#order" rel="noreferrer" target="_blank">전용 페이지</a>
+        에서 실제로 결제해 볼 수 있는 회원이에요.
+      </p>
+      {input === null ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`text-sm ${email ? "font-semibold text-slate-900" : "text-slate-400"}`}>{email || "정하지 않았어요"}</span>
+          <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={busy} onClick={() => setInput(email || "")} type="button">{email ? "바꾸기" : "정하기"}</button>
+          {email ? <button className={`btn-danger-weak ${SMALL_BUTTON}`} disabled={busy} onClick={() => void save("")} type="button">해제</button> : null}
+        </div>
+      ) : (
+        <form className="flex flex-wrap items-center gap-2" onSubmit={(event) => { event.preventDefault(); void save(input.trim()); }}>
+          <input aria-label="시험 구매 회원 이메일" autoFocus className={`${FIELD_CLASS} max-w-xs`} onChange={(event) => { setError(null); setInput(event.target.value); }} placeholder="수북 회원 이메일" required type="email" value={input} />
+          <button className="btn-primary !w-auto !px-5 !py-2" disabled={busy || !input.trim()} type="submit">{busy ? <BusyText>저장하는 중</BusyText> : "저장"}</button>
+          <button className="btn-secondary !px-4 !py-2" disabled={busy} onClick={() => { setError(null); setInput(null); }} type="button">취소</button>
+        </form>
+      )}
+      <ErrorNote error={error} />
+    </div>
+  );
+}
+
 /**
  * @param sales     수북 쪽 판매 정보(useIlseongSales의 data). 아직 못 읽었으면 undefined
  * @param onChanged () => Promise — 판매를 시작하거나 멈춘 뒤 판매 정보를 다시 읽는다
@@ -794,7 +844,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
     const ok = await confirm({
       title: `${formatDateTime(opensAt)}에 판매를 시작할까요?`,
       message:
-        `그 시각이 되면 수북 사이트에 저절로 보이고 살 수 있게 돼요. 그전에는 관리자 계정으로만 전용 페이지에서 시험 구매할 수 있어요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}`,
+        `그 시각이 되면 수북 사이트에 저절로 보이고 살 수 있게 돼요. 그전에는 시험 구매 회원만 전용 페이지에서 살 수 있어요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}`,
       confirm: "판매 예약",
     });
     if (ok) await run(() => scheduleSelling({ productIds: hiddenIds, opensAt, salesEnabled }), "판매를 예약했어요");
@@ -907,6 +957,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
           {blockers.length > 0 || (rulesLoaded && !taxReady) ? <span className="text-sm text-slate-500">위의 표시된 것을 먼저 풀어야 시작할 수 있어요.</span> : null}
         </div>
       )}
+      {!selling && sales && main && series.product.code === ILSEONG_APP_PRODUCT_CODE ? <TestBuyer email={sales.test_buyer_email ?? null} onChanged={onChanged} /> : null}
     </div>
   );
 }
