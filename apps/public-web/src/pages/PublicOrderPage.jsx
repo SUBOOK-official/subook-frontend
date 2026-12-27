@@ -823,6 +823,10 @@ function OrderForm({ initialOrderItems, preview = false }) {
   });
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
+  // 마지막으로 자동 채운 배송지. 화면 값(shipping)이 이 객체와 다르면 회원이 고르거나 입력한 것이다.
+  const shippingRef = useRef(shipping);
+  shippingRef.current = shipping;
+  const autoFilledRef = useRef({ userId: null, shipping: null });
   // 배송지 UX 개편 (2026-07-12): 기본 배송지 카드 + 주소록 모달 + 요청사항 선택 모달
   const [isAddressBookOpen, setIsAddressBookOpen] = useState(false);
   const [isMemoModalOpen, setIsMemoModalOpen] = useState(false);
@@ -1085,10 +1089,19 @@ function OrderForm({ initialOrderItems, preview = false }) {
       const addresses = snapshot.shippingAddresses ?? [];
       setSavedAddresses(addresses);
 
+      // 탭·앱을 오가면 인증 세션이 다시 통지돼 user가 새 객체로 바뀌고 이 효과가 또 실행된다.
+      // 같은 회원이 그사이 배송지를 고르거나 입력했다면 기본 배송지로 되돌리지 않는다.
+      const autoFilled = autoFilledRef.current;
+      if (autoFilled.userId === user.id && autoFilled.shipping !== shippingRef.current) return;
+      const fillShipping = (next) => {
+        autoFilledRef.current = { userId: user.id, shipping: next };
+        setShipping(next);
+      };
+
       const defaultAddr = addresses.find((a) => a.is_default) ?? addresses[0];
       if (defaultAddr) {
         setSelectedAddressId(defaultAddr.id);
-        setShipping({
+        fillShipping({
           recipientName: defaultAddr.recipient_name ?? "",
           recipientPhone: defaultAddr.recipient_phone ?? "",
           postalCode: defaultAddr.postal_code ?? "",
@@ -1098,11 +1111,11 @@ function OrderForm({ initialOrderItems, preview = false }) {
         });
       } else {
         const meta = user.user_metadata ?? {};
-        setShipping((prev) => ({
-          ...prev,
+        fillShipping({
+          ...shippingRef.current,
           recipientName: meta.name ?? profile?.name ?? "",
           recipientPhone: meta.phone ?? profile?.phone ?? "",
-        }));
+        });
       }
     };
 
