@@ -4,8 +4,12 @@
 .automatic-hero__rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .automatic-hero__rail::-webkit-scrollbar{display:none}
 .automatic-hero__card{position:relative;display:block;flex:0 0 calc(100% / 3);min-width:0;aspect-ratio:1;overflow:hidden;scroll-snap-align:start;color:#fff;background:#666b70;text-decoration:none;isolation:isolate}
-/* 포춘쿠키(900)가 행사 문구를 가리지 않게 하되 키보드로 선택하면 다시 보이게 한다. */
-.automatic-hero:has(~ .fc-layer:not(:focus-within)) .automatic-hero__card[href^="/ilseong-wolsim"]{z-index:901}
+/* 포춘쿠키가 행사 문구를 가리지 않게 하되 키보드로 선택하면 다시 보이게 한다.
+   배너를 쿠키(900) 위로 올리면 로그인 안내창(50)·필터 시트(40)까지 덮으므로,
+   행사 배너가 있는 동안에는 쿠키 층을 낮추고 배너를 그 바로 위에 둔다.
+   상품 카드 안쪽(1~3)보다는 높아야 쿠키가 계속 눌린다. */
+.automatic-hero:has(.automatic-hero__card[href^="/ilseong-wolsim"]) ~ .fc-layer:not(:focus-within){z-index:4}
+.automatic-hero:has(~ .fc-layer:not(:focus-within)) .automatic-hero__card[href^="/ilseong-wolsim"]{z-index:5}
 .automatic-hero__card picture,.automatic-hero__card img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .automatic-hero__card img{object-fit:cover;transition:transform .45s ease}
 .automatic-hero__card--book:hover img{transform:scale(1.025)}
