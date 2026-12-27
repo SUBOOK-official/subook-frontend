@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ILSEONG_SHIPPING_FEE } from "@shared-domain/shipping";
 import arrival from "../../assets/ilseong-wolsim/preview/arrival.webp";
 import { ArrowRightIcon, SearchIcon } from "../../components/icons";
 import { trackIlseongBuyClick } from "../../lib/analytics";
@@ -44,7 +45,8 @@ export function offerClosedLabel(offer) {
 function OrderDialog({ offer, onClose }) {
   const navigate = useNavigate();
   const [wanted, setWanted] = useState(1);
-  const [extraWanted, setExtraWanted] = useState(true);
+  // 유료 추가 구성은 구매자가 직접 고른다(전자상거래법 제21조의2 제1항 제2호: 추가 구매 항목을 미리 선택해 두지 않는다)
+  const [extraWanted, setExtraWanted] = useState(false);
   const [showWorkbook, setShowWorkbook] = useState(false);
 
   // 두 구성은 재고가 따로다. 한쪽이 다 팔리면 남은 구성만 고를 수 있다
@@ -97,6 +99,10 @@ function OrderDialog({ offer, onClose }) {
         <div className="ilseong-inquiry__row ilseong-inquiry__total">
           상품 합계
           <strong aria-live="polite">{won(total)}</strong>
+        </div>
+        <div className="ilseong-inquiry__row ilseong-inquiry__shipping">
+          <span>배송비</span>
+          <span>{won(offer?.shippingFee ?? ILSEONG_SHIPPING_FEE)}</span>
         </div>
         <button
           className="ilseong-action"
@@ -174,6 +180,7 @@ export default function OrderSection({ offer }) {
               </s>
             </div>
             <strong>{won(setPrice)}</strong>
+            <small>배송비 {won(offer?.shippingFee ?? ILSEONG_SHIPPING_FEE)} 별도</small>
           </div>
           {closedLabel ? (
             <button type="button" className="ilseong-action" disabled>{closedLabel}</button>

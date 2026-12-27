@@ -171,6 +171,13 @@
   letter-spacing: -0.035em;
 }
 
+.ilseong-order__price small {
+  margin-top: 0.2em;
+  color: #6b5560;
+  font-size: max(13px, 0.82em);
+  font-weight: 500;
+}
+
 .ilseong-action {
   display: flex;
   align-items: center;
@@ -328,6 +335,12 @@
 .ilseong-inquiry__total strong {
   color: var(--bright-pink);
   font-size: 22px;
+}
+
+.ilseong-inquiry__shipping {
+  margin-top: -8px;
+  padding-bottom: 15px;
+  color: var(--muted);
 }
 
 .ilseong-workbook {
