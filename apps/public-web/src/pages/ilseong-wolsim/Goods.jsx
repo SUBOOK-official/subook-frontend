@@ -76,7 +76,14 @@ export default function Goods({ item, onSelect }) {
         </ol>
       </section>
       {item && (
-        <DetailDialog title={item.title} subtitle={item.subtitle} onClose={() => onSelect(null)}>
+        <DetailDialog
+          name="ilseong_goods"
+          contentId={item.id}
+          surface={item.surface ?? "ilseong_goods"}
+          title={item.title}
+          subtitle={item.subtitle}
+          onClose={() => onSelect(null)}
+        >
           <GoodPhoto item={item} />
           {item.details?.map((detail) => <GoodPhoto key={detail.title} item={detail} />)}
         </DetailDialog>

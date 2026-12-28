@@ -215,6 +215,7 @@ ${renderProductList(bestItems)}
   <body>
     <main>
       <h1>${escapeHtml(PAGE_H1)}</h1>
+      <p><a href="${SITE_ORIGIN}/ilseong-wolsim">일성월심 — 과목별 하루 20분, 8주 완성 2028 수능 스타트 패키지</a></p>
 ${bestSection}
       <section aria-label="교재 판매 안내">
         <p><a href="${SITE_ORIGIN}/sell">풀지않은 교재를 쉽게 판매하고 싶으신가요?</a></p>

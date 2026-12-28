@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons";
+import { trackCarouselNavigate, trackTabChange } from "../../lib/analytics";
 import AppPreview from "./AppPreview";
 import DetailDialog from "./DetailDialog";
 import Goods from "./Goods";
@@ -48,16 +49,24 @@ function BookPreview({ subject }) {
       src={new URL(`../../assets/ilseong-wolsim/preview/week1/${subject}-${page}.webp`, import.meta.url).href}
     />
   ));
+
+  function turnTo(next) {
+    trackCarouselNavigate("ilseong_book_preview", "arrow", next > firstPage ? "next" : "prev", {
+      contentId: subject, pageNumber: next,
+    });
+    setFirstPage(next);
+  }
+
   const controls = (
     <div className="ilseong-spread__controls">
-      <button aria-label="이전 미리보기" disabled={firstPage === 1} onClick={() => setFirstPage(firstPage - 2)} type="button">
+      <button aria-label="이전 미리보기" disabled={firstPage === 1} onClick={() => turnTo(firstPage - 2)} type="button">
         <ChevronLeftIcon size={22} />
       </button>
       <span aria-live="polite">{range} / {pageLabels.length}</span>
       <button
         aria-label="다음 미리보기"
         disabled={firstPage + 1 === pageLabels.length}
-        onClick={() => setFirstPage(firstPage + 2)}
+        onClick={() => turnTo(firstPage + 2)}
         type="button"
       >
         <ChevronRightIcon size={22} />
@@ -81,7 +90,13 @@ function BookPreview({ subject }) {
       </figure>
       {controls}
       {open && (
-        <DetailDialog title={title} onClose={() => setOpen(false)}>
+        <DetailDialog
+          name="ilseong_book_preview"
+          contentId={subject}
+          surface="ilseong_curriculum"
+          title={title}
+          onClose={() => setOpen(false)}
+        >
           {controls}
           <div className="ilseong-samples__pages">{pages}</div>
         </DetailDialog>
@@ -123,6 +138,12 @@ function ExamQuestions() {
   const question = questions[selected];
   const title = `${subjects[selected].label} 8주차 ${question.page}쪽`;
 
+  function choose(id) {
+    if (id === selected) return;
+    trackTabChange("ilseong_questions", id, { fromTab: selected });
+    setSelected(id);
+  }
+
   return (
     <section aria-labelledby="questions-title" className="ilseong-section ilseong-questions" id="questions">
       <SectionTitle compact id="questions-title" lead="2028 수능 개정">
@@ -135,7 +156,7 @@ function ExamQuestions() {
       </p>
       <div aria-label="융합 문항 과목" className="ilseong-tabs ilseong-subjects" role="group">
         {Object.keys(questions).map((id) => (
-          <button aria-pressed={id === selected} key={id} onClick={() => setSelected(id)} type="button">
+          <button aria-pressed={id === selected} key={id} onClick={() => choose(id)} type="button">
             {subjects[id].label}
           </button>
         ))}
@@ -166,12 +187,21 @@ export default function ProductSections() {
   const [subject, setSubject] = useState("korean");
   const [selectedGood, setSelectedGood] = useState(null);
 
+  function chooseSubject(id) {
+    if (id === subject) return;
+    trackTabChange("ilseong_curriculum", id, { fromTab: subject });
+    setSubject(id);
+  }
+
   return (
     <>
-      <PackageContents onChooseBook={setSubject} onSelectGood={setSelectedGood} />
-      <Curriculum onSelect={setSubject} selected={subject} />
+      <PackageContents
+        onChooseBook={chooseSubject}
+        onSelectGood={(good) => setSelectedGood({ ...good, surface: "ilseong_package" })}
+      />
+      <Curriculum onSelect={chooseSubject} selected={subject} />
       <ExamQuestions />
-      <AppPreview onChooseBook={setSubject} />
+      <AppPreview onChooseBook={chooseSubject} />
       <Goods item={selectedGood} onSelect={setSelectedGood} />
     </>
   );

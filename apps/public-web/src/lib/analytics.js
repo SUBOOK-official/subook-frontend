@@ -597,11 +597,14 @@ function trackDeliveryTrackClick(uiSurface, extra) {
 }
 
 // ── 일성월심 전용 페이지(/ilseong-wolsim) ────────────────────────────────────
-// 등록 상품의 상세 페이지가 아니라 소개·구매 전용 페이지라 상품 id 없이 보낸다.
+// Meta: 등록 상품의 상세 페이지가 아니라 소개·구매 전용 페이지라 상품 id 없이 보낸다.
 // 결제 시작·구매는 주문서와 서버 전송이 상품 id로 일성월심을 가려서 보낸다.
-const ILSEONG_META_CONTENT = { content_name: "일성월심 8주 패키지", content_category: "일성월심" };
+// GA4: 주문서의 begin_checkout·purchase와 이어지도록 상품 id를 싣는다. 페이지 안 행동은
+// 공용 이벤트에 ilseong_ 접두어를 붙여 보낸다(목록: docs/GA4_EVENTS.md 「일성월심 전용 페이지」).
+const ILSEONG_TITLE = "일성월심 8주 패키지";
+const ILSEONG_META_CONTENT = { content_name: ILSEONG_TITLE, content_category: "일성월심" };
 
-// 전용 페이지 조회 (페이지 진입 1회)
+// 전용 페이지 조회 — Meta (페이지 진입 1회)
 function trackIlseongPackageView(value) {
   fbqIlseongEvent("ViewContent", {
     ...ILSEONG_META_CONTENT,
@@ -610,8 +613,27 @@ function trackIlseongPackageView(value) {
   });
 }
 
-// 옵션 창의 「구매하기」 — 전용 페이지에는 장바구니가 없어 이 클릭을 장바구니 담기로 보낸다.
-function trackIlseongBuyClick(value) {
+// 전용 페이지 조회 — GA4 view_item (페이지 진입 1회). 상품 id를 알아야 하므로 판매 정보를 읽은
+// 뒤에 보낸다. 끝내 못 읽었으면 상품 이름만 싣는다.
+function trackIlseongViewItem({ productId, title, price } = {}) {
+  const { item_id: itemId, ...item } = toGaItem({ productId, title: title || ILSEONG_TITLE, price, quantity: 1 });
+  gtagEvent("view_item", {
+    currency: CURRENCY,
+    value: Number(price) || 0,
+    items: [itemId ? { item_id: itemId, ...item } : item],
+  });
+}
+
+// 옵션 창의 「구매하기」 — 전용 페이지에는 장바구니가 없어 Meta에는 이 클릭을 장바구니 담기로 보낸다.
+// GA4에는 상품 상세의 「바로 구매」와 같은 buy_click(buy_now)으로 보낸다.
+function trackIlseongBuyClick({ productId, optionLabel, quantity, value } = {}) {
+  trackBuyClick("buy_now", {
+    productId,
+    itemCount: quantity,
+    value,
+    uiSurface: "ilseong_order_dialog",
+    optionLabel,
+  });
   fbqIlseongEvent("AddToCart", {
     ...ILSEONG_META_CONTENT,
     currency: CURRENCY,
@@ -1122,6 +1144,7 @@ export {
   trackGuestOrderLookup,
   trackIlseongBuyClick,
   trackIlseongPackageView,
+  trackIlseongViewItem,
   trackImageZoom,
   trackJeonilLaunchAlert,
   trackKakaoCouponClaim,

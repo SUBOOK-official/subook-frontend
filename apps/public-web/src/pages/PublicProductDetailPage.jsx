@@ -861,17 +861,24 @@ function PublicProductDetailPage() {
   const [isAppPackage, setIsAppPackage] = useState(false);
   // 일성월심은 전용 페이지에서만 판다 — 스토어·검색·최근 본 교재에서 눌러도 그리로 보낸다
   const [ilseongPageProductId, setIlseongPageProductId] = useState(null);
+  // 전용 페이지로 넘길 상품인지 확인을 마친 상품. 조회(view_item)는 확인한 뒤에 보낸다 —
+  // 넘기는 상품은 전용 페이지가 조회를 보내므로 여기서도 보내면 두 번 잡힌다.
+  const [ilseongCheckedProductId, setIlseongCheckedProductId] = useState(null);
   useEffect(() => {
     if (!productId) return undefined;
     let cancelled = false;
+    // 확인이 늦거나 실패해도 조회 기록은 남긴다.
+    const checked = () => { if (!cancelled) setIlseongCheckedProductId(productId); };
+    const checkTimer = window.setTimeout(checked, 2_000);
     isIlseongPagePackage(productId).then((found) => {
       if (!cancelled && found) setIlseongPageProductId(productId);
-    });
+    }).catch(() => {}).then(checked);
     fetchAppPackageProductIds([productId]).then((ids) => {
       if (!cancelled) setIsAppPackage(ids.has(Number(productId)));
     });
     return () => {
       cancelled = true;
+      window.clearTimeout(checkTimer);
     };
   }, [productId]);
   const { requireMember, memberGateDialog, isAuthenticated } =
@@ -1002,7 +1009,9 @@ function PublicProductDetailPage() {
     if (
       !product?.title ||
       String(loadedProductId) !== String(productId) ||
-      viewedProductRef.current === product
+      viewedProductRef.current === product ||
+      ilseongCheckedProductId !== productId ||
+      ilseongPageProductId === productId
     ) return;
     viewedProductRef.current = product;
     // usePageMeta가 JSON-LD를 붙인 뒤 발화해야 픽셀이 현재 상품 정보를 읽는다.
@@ -1019,7 +1028,7 @@ function PublicProductDetailPage() {
       },
       isPreReleaseProduct(product) ? { isPrerelease: true } : undefined,
     );
-  }, [product, productId]);
+  }, [product, productId, ilseongCheckedProductId, ilseongPageProductId]);
   const [relatedProducts, setRelatedProducts] = useState([]);
   // 시리즈·강사 랜딩 교차링크 — 큐레이션에 있는 상품에만 노출 (프리렌더 nav와 동일 대상)
   const collectionLinks = useMemo(() => {

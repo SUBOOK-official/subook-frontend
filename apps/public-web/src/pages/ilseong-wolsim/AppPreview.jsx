@@ -5,6 +5,7 @@ import demoCover from "../../assets/ilseong-wolsim/app-demo-cover.webp";
 import demoLoop from "../../assets/ilseong-wolsim/app-demo-loop.webp";
 import shelf from "../../assets/ilseong-wolsim/app-preview.webp";
 import { AppleIcon, BellIcon, CalendarCheckIcon, GooglePlayIcon, MessageCircleIcon } from "../../components/icons";
+import { trackTabChange } from "../../lib/analytics";
 import LoopVideo from "./LoopVideo";
 import SectionTitle from "./SectionTitle";
 import { subjects } from "./subjects";
@@ -14,22 +15,26 @@ const books = ["korean", "math", "social", "science"];
 const alarmTimes = ["오전 08:00", "오후 06:00", "오후 07:00", "오후 08:00"];
 const panels = [
   {
+    id: "bookshelf",
     label: "내 책장",
     hint: "과목 표지를 누르면 해당 학습지 구성을 볼 수 있어요.",
   },
   {
+    id: "calendar",
     label: "학습 캘린더",
     icon: CalendarCheckIcon,
     hint: "공부한 날에 체크가 쌓여요. 이번 달에는 며칠을 채웠나요?",
     description: "공부를 마친 날짜를 기록해 한 달 진도를 확인해요.",
   },
   {
+    id: "alarm",
     label: "과목별 알람",
     icon: BellIcon,
     hint: "스위치로 과목별 알람 설정을 체험해 보세요.",
     description: "학원 가기 전엔 국어, 저녁 식사 후엔 수학. 각자 정한 시간에 알림을 받아요.",
   },
   {
+    id: "question",
     label: "질문하기",
     icon: MessageCircleIcon,
     hint: "혼자 풀기 어려웠던 문제는 질문 게시판에 남겨요.",
@@ -43,6 +48,12 @@ export default function AppPreview({ onChooseBook }) {
   const [alarms, setAlarms] = useState([true, true, true, false]);
   const [days, setDays] = useState(() => Array.from({ length: 28 }, (_, i) => i < 14 && i !== 7));
   const panel = panels[tab];
+
+  function chooseTab(index) {
+    if (index === tab) return;
+    trackTabChange("ilseong_app", panels[index].id, { fromTab: panel.id });
+    setTab(index);
+  }
 
   return (
     <section aria-labelledby="app-title" className="ilseong-section ilseong-app-preview" id="app">
@@ -79,7 +90,7 @@ export default function AppPreview({ onChooseBook }) {
         <div className="ilseong-tablet">
           <div className="ilseong-tabs ilseong-tablet__tabs" role="group" aria-label="앱 기능">
             {panels.map(({ label }, index) => (
-              <button aria-pressed={tab === index} key={label} onClick={() => setTab(index)} type="button">
+              <button aria-pressed={tab === index} key={label} onClick={() => chooseTab(index)} type="button">
                 {label}
               </button>
             ))}
@@ -91,6 +102,7 @@ export default function AppPreview({ onChooseBook }) {
                 {books.map((id) => (
                   <a
                     aria-label={`${subjects[id].label} 상세 구성 보기`}
+                    data-surface="app_preview"
                     href="#curriculum"
                     key={id}
                     onClick={() => onChooseBook(id)}

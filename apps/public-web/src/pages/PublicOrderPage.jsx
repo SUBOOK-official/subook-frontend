@@ -46,6 +46,7 @@ import {
   trackAddShippingInfo,
   trackBeginCheckout,
   trackCheckoutError,
+  trackLoginGateShown,
   trackCopyClick,
   trackCouponApply,
   trackCouponRemove,
@@ -771,10 +772,16 @@ function PublicOrderPage() {
   if (ilseongSelection) {
     // 약관 동의가 남아 있으면 SignupCompletionGate가 이 경로로 복귀시킨다.
     if (isLoading || needsSignupCompletion) return null;
-    if (!isAuthenticated) return <Navigate replace to="/signup" state={{ from: orderPath }} />;
+    if (!isAuthenticated) return <IlseongSignupGate orderPath={orderPath} />;
     return <IlseongOrder key={orderPath} selection={ilseongSelection} />;
   }
   return <OrderForm initialOrderItems={state?.items} />;
+}
+
+// 일성월심은 회원만 살 수 있다. 고른 수량·구성을 들고 가입·로그인 화면으로 보낸다.
+function IlseongSignupGate({ orderPath }) {
+  useEffect(() => { trackLoginGateShown("ilseongOrder"); }, []);
+  return <Navigate replace to="/signup" state={{ from: orderPath }} />;
 }
 
 // 일성월심 전용 페이지에서 고른 수량·구성의 주문서. 상품과 가격은 들어올 때 한 번 읽어 고정한다
@@ -797,6 +804,15 @@ function IlseongOrder({ selection }) {
 
   const { item, stock } = useMemo(() => ilseongOrderItem(offer, selection), [offer, selection]);
   const items = useMemo(() => (item ? [item] : null), [item]);
+
+  // 주문서를 열지 못한 이유(checkout_error)
+  let blockedReason = null;
+  if (failed) blockedReason = "load_failed";
+  else if (offer && !offer.canOrder) blockedReason = offer.state;
+  else if (offer && !item) blockedReason = stock > 0 ? "stock_short" : "option_sold_out";
+  useEffect(() => {
+    if (blockedReason) trackCheckoutError("ilseong_offer", blockedReason);
+  }, [blockedReason]);
 
   if (items) return <OrderForm ilseongShippingFee={offer.shippingFee ?? ILSEONG_SHIPPING_FEE} initialOrderItems={items} />;
   if (offer && !offer.canOrder) return <Navigate replace to={ILSEONG_ORDER_SECTION} />;

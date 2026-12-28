@@ -19,13 +19,14 @@ import { useIlseongOffer } from "../lib/useIlseongOffer";
 import { useEntranceRef } from "./ilseong-wolsim/useEntranceRef";
 import { useScrollMotion } from "./ilseong-wolsim/useScrollMotion";
 import { usePageMeta } from "../lib/usePageMeta";
-import { trackIlseongPackageView } from "../lib/analytics";
+import { trackIlseongPackageView, trackIlseongViewItem } from "../lib/analytics";
 import "./PublicIlseongWolsimPage.css";
 import DetailDialog from "./ilseong-wolsim/DetailDialog";
 import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
 import LoopVideo from "./ilseong-wolsim/LoopVideo";
 import OrderSection, { DiscountBadge, offerClosedLabel, SalePeriod } from "./ilseong-wolsim/OrderSection";
 import PackageHero from "./ilseong-wolsim/PackageHero";
+import { handleInPageLink, useSectionViews } from "./ilseong-wolsim/pageTracking";
 import PhotoFrame from "./ilseong-wolsim/PhotoFrame";
 import ProductSections from "./ilseong-wolsim/ProductSections";
 import PurchaseReviews from "./ilseong-wolsim/PurchaseReviews";
@@ -58,6 +59,8 @@ function IlseongHeader() {
     const wide = window.matchMedia("(min-width: 1024px)");
     let lastY = window.scrollY;
     const onScroll = () => {
+      // 다른 페이지로 나가는 순간의 스크롤은 헤더가 이미 사라진 뒤에 올 수 있다.
+      if (!headerRef.current) return;
       const headerHeight = headerRef.current.offsetHeight;
       // 모바일에서 화면 끝의 탄성 스크롤과 작은 손떨림은 방향 전환에서 제외한다.
       const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -110,10 +113,10 @@ function IlseongHeader() {
       onFocus={() => setHidden(false)}
       ref={headerRef}
     >
-      <a aria-label="수북 맨 위로" className="public-brand h-11" href="#top" onClick={() => setOpen(false)}>
+      <a aria-label="수북 맨 위로" className="public-brand h-11" data-surface="header_logo" href="#top" onClick={() => setOpen(false)}>
         <img alt="수북 SUBOOK" className="public-brand__logo" src={brandLogoImage} />
       </a>
-      <a className="ilseong-header__quick-buy" href="#order" onClick={() => setOpen(false)}>구매하기</a>
+      <a className="ilseong-header__quick-buy" data-surface="header_quick_buy" href="#order" onClick={() => setOpen(false)}>구매하기</a>
       <button
         aria-controls="ilseong-menu"
         aria-expanded={open}
@@ -127,7 +130,7 @@ function IlseongHeader() {
       </button>
       <nav aria-label="상세페이지 메뉴" className="ilseong-header__menu" data-open={open} id="ilseong-menu">
         {menuItems.map(([id, title]) => (
-          <a href={`#${id}`} key={id} onClick={() => setOpen(false)}>{title}</a>
+          <a data-surface="header_menu" href={`#${id}`} key={id} onClick={() => setOpen(false)}>{title}</a>
         ))}
       </nav>
     </header>
@@ -176,6 +179,7 @@ function SectionMenu() {
       {sectionLinks.map(([id, label]) => (
         <a
           key={id}
+          data-surface="section_menu"
           href={`#${id}`}
           aria-current={id === active ? "location" : undefined}
           onClick={alignSectionLink}
@@ -252,7 +256,13 @@ function ParentInterview() {
         <span className="ilseong-story__caption">학부모 인터뷰</span>
       </button>
       {open && (
-        <DetailDialog title="일성월심 학부모 인터뷰" onClose={() => setOpen(false)}>
+        <DetailDialog
+          name="ilseong_parent_interview"
+          contentId={parentShortId}
+          surface="ilseong_story"
+          title="일성월심 학부모 인터뷰"
+          onClose={() => setOpen(false)}
+        >
           <iframe
             allow="autoplay; encrypted-media; picture-in-picture; web-share"
             allowFullScreen
@@ -374,7 +384,7 @@ function LearningReviews() {
           type="button"
         />
       </div>
-      <a className="ilseong-reviews__all" href="#reviews" onClick={alignSectionLink}>
+      <a className="ilseong-reviews__all" data-surface="highlights" href="#reviews" onClick={alignSectionLink}>
         후기 전체 보기 <ChevronRightIcon />
       </a>
     </section>
@@ -510,15 +520,16 @@ function PurchaseBar({ offer }) {
   const closedLabel = offerClosedLabel(offer);
 
   useEffect(() => {
-    const offer = document.querySelector("#order .ilseong-order__offer");
-    if (!offer || !window.IntersectionObserver) return;
+    // 구매 영역의 구매 버튼이 보이는 동안에는 같은 일을 하는 하단 바를 비켜 준다.
+    const action = document.querySelector("#order .ilseong-order__offer > .ilseong-action");
+    if (!action || !window.IntersectionObserver) return;
     const observer = new IntersectionObserver(([entry]) => setOfferVisible(entry.isIntersecting));
-    observer.observe(offer);
+    observer.observe(action);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div className="ilseong-buy-space">
+    <div className="ilseong-buy-space" onClick={handleInPageLink}>
       <aside aria-label="일성월심 구매 및 문의" className="ilseong-buy" data-offer-visible={offerVisible}>
         <div className="ilseong-buy__copy">
           <strong className="ilseong-buy__title">2028 수능 스타트 SET ‘일성월심’</strong>
@@ -526,7 +537,7 @@ function PurchaseBar({ offer }) {
             {closedLabel ?? <><span aria-hidden="true">🔥</span> 한정 할인 판매 중 <span aria-hidden="true">🔥</span></>}
           </strong>
         </div>
-        <a className="ilseong-buy__button" href="#order">구매하기</a>
+        <a className="ilseong-buy__button" data-surface="sticky_bar" href="#order">구매하기</a>
         <KakaoContact />
       </aside>
     </div>
@@ -538,7 +549,7 @@ let leftAt = null;
 
 export default function PublicIlseongWolsimPage() {
   const pageRef = useScrollMotion();
-  const { offer } = useIlseongOffer();
+  const { offer, isLoading } = useIlseongOffer();
   const isReturning = useNavigationType() === "POP";
   usePageMeta(ILSEONG_PAGE_META);
 
@@ -546,6 +557,14 @@ export default function PublicIlseongWolsimPage() {
   useEffect(() => {
     trackIlseongPackageView(setPrice);
   }, []);
+  // GA4 조회에는 상품 id가 필요해 판매 정보를 읽은 뒤 한 번 보낸다.
+  const viewSent = useRef(false);
+  useEffect(() => {
+    if (isLoading || viewSent.current) return;
+    viewSent.current = true;
+    trackIlseongViewItem({ productId: offer?.productId, title: offer?.title, price: offer?.base?.price ?? setPrice });
+  }, [isLoading, offer]);
+  useSectionViews(pageRef);
 
   useLayoutEffect(() => {
     const previous = window.history.scrollRestoration;
@@ -564,7 +583,7 @@ export default function PublicIlseongWolsimPage() {
 
   return (
     <PublicPageFrame>
-      <div className="ilseong-page" id="top" ref={pageRef}>
+      <div className="ilseong-page" id="top" onClick={handleInPageLink} ref={pageRef}>
         <IlseongHeader />
         <PackageHero />
         <SectionMenu />

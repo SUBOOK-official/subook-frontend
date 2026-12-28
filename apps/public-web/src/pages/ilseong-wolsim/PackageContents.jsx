@@ -32,6 +32,7 @@ export default function PackageContents({ onChooseBook, onSelectGood }) {
           <a
             aria-label={`${title} 상세 구성으로 이동`}
             className="ilseong-products__plus"
+            data-surface="package"
             href="#curriculum"
             key={id}
             onClick={() => onChooseBook(id)}

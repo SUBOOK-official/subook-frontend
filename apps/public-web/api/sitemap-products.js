@@ -53,6 +53,27 @@ async function fetchProductsPage({ url, key, offset }) {
   }
 }
 
+// 일성월심 패키지는 전용 페이지(/ilseong-wolsim)에서만 판다. 전용 페이지는 sitemap-pages.xml에
+// 있으므로 상품 주소는 뺀다. 조회에 실패하면 빼지 않고 그대로 둔다.
+// ⚠ shared-domain/src/ilseongApp.js ILSEONG_APP_PRODUCT_CODE와 동기 유지
+const ILSEONG_APP_PRODUCT_CODE = "ILSEONG_2028_SET4";
+
+async function fetchIlseongProductIds({ url, key }) {
+  try {
+    const response = await fetch(
+      `${url}/rest/v1/ilseong_app_products?select=product_id&app_product_code=eq.${ILSEONG_APP_PRODUCT_CODE}`,
+      {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      },
+    );
+    const rows = response.ok ? await response.json() : [];
+    return new Set((Array.isArray(rows) ? rows : []).map((row) => Number(row.product_id)));
+  } catch {
+    return new Set();
+  }
+}
+
 function toLastmodTag(value) {
   if (!value) return "";
   const date = new Date(value);
@@ -89,6 +110,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const ilseongIds = await fetchIlseongProductIds({ url, key });
     const rows = [];
     for (let page = 0; page < MAX_PAGES; page += 1) {
       const pageRows = await fetchProductsPage({ url, key, offset: page * PAGE_SIZE });
@@ -99,7 +121,7 @@ export default async function handler(req, res) {
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
     // CDN 1시간 캐시 — 크롤러가 몰려도 Supabase 조회는 시간당 1회 수준
     res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
-    res.status(200).send(buildSitemapXml(rows));
+    res.status(200).send(buildSitemapXml(rows.filter((row) => !ilseongIds.has(Number(row.id)))));
   } catch {
     // 실패 시 빈 사이트맵 대신 503 — 크롤러가 기존 색인을 유지하고 나중에 재시도한다
     res.status(503).json({ error: "sitemap unavailable", code: 503 });

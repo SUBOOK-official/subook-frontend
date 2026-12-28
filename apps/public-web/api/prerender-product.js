@@ -107,6 +107,12 @@ function aiSummaryToHtml(text) {
     .replace(/\n/g, "<br />");
 }
 
+// 일성월심 패키지는 전용 페이지(/ilseong-wolsim)에서만 판다. SPA가 상품 상세에서 전용
+// 페이지로 옮겨 주는 것과 같게, 봇도 전용 페이지로 보낸다.
+// ⚠ shared-domain/src/ilseongApp.js ILSEONG_APP_PRODUCT_CODE와 동기 유지
+const ILSEONG_APP_PRODUCT_CODE = "ILSEONG_2028_SET4";
+const ILSEONG_PAGE_URL = `${SITE_ORIGIN}/ilseong-wolsim`;
+
 const GRADE_LABELS = { S: "S(새책)", "A+": "A+", A_PLUS: "A+", A: "A" };
 
 // ⚠ publicStoreNavigation.js STORE_SUBJECTS에서 "전체"를 뺀 목록과 동기 유지
@@ -487,7 +493,7 @@ export default async function handler(req, res) {
     // 공개 읽기 테이블의 단일 상품. 새 공개 설정 컬럼 도입 전후에 같은 앱이 동작해야
     // public-web을 DB보다 먼저 배포할 수 있다. 존재하지 않는 is_listed를 명시 요청하지 않는다.
     const productSelect = "*";
-    const [productRows, bookRows, relatedBooks] = await Promise.all([
+    const [productRows, bookRows, relatedBooks, ilseongRows] = await Promise.all([
       fetchJson(
         `${url}/rest/v1/products?id=eq.${id}&select=${productSelect}&limit=1`,
         key,
@@ -499,7 +505,20 @@ export default async function handler(req, res) {
       ),
       // 비슷한 교재 링크 — 실패해도 페이지는 나가야 하므로 내부에서 [] 폴백
       fetchRelatedBooks({ url, key, productId: id }),
+      // 조회에 실패하면 일반 상품으로 보고 원래 문서를 내보낸다
+      fetchJson(
+        `${url}/rest/v1/ilseong_app_products?product_id=eq.${id}&app_product_code=eq.${ILSEONG_APP_PRODUCT_CODE}&select=product_id`,
+        key,
+      ).catch(() => []),
     ]);
+
+    if (Array.isArray(ilseongRows) && ilseongRows.length > 0) {
+      res.setHeader("Location", ILSEONG_PAGE_URL);
+      res.setHeader("Vary", "User-Agent");
+      res.setHeader("Cache-Control", "public, max-age=0, s-maxage=600");
+      res.status(301).end();
+      return;
+    }
 
     const product = Array.isArray(productRows) ? productRows[0] : null;
     const books = Array.isArray(bookRows) ? bookRows : [];

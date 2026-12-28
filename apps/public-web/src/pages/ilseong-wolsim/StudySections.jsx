@@ -185,7 +185,13 @@ export function Research() {
         ))}
       </div>
       {selected && (
-        <DetailDialog title={selected.title} onClose={() => setSelected(null)}>
+        <DetailDialog
+          name="ilseong_paper"
+          contentId={selected.doi}
+          surface="ilseong_research"
+          title={selected.title}
+          onClose={() => setSelected(null)}
+        >
           <div className="ilseong-paper__summary">
             <strong lang="en">{selected.originalTitle}</strong>
             <p lang="en">{selected.citation}</p>

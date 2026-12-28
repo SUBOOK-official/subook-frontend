@@ -73,6 +73,10 @@
   scroll-margin-top: var(--sticky-height);
 }
 
+/* 메뉴로 옮겨 온 구간에 초점만 두고 테두리는 그리지 않는다. */
+.ilseong-page[tabindex="-1"]:focus,
+.ilseong-page > section[tabindex="-1"]:focus { outline: none; }
+
 .ilseong-page #sale {
   scroll-margin-top: calc(var(--sticky-height) + var(--ticker-height));
 }
@@ -216,6 +220,7 @@
 }
 
 .ilseong-section-menu span {
+  position: relative;
   display: flex;
   align-items: center;
 }
@@ -226,7 +231,15 @@
 
 .ilseong-section-menu [aria-current] span {
   font-weight: 700;
-  box-shadow: inset 0 -2px currentColor;
+}
+
+/* 안쪽 그림자로 그리면 글자 너비가 소수점일 때 왼쪽에 세로선이 비친다. */
+.ilseong-section-menu [aria-current] span::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: currentColor;
 }
 
 .ilseong-page .ilseong-section-menu a:focus-visible {
@@ -1330,6 +1343,14 @@
   -webkit-text-size-adjust: 100%;
 }
 
+/* 구매 영역의 구매 버튼이 보이면 하단 바와 문의 버튼이 그 버튼을 가리지 않게 비켜 준다. */
+.ilseong-buy[data-offer-visible="true"] { visibility: hidden; }
+
+@media (max-width: 599px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .ilseong-buy { transition: opacity 160ms ease-out, visibility 160ms; }
+  .ilseong-buy[data-offer-visible="true"] { opacity: 0; }
+}
+
 .ilseong-buy__copy {
   display: flex;
   flex-direction: column;
@@ -1404,7 +1425,7 @@
   .ilseong-buy__title { font-size: 15px; }
   .ilseong-buy__sale, .ilseong-buy__button { font-size: 20px; }
   .ilseong-buy__button { height: 50px; }
-  .ilseong-buy .ilseong-contact { right: -70px; bottom: 10px; width: 54px; }
+  .ilseong-buy .ilseong-contact { right: -70px; bottom: 10px; width: 54px; visibility: visible; }
 }
 
 /* 가로로 돌린 휴대폰은 구매 바가 본문을 가리지 않게 상단으로 옮긴다. */
@@ -1441,7 +1462,7 @@
     backdrop-filter: none;
   }
   .ilseong-buy__copy, .ilseong-buy__button { display: none; }
-  .ilseong-buy .ilseong-contact { inset: 0; width: 100%; }
+  .ilseong-buy .ilseong-contact { inset: 0; width: 100%; visibility: visible; }
 }
 
 @media (min-width: 1024px) {
@@ -1489,9 +1510,7 @@
 
   /* 구매 바는 가운데, 문의 버튼은 오른쪽에 고정한다. 주문 카드 위에는 문의만 남긴다. */
   .ilseong-buy { right: 0; }
-  .ilseong-buy[data-offer-visible="true"] { visibility: hidden; }
   .ilseong-buy .ilseong-contact {
-    visibility: visible;
     right: calc(50% - min(50vw - 20px, 676px));
   }
 }

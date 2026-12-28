@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { ILSEONG_APP_PRODUCT_CODE } from "../../../../packages/shared-domain/src/ilseongApp.js";
 import homeHandler from "../../api/prerender-home.js";
+import productHandler from "../../api/prerender-product.js";
+import sitemapHandler from "../../api/sitemap-products.js";
 import { buildIlseongPage, buildSellGuidePages } from "../../build/sellGuideHtml.js";
 import { SELL_GUIDE_META, SELL_GUIDE_FAQS } from "./sellGuideContent.js";
 
@@ -48,6 +51,7 @@ test("홈 검색 문서는 현재 BEST와 판매 안내를 제공하고 삭제�
   assert.match(body, /최근 30일, 가장 많은 주문에서 선택한 교재/);
   assert.match(body, /풀지않은 교재를 쉽게 판매하고 싶으신가요/);
   assert.match(body, /href="https:\/\/subook.kr\/sell"/);
+  assert.match(body, /href="https:\/\/subook.kr\/ilseong-wolsim"/);
   assert.doesNotMatch(body, /신규 입고|따끈따끈|시리즈별 교재|강사별 교재|집에 쌓인 교재|현재 판매 중인 검수 완료/);
   assert.match(body, /&lt;script&gt;/);
   assert.doesNotMatch(body, /<script>|중복 교재/);
@@ -126,10 +130,55 @@ test("일성월심 전용 페이지를 공유하면 이 페이지의 제목·주
   assert.ok(html.includes(`<meta name="twitter:image" content="https://subook.kr${image}"`));
   assert.match(html, /<div id="root"><\/div>/);
   assert.doesNotMatch(html, /noindex/);
-  const { rewrites } = JSON.parse(readFileSync(new URL("../../vercel.deploy.json", import.meta.url), "utf8"));
+  // 홈 배너 선로딩은 홈에만 남긴다.
+  assert.match(indexHtml, /rel="preload"[^>]*hero-banner-1/);
+  assert.doesNotMatch(html, /hero-banner-1/);
+  const { redirects, rewrites } = JSON.parse(readFileSync(new URL("../../vercel.deploy.json", import.meta.url), "utf8"));
   const index = rewrites.findIndex((rule) => rule.source === "/ilseong-wolsim");
   assert.equal(rewrites[index].destination, "/ilseong-page.html");
   assert.ok(index < rewrites.findIndex((rule) => rule.source === "/:path*"));
+  // 끝에 /가 붙은 주소로 들어와도 404가 나지 않는다.
+  for (const path of ["/ilseong-wolsim", "/ilseong-wolsim/refund"]) {
+    assert.equal(redirects.find((rule) => rule.source === `${path}/`)?.destination, path);
+  }
+});
+
+test("일성월심 패키지의 상품 주소는 검색로봇도 전용 페이지로 보내고 상품 사이트맵에서 뺀다", async (t) => {
+  const packageQueries = [];
+  configureHomeTest(t, async (url) => {
+    if (url.includes("/ilseong_app_products?")) {
+      packageQueries.push(url);
+      return Response.json(url.includes("product_id=eq.199&") ? [] : [{ product_id: 3132 }]);
+    }
+    if (url.includes("/products?select=")) {
+      return Response.json([{ id: 199, updated_at: null }, { id: 3132, updated_at: null }]);
+    }
+    if (url.includes("/products?")) return Response.json([{ id: 199, title: "중고 교재", is_listed: true }]);
+    if (url.includes("/books?")) {
+      return Response.json([{ price: 8000, condition_grade: "S", option: null, status: "on_sale", is_public: true }]);
+    }
+    return Response.json([]);
+  });
+
+  const packageRes = responseRecorder();
+  await productHandler({ method: "GET", query: { id: "3132" } }, packageRes);
+  assert.equal(packageRes.code, 301);
+  assert.equal(packageRes.headers.Location, "https://subook.kr/ilseong-wolsim");
+
+  const bookRes = responseRecorder();
+  await productHandler({ method: "GET", query: { id: "199" } }, bookRes);
+  assert.equal(bookRes.code, 200);
+  assert.match(bookRes.body, /<link rel="canonical" href="https:\/\/subook.kr\/store\/199"/);
+
+  const sitemapRes = responseRecorder();
+  await sitemapHandler({ method: "GET" }, sitemapRes);
+  assert.equal(sitemapRes.code, 200);
+  assert.match(sitemapRes.body, /\/store\/199</);
+  assert.doesNotMatch(sitemapRes.body, /\/store\/3132</);
+
+  // 서버 함수는 공용 코드를 불러올 수 없어 상품 코드를 복제해 둔다. 원본과 어긋나면 여기서 잡는다.
+  assert.equal(packageQueries.length, 3);
+  assert.ok(packageQueries.every((url) => url.includes(`app_product_code=eq.${ILSEONG_APP_PRODUCT_CODE}`)));
 });
 
 test("판매 안내 rewrite는 검색로봇·방문자 문서를 SPA fallback보다 먼저 선택한다", () => {

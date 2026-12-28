@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ILSEONG_SHIPPING_FEE } from "@shared-domain/shipping";
 import arrival from "../../assets/ilseong-wolsim/preview/arrival.webp";
 import { ArrowRightIcon, SearchIcon } from "../../components/icons";
-import { trackIlseongBuyClick } from "../../lib/analytics";
+import { trackEvent, trackIlseongBuyClick } from "../../lib/analytics";
 import {
   formatOpensAt, ilseongOrderPath, isSalePeriod, optionPrice, setOriginalPrice, setPrice, won,
 } from "../../lib/ilseongOrder";
@@ -13,6 +13,7 @@ import PhotoFrame from "./PhotoFrame";
 import SectionTitle from "./SectionTitle";
 import { subjects } from "./subjects";
 import { useEntranceRef } from "./useEntranceRef";
+import { useInViewOnce } from "../../lib/useInViewOnce";
 import "./OrderSection.css";
 
 const discount = Math.round((1 - setPrice / setOriginalPrice) * 100);
@@ -57,9 +58,21 @@ function OrderDialog({ offer, onClose }) {
   const max = Math.min(99, (extra ? offer?.workbook : offer?.base)?.stock ?? 99);
   const quantity = Math.min(wanted, max);
   const total = (basePrice + (extra ? extraPrice : 0)) * quantity;
+  const itemId = offer?.productId;
+
+  function changeQuantity(next) {
+    setWanted(next);
+    trackEvent("quantity_change", {
+      itemId: itemId && String(itemId),
+      direction: next > quantity ? "increase" : "decrease",
+      quantityAfter: next,
+      maxQuantity: max,
+      uiSurface: "ilseong_order_dialog",
+    });
+  }
 
   return (
-    <DetailDialog title="일성월심 8주 패키지" onClose={onClose}>
+    <DetailDialog name="ilseong_order" surface="ilseong_order" title="일성월심 8주 패키지" onClose={onClose}>
       <div className="ilseong-inquiry">
         <div className="ilseong-inquiry__row">
           <strong>기본 세트</strong>
@@ -73,7 +86,15 @@ function OrderDialog({ offer, onClose }) {
               aria-describedby="ilseong-workbook-price"
               checked={extra}
               disabled={soldOut.base || soldOut.workbook}
-              onChange={(event) => setExtraWanted(event.target.checked)}
+              onChange={({ target: { checked } }) => {
+                setExtraWanted(checked);
+                trackEvent("product_option_select", {
+                  itemId: itemId && String(itemId),
+                  optionLabel: "수학 도착편 워크북",
+                  uiAction: checked ? "select" : "deselect",
+                  uiSurface: "ilseong_order_dialog",
+                });
+              }}
             />
             수학 도착편 워크북 추가
           </label>
@@ -91,9 +112,9 @@ function OrderDialog({ offer, onClose }) {
         <div className="ilseong-inquiry__row">
           <span>수량{max < 99 && quantity === max && <small> · 남은 수량 {max}세트</small>}</span>
           <div className="ilseong-inquiry__quantity">
-            <button aria-label="수량 줄이기" disabled={quantity === 1} onClick={() => setWanted(quantity - 1)} type="button">−</button>
+            <button aria-label="수량 줄이기" disabled={quantity === 1} onClick={() => changeQuantity(quantity - 1)} type="button">−</button>
             <output>{quantity}</output>
-            <button aria-label="수량 늘리기" disabled={quantity >= max} onClick={() => setWanted(quantity + 1)} type="button">+</button>
+            <button aria-label="수량 늘리기" disabled={quantity >= max} onClick={() => changeQuantity(quantity + 1)} type="button">+</button>
           </div>
         </div>
         <div className="ilseong-inquiry__row ilseong-inquiry__total">
@@ -107,7 +128,13 @@ function OrderDialog({ offer, onClose }) {
         <button
           className="ilseong-action"
           onClick={() => {
-            trackIlseongBuyClick(total);
+            trackIlseongBuyClick({
+              productId: itemId,
+              // 주문서(begin_checkout)의 옵션 이름과 같은 말을 쓴다
+              optionLabel: extra ? offer?.workbook?.label ?? "수학 도착편 워크북 포함" : "기본 세트",
+              quantity,
+              value: total,
+            });
             navigate(ilseongOrderPath(quantity, extra));
           }}
           type="button"
@@ -116,7 +143,12 @@ function OrderDialog({ offer, onClose }) {
         </button>
       </div>
       {showWorkbook && (
-        <DetailDialog title="수학 도착편 워크북" onClose={() => setShowWorkbook(false)}>
+        <DetailDialog
+          name="ilseong_workbook"
+          surface="ilseong_order_dialog"
+          title="수학 도착편 워크북"
+          onClose={() => setShowWorkbook(false)}
+        >
           <div className="ilseong-workbook">
             <img src={arrival} alt="수학 도착편 워크북 표지" />
             <strong>{subjects.arrival.title}</strong>
@@ -132,6 +164,12 @@ export default function OrderSection({ offer }) {
   const [open, setOpen] = useState(false);
   const closedLabel = offerClosedLabel(offer);
   const offerRef = useEntranceRef();
+  const actionRef = useRef(null);
+  useInViewOnce(actionRef, () => trackEvent("product_soldout_view", {
+    itemId: offer.productId && String(offer.productId),
+    soldoutType: `ilseong_${offer.state}`,
+    value: setPrice,
+  }), { enabled: Boolean(closedLabel) });
   return (
     <section aria-labelledby="order-title" className="ilseong-section ilseong-order" id="order">
       <SectionTitle label="2028 수능 스타트 SET" id="order-title">
@@ -183,7 +221,7 @@ export default function OrderSection({ offer }) {
             <small>배송비 {won(offer?.shippingFee ?? ILSEONG_SHIPPING_FEE)} 별도</small>
           </div>
           {closedLabel ? (
-            <button type="button" className="ilseong-action" disabled>{closedLabel}</button>
+            <button type="button" className="ilseong-action" disabled ref={actionRef}>{closedLabel}</button>
           ) : (
             <button type="button" className="ilseong-action" aria-haspopup="dialog" onClick={() => setOpen(true)}>
               지금 바로 구매하기 <ArrowRightIcon size="1.15em" strokeWidth={2.6} />

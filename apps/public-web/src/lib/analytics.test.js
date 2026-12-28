@@ -11,6 +11,7 @@ import {
   trackException,
   trackIlseongBuyClick,
   trackIlseongPackageView,
+  trackIlseongViewItem,
   trackPurchase,
   trackSelectContent,
   trackViewItem,
@@ -187,7 +188,7 @@ test("Meta: 일성월심 전용 페이지의 조회·구매하기는 두 데이�
   const metaCalls = [];
   window.fbq = (...args) => metaCalls.push(args);
   trackIlseongPackageView(259000);
-  trackIlseongBuyClick(274000);
+  trackIlseongBuyClick({ productId: 3132, optionLabel: "수학 도착편 워크북 포함", quantity: 1, value: 274000 });
   assert.deepEqual(
     metaCalls.map(([method, pixelId, name, params]) => [method, pixelId, name, params.value, params.currency]),
     [
@@ -198,8 +199,29 @@ test("Meta: 일성월심 전용 페이지의 조회·구매하기는 두 데이�
     ],
   );
   assert.equal(metaCalls[0][3].content_name, "일성월심 8주 패키지");
-  // 전용 페이지 이벤트는 GA4로 보내지 않는다(page_view로 충분).
-  assert.equal(calls.length, 0);
+  // Meta 조회는 GA4로 나가지 않고(GA4는 trackIlseongViewItem), 구매하기는 buy_click 하나로 나간다.
+  assert.deepEqual(calls, [["event", "buy_click", {
+    buy_type: "buy_now",
+    item_id: "3132",
+    item_count: 1,
+    ui_surface: "ilseong_order_dialog",
+    currency: "KRW",
+    value: 274000,
+    option_label: "수학 도착편 워크북 포함",
+  }]]);
+});
+
+test("GA4: 일성월심 조회는 주문서와 같은 상품 id로 보내고 Meta로는 보내지 않는다", () => {
+  const metaCalls = [];
+  window.fbq = (...args) => metaCalls.push(args);
+  trackIlseongViewItem({ productId: 3132, title: "일성월심 8주 패키지", price: 259000 });
+  // 판매 정보를 못 읽었으면 빈 id 대신 상품 이름만 싣는다.
+  trackIlseongViewItem({ productId: null, price: 259000 });
+  assert.deepEqual(calls.map(([, name, params]) => [name, params.value, params.items]), [
+    ["view_item", 259000, [{ item_id: "3132", item_name: "일성월심 8주 패키지", price: 259000, quantity: 1 }]],
+    ["view_item", 259000, [{ item_name: "일성월심 8주 패키지", price: 259000, quantity: 1 }]],
+  ]);
+  assert.equal(metaCalls.length, 0);
 });
 
 test("trackSelectContent: content_id 없으면 생략", () => {

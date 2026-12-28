@@ -11,6 +11,16 @@
       "permanent": true
     },
     {
+      "source": "/ilseong-wolsim/",
+      "destination": "/ilseong-wolsim",
+      "permanent": true
+    },
+    {
+      "source": "/ilseong-wolsim/refund/",
+      "destination": "/ilseong-wolsim/refund",
+      "permanent": true
+    },
+    {
       "source": "/products/:path*",
       "destination": "/",
       "permanent": true

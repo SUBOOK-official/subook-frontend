@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons";
 import { ReviewStars } from "../../components/ProductReviewsSection";
+import { trackListPagination } from "../../lib/analytics";
 import { REVIEW_PAGE_SIZE } from "../../lib/publicReviewsUtils";
 import DetailDialog from "./DetailDialog";
 import { featuredReviews, purchaseReviews } from "./reviewData";
@@ -11,12 +12,15 @@ const pageCount = Math.ceil(purchaseReviews.length / REVIEW_PAGE_SIZE);
 
 export default function PurchaseReviews() {
   const [page, setPage] = useState(1);
-  const [activePhoto, setActivePhoto] = useState(null);
+  const [activeReview, setActiveReview] = useState(null);
   const section = useRef(null);
   const start = (page - 1) * REVIEW_PAGE_SIZE;
   const visible = purchaseReviews.slice(start, start + REVIEW_PAGE_SIZE);
 
   function goToPage(next) {
+    trackListPagination("ilseong_reviews", {
+      pageNumber: next, previousPage: page, totalPages: pageCount, navMethod: next > page ? "next" : "prev",
+    });
     setPage(next);
     section.current.focus({ preventScroll: true });
     section.current.scrollIntoView({ block: "start", behavior: "instant" });
@@ -50,7 +54,7 @@ export default function PurchaseReviews() {
                 aria-haspopup="dialog"
                 aria-label={`${photo.alt} 사진 크게 보기`}
                 className="ilseong-feedback__photo"
-                onClick={() => setActivePhoto(photo)}
+                onClick={() => setActiveReview({ id, photo })}
                 type="button"
               >
                 <img alt={photo.alt} loading="lazy" src={photo.src} />
@@ -70,9 +74,15 @@ export default function PurchaseReviews() {
           </nav>
         )}
       </div>
-      {activePhoto && (
-        <DetailDialog title={activePhoto.alt} onClose={() => setActivePhoto(null)}>
-          <img alt={activePhoto.alt} src={activePhoto.src} />
+      {activeReview && (
+        <DetailDialog
+          name="ilseong_review_photo"
+          contentId={`review_${activeReview.id}`}
+          surface="ilseong_reviews"
+          title={activeReview.photo.alt}
+          onClose={() => setActiveReview(null)}
+        >
+          <img alt={activeReview.photo.alt} src={activeReview.photo.src} />
         </DetailDialog>
       )}
     </section>

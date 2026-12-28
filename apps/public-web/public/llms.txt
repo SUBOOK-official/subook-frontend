@@ -23,6 +23,7 @@
 - [수능 한국사 교재](https://subook.kr/store/subject/한국사)
 - 시리즈별 목록 (/store/series/{시리즈}): [시대인재 숏컷](https://subook.kr/store/series/숏컷) · [볼텍스](https://subook.kr/store/series/볼텍스) · [엣지](https://subook.kr/store/series/엣지) · [브릿지](https://subook.kr/store/series/브릿지) · [엑셀러레이터](https://subook.kr/store/series/엑셀러레이터) · [서바이벌](https://subook.kr/store/series/서바이벌) · [강기본](https://subook.kr/store/series/강기본)
 - 강사별 목록 (/store/instructor/{강사명}): [박종민](https://subook.kr/store/instructor/박종민) · [이동준](https://subook.kr/store/instructor/이동준) · [안가람](https://subook.kr/store/instructor/안가람) · [김현우](https://subook.kr/store/instructor/김현우) · [김범찬](https://subook.kr/store/instructor/김범찬) · [이신혁](https://subook.kr/store/instructor/이신혁) · [김강민](https://subook.kr/store/instructor/김강민) · [손창빈](https://subook.kr/store/instructor/손창빈) · [현우진](https://subook.kr/store/instructor/현우진) · [강민철](https://subook.kr/store/instructor/강민철) · [백호](https://subook.kr/store/instructor/백호)
+- [일성월심 2028 수능 스타트 패키지](https://subook.kr/ilseong-wolsim): 과목별 하루 20분, 8주 완성 학습지 세트. 수북이 직접 만들어 파는 새 상품이며 배송비는 3,500원이다.
 - [교재 판매 (수거 신청)](https://subook.kr/pickup/new)
 - [자주 묻는 질문](https://subook.kr/faq)
 - [학원·교육기관 B2B 교재 공급](https://subook.kr/b2b)
