@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { isSupabaseConfigured, supabase } from "@shared-supabase/publicSupabaseClient";
 import PublicOAuthButtons from "../components/PublicOAuthButtons";
@@ -6,7 +7,7 @@ import SignupPhoneVerification from "../components/SignupPhoneVerification";
 import { normalizeMemberPhone } from "@shared-supabase/memberIdentityClient";
 import brandLogoImage from "../assets/brand/logo-horizontal.png";
 import PublicToastMessage from "../components/PublicToastMessage";
-import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon } from "../components/icons";
+import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon, MailIcon } from "../components/icons";
 import { usePublicAuth } from "../contexts/PublicAuthContext";
 import { parseIlseongOrder } from "../lib/ilseongOrder";
 import { getPublicAccountAccessState } from "../lib/publicAuthAccess";
@@ -98,6 +99,9 @@ function PublicSignupPage() {
   const orderPath = parseIlseongOrder(location.state?.from) ? location.state.from : null;
   const loginState = orderPath ? { from: orderPath } : undefined;
   const returnPath = orderPath ?? (referralCode ? referralReturnPath(referralCode) : null);
+  // 간편 가입을 먼저 보여 주고 이메일 폼은 고른 사람에게만 펼친다.
+  // 로그인 화면에서 이메일을 들고 넘어온 사람은 이메일 가입을 고른 것이라 바로 펼친다.
+  const [isEmailFormOpen, setIsEmailFormOpen] = useState(() => Boolean(location.state?.prefillEmail || location.state?.email));
 
   const [formValues, setFormValues] = useState(() => ({
     // location.state.prefillEmail 로 넘어온 경우(로그인 페이지에서 legacy 안내 → 회원가입 CTA) 자동 입력
@@ -199,6 +203,12 @@ function PublicSignupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const normalizedEmail = normalizeEmail(formValues.email);
+  // 휴대폰 인증은 처음 인증코드를 보낸 이메일에 묶인다. 그 뒤 이메일을 바꾸면 번호 인증부터 다시 받는다.
+  const isPhoneClaimedByOtherEmail = Boolean(phoneProof?.claimedEmail) && phoneProof.claimedEmail !== normalizedEmail;
+  const isPhoneVerified =
+    Boolean(phoneProof) &&
+    phoneProof.phone === normalizeMemberPhone(formValues.phone) &&
+    !isPhoneClaimedByOtherEmail;
   const passwordStrength = useMemo(() => getPasswordStrengthState(formValues.password), [formValues.password]);
   const isPasswordMatch =
     formValues.passwordConfirm.length > 0 && formValues.password === formValues.passwordConfirm;
@@ -385,12 +395,24 @@ function PublicSignupPage() {
       [key]: "",
     }));
 
-    if (key === "email") {
-      setFieldErrors((currentValue) => ({
-        ...currentValue,
-        email: "",
-      }));
+    // 이메일 모양이 갖춰지면 칸을 벗어나기 전에 중복 확인을 시작해 인증코드 버튼을 바로 쓸 수 있게 한다.
+    if (key === "email" && isValidEmailFormat(nextValue)) {
+      setEmailTouched(true);
     }
+  };
+
+  const handleOpenEmailForm = () => {
+    trackSelectContent("auth_entry", "email_signup", { uiSurface: "signup" });
+    // 누른 자리에서 바로 번호를 적을 수 있도록 폼을 그린 뒤 첫 칸에 커서를 둔다(iOS 키보드는 같은 동작 안에서만 열린다).
+    flushSync(() => setIsEmailFormOpen(true));
+    document.getElementById("public-signup-phone")?.focus();
+  };
+
+  const handlePhoneVerified = (proof) => {
+    setPhoneProof(proof);
+    setCodeError("");
+    setFieldErrors((current) => ({ ...current, phone: "" }));
+    if (proof) document.getElementById("public-signup-email")?.focus();
   };
 
   const handleEmailBlur = () => {
@@ -522,7 +544,7 @@ function PublicSignupPage() {
   // 검증 통과한 첫 에러 필드를 찾아 scrollIntoView + focus.
   // 사용자가 "왜 가입이 안 눌리지?" 혼란 없이, 어떤 필드가 미충족인지 즉시 시각화.
   const focusFirstError = (errors) => {
-    const order = ["email", "verification", "password", "passwordConfirm", "name", "phone", "agreements"];
+    const order = ["phone", "email", "verification", "password", "passwordConfirm", "name", "agreements"];
     const firstKey = order.find((key) => errors[key]);
     if (!firstKey) return;
 
@@ -549,12 +571,13 @@ function PublicSignupPage() {
   };
 
   const validateFields = () => {
+    // 화면에 보이는 순서와 같아야 첫 오류 계측(errorKeys[0])이 맞는다.
     const nextErrors = {
+      phone: "",
       email: "",
       password: "",
       passwordConfirm: "",
       name: "",
-      phone: "",
       agreements: "",
     };
 
@@ -592,6 +615,8 @@ function PublicSignupPage() {
       nextErrors.phone = "필수 항목입니다.";
     } else if (!hasValidPhoneNumber(formValues.phone)) {
       nextErrors.phone = "연락처 형식을 확인해 주세요.";
+    } else if (!isPhoneVerified) {
+      nextErrors.phone = "휴대폰 인증을 완료해 주세요.";
     }
 
     if (!hasRequiredAgreements) {
@@ -777,8 +802,8 @@ function PublicSignupPage() {
       return;
     }
     if (resendCooldown > 0 || verificationStatus === "sending") return;
-    if (!phoneProof || phoneProof.email !== normalizedEmail || phoneProof.phone !== normalizeMemberPhone(formValues.phone)) {
-      setCodeError("휴대폰 인증을 먼저 완료해 주세요.");
+    if (!isPhoneVerified) {
+      setFieldErrors((current) => ({ ...current, phone: "휴대폰 인증을 먼저 완료해 주세요." }));
       document.getElementById("public-signup-phone")?.focus(); return;
     }
 
@@ -806,6 +831,7 @@ function PublicSignupPage() {
 
     // GA4 signup_otp_send — 발송 성공. email_verify_complete와의 격차 = 코드 입력 이탈.
     trackEvent("signup_otp_send", { result: "ok", isResend });
+    setPhoneProof((current) => (current ? { ...current, claimedEmail: normalizedEmail } : current));
     setVerificationStatus("sent");
     setVerifiedEmail("");
     setResendCooldown(RESEND_COOLDOWN_SECONDS);
@@ -872,7 +898,8 @@ function PublicSignupPage() {
 
   // 이메일이 변경되면 인증 상태 리셋 (다른 이메일은 다시 받아야 함).
   useEffect(() => {
-    if (verifiedEmail && normalizedEmail !== verifiedEmail) {
+    const codeEmail = verifiedEmail || phoneProof?.claimedEmail;
+    if (codeEmail && normalizedEmail !== codeEmail) {
       setVerificationStatus("idle");
       setVerificationCode("");
       setVerifiedEmail("");
@@ -922,31 +949,46 @@ function PublicSignupPage() {
             </button>
 
             <div className="public-auth-brand-lockup">
-              <Link className="public-auth-brand" to="/">
-                <img alt="수북 SUBOOK" className="public-auth-brand__logo" src={brandLogoImage} />
-              </Link>
+              {/* 일성월심을 주문하다 온 사람에게는 나가는 링크를 두지 않는다. */}
+              {orderPath ? (
+                <span className="public-auth-brand">
+                  <img alt="수북 SUBOOK" className="public-auth-brand__logo" src={brandLogoImage} />
+                </span>
+              ) : (
+                <Link className="public-auth-brand" to="/">
+                  <img alt="수북 SUBOOK" className="public-auth-brand__logo" src={brandLogoImage} />
+                </Link>
+              )}
               <p className="public-auth-brand-lockup__tagline">수능을 위한 가장 똑똑한 선택</p>
             </div>
 
             <div className="public-auth-card__heading">
               <h1 className="public-auth-card__title" id="public-signup-heading">
-                회원가입
+                {orderPath ? "가입하고 바로 구매하기" : "회원가입"}
               </h1>
-              {orderPath && (
-                <Link className="public-auth-link-row__link" to="/login" state={loginState}>
-                  이미 수북 회원이신가요? 로그인하기
-                </Link>
-              )}
             </div>
 
             <PublicOAuthButtons
               analyticsSurface="signup_page"
               contextLabel="회원가입"
-              dividerLabel="또는 이메일로 계속"
-              dividerPosition="bottom"
+              dividerLabel="이메일로 가입"
+              dividerPosition={isEmailFormOpen ? "bottom" : "none"}
+              hint="1초 만에 시작하기"
+              isHero
               placement="top"
               redirectTo={`${window.location.origin}/auth/callback?next=${encodeURIComponent(returnPath ?? "/mypage")}`}
-            />
+            >
+              {isEmailFormOpen ? null : (
+                <button
+                  className="public-auth-social__button public-auth-social__button--email"
+                  onClick={handleOpenEmailForm}
+                  type="button"
+                >
+                  <span aria-hidden="true" className="public-auth-social__button-brand"><MailIcon size={20} /></span>
+                  <span>이메일로 시작하기</span>
+                </button>
+              )}
+            </PublicOAuthButtons>
 
             {referralCode ? <p className="public-auth-alert public-auth-alert--info">가입을 완료하면 나와 초대한 친구에게 각각 4,000원 쿠폰이 지급됩니다. 교재 3만원 이상 구매 시 사용할 수 있습니다.</p> : null}
 
@@ -961,12 +1003,24 @@ function PublicSignupPage() {
 
             {pageAlert ? <div className="public-auth-alert public-auth-alert--error">{pageAlert}</div> : null}
 
+            {isEmailFormOpen ? (
             <form className="public-auth-form-card" noValidate onSubmit={handleSubmit}>
+              <SignupPhoneVerification
+                disabled={verificationStatus === "verified" || isSubmitting}
+                errorMessage={fieldErrors.phone}
+                notice={isPhoneClaimedByOtherEmail ? "이메일을 바꾸면 휴대폰 인증을 다시 받아야 해요." : ""}
+                onPhoneChange={handleChangeValue("phone")}
+                onVerified={handlePhoneVerified}
+                phone={formValues.phone}
+                usedChallengeId={isPhoneClaimedByOtherEmail ? phoneProof.id : null}
+                verified={isPhoneVerified}
+              />
+
               <div className={`public-auth-field-row ${fieldErrors.email ? "is-error" : ""}`}>
                 <label className="public-auth-field-row__label" htmlFor="public-signup-email">
                   이메일 <span className="public-auth-field-row__required">*</span>
                 </label>
-                <div className="public-auth-field-row__control">
+                <div className="public-auth-field-row__control public-auth-field-row__control--with-send">
                   <input
                     autoComplete="email"
                     className="public-auth-field-row__input"
@@ -977,6 +1031,23 @@ function PublicSignupPage() {
                     type="email"
                     value={formValues.email}
                   />
+                  {/* 인증을 마치면 버튼을 거둔다(인증코드 칸이 완료를 표시). */}
+                  {verificationStatus !== "verified" ? (
+                    <button
+                      className="public-auth-field-row__send"
+                      disabled={!isEmailAvailable || verificationStatus === "sending" || verificationStatus === "verifying" || resendCooldown > 0}
+                      onClick={handleSendOtp}
+                      type="button"
+                    >
+                      {verificationStatus === "sending"
+                        ? "보내는 중"
+                        : resendCooldown > 0
+                          ? `${resendCooldown}초`
+                          : verificationStatus === "sent" || verificationStatus === "verifying"
+                            ? "다시 받기"
+                            : "인증코드 받기"}
+                    </button>
+                  ) : null}
                 </div>
                 {emailStatus.state === "duplicate" ? (
                   <p className="public-auth-inline-message public-auth-inline-message--error">
@@ -1018,31 +1089,6 @@ function PublicSignupPage() {
                   </>
                 ) : null}
               </div>
-
-              <SignupPhoneVerification email={normalizedEmail} phone={formValues.phone} onPhoneChange={handleChangeValue("phone")} proof={phoneProof} onVerified={setPhoneProof} disabled={verificationStatus === "verified" || isSubmitting} />
-
-              {/* 이메일이 '사용 가능' 으로 확인된 후에만 인증코드 받기 버튼 노출.
-                  - 인증 완료(verified) 후에는 row를 숨김 (인증코드 row 자체가 ✓ 표시).
-                  - sending / sent / verifying 중에는 버튼 라벨로 상태 안내. */}
-              {isEmailAvailable && verificationStatus !== "verified" ? (
-                <div className="public-auth-field-row" style={{ marginTop: -8 }}>
-                  <button
-                    className="public-auth-button"
-                    disabled={!phoneProof || phoneProof.email !== normalizedEmail || verificationStatus === "sending" || verificationStatus === "verifying" || resendCooldown > 0}
-                    onClick={handleSendOtp}
-                    style={{ width: "100%" }}
-                    type="button"
-                  >
-                    {verificationStatus === "sending"
-                      ? "인증코드 보내는 중..."
-                      : resendCooldown > 0
-                        ? `${resendCooldown}초 후 다시 받을 수 있어요`
-                        : verificationStatus === "sent" || verificationStatus === "verifying"
-                          ? "인증코드 다시 받기"
-                          : "이메일 인증코드 받기"}
-                  </button>
-                </div>
-              ) : null}
 
               {/* 인증코드 row: '인증코드 받기' 누른 후 노출. 6자리 자동 검증. */}
               {(verificationStatus === "sent" || verificationStatus === "verifying" || verificationStatus === "verified" || codeError) ? (
@@ -1259,6 +1305,14 @@ function PublicSignupPage() {
                 )}
               </button>
             </form>
+            ) : null}
+
+            <div className="public-auth-link-row public-auth-signup-login">
+              <span>이미 수북 회원이신가요?</span>
+              <Link className="public-auth-link-row__link" to="/login" state={loginState}>
+                로그인
+              </Link>
+            </div>
           </section>
         </div>
       </main>

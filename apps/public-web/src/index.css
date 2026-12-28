@@ -4425,6 +4425,45 @@ img {
   }
 }
 
+/* 입력칸 안의 인증번호 받기 버튼 — 칸 높이보다 낮게 두어 테두리와 겹치지 않게 한다. */
+.public-auth-field-row__control--with-send {
+  gap: 8px;
+  padding-right: 7px;
+}
+
+.public-auth-field-row__control--with-send .public-auth-field-row__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.public-auth-field-row__send {
+  flex: none;
+  min-width: 56px;
+  min-height: 34px;
+  border: 0;
+  border-radius: var(--public-radius-sm);
+  padding: 0 12px;
+  background: var(--public-ds-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.public-auth-field-row__send--quiet {
+  background: transparent;
+  color: var(--public-ds-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.public-auth-field-row__send:disabled {
+  background: var(--public-ds-divider);
+  color: var(--public-ds-text-muted);
+  cursor: not-allowed;
+}
+
 .public-auth-field-row__toggle {
   min-width: 44px;
   min-height: 44px;
@@ -4744,6 +4783,77 @@ img {
 .public-auth-social__button--kakao {
   background: #fee500;
   color: #111111;
+}
+
+.public-auth-social__button--email {
+  border-color: #dadce0;
+  background: #ffffff;
+  color: var(--public-ds-text);
+}
+
+/* 버튼 위 말풍선 */
+.public-auth-social__hint {
+  position: relative;
+  align-self: center;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--public-radius-md);
+  background: var(--public-ds-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.public-auth-social__hint::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  border: 6px solid transparent;
+  border-top-color: var(--public-ds-primary);
+  border-bottom-width: 0;
+  transform: translateX(-50%);
+}
+
+/* 가입 화면의 간편 가입 버튼 — 같은 크기로 쌓고 아이콘은 왼쪽에 고정 */
+.public-auth-social--hero .public-auth-social__buttons {
+  gap: 12px;
+}
+
+.public-auth-social--hero .public-auth-social__button {
+  position: relative;
+  min-height: 54px;
+  border-radius: var(--public-radius-lg);
+  padding: 0 52px;
+  font-size: 16px;
+}
+
+.public-auth-social--hero .public-auth-social__button-brand {
+  position: absolute;
+  left: 20px;
+}
+
+.public-auth-social--hero .public-auth-social__divider {
+  margin: 14px 0 12px;
+}
+
+.public-auth-signup-login {
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--public-ds-text-secondary);
+  font-size: 14px;
+}
+
+.public-auth-signup-login .public-auth-link-row__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .public-auth-social__button--naver {

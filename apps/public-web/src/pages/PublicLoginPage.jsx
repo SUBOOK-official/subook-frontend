@@ -449,6 +449,7 @@ function PublicLoginPage() {
               contextLabel="로그인"
               dividerLabel="또는 이메일로 계속"
               dividerPosition="bottom"
+              hint="비밀번호 없이 바로 로그인"
               placement="top"
               redirectTo={`${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`}
             />

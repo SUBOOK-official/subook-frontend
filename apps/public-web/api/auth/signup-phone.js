@@ -19,9 +19,11 @@ export default async function handler(req, res) {
   };
   try {
     if (req.body?.action === "send") {
-      const email = String(req.body.email || "").trim().toLowerCase();
+      // 가입 화면은 번호부터 인증하므로 이메일이 없다. 이메일을 함께 보내는 이전 화면의 요청도 받는다.
+      const email = String(req.body.email || "").trim().toLowerCase() || null;
       const phone = String(req.body.phone || "").replace(/\D/g, "");
-      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^010\d{8}$/.test(phone)) return fail(400, "이메일과 휴대폰 번호를 확인해 주세요.");
+      if (!/^010\d{8}$/.test(phone)) return fail(400, "휴대폰 번호를 확인해 주세요.");
+      if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return fail(400, "이메일을 확인해 주세요.");
       const { SOLAPI_API_KEY: apiKey, SOLAPI_API_SECRET: apiSecret, SOLAPI_FROM: from } = process.env;
       if (!apiKey || !apiSecret || !from) return fail(503, "인증 서비스를 준비 중입니다.");
       const id = randomUUID(); const secret = randomBytes(32).toString("hex"); const code = String(randomInt(100000, 1000000));

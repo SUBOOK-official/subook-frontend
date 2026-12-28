@@ -24,19 +24,21 @@ test('카카오 API의 인증 번호와 JWT identity가 일치해야 SMS를 생�
   verified=true;phone='';res=response();await kakaoHandler(req,res);assert.equal(res.body.status,'sms_required');assert.equal(claims.length,1);
   res=response();await kakaoHandler({...req,headers:{}},res);assert.equal(res.code,401);
 });
-test('가입 전 SMS는 이메일·번호·한도 검사 뒤 전송하며 Auth 계정을 생성하지 않는다',async(t)=>{
-  config(t);const calls=[];let limited=false;
+test('가입 전 SMS는 번호·한도 검사 뒤 전송하고 이메일은 나중에 받으며 Auth 계정을 생성하지 않는다',async(t)=>{
+  config(t);const calls=[];let limited=false,email='member@example.invalid';
   t.mock.method(globalThis,'fetch',async(url,options)=>{
     calls.push(String(url));
     if(String(url).endsWith('/reserve_signup_phone_challenge')){
-      const data=JSON.parse(options.body);assert.equal(data.p_email,'member@example.invalid');assert.equal(data.p_phone,'01012345678');assert.match(data.p_secret_hash,/^[a-f0-9]{64}$/);assert.match(data.p_ip_hash,/^[a-f0-9]{64}$/);
+      const data=JSON.parse(options.body);assert.equal(data.p_email,email);assert.equal(data.p_phone,'01012345678');assert.match(data.p_secret_hash,/^[a-f0-9]{64}$/);assert.match(data.p_ip_hash,/^[a-f0-9]{64}$/);
       return Response.json(limited?{success:false,error:'한도 초과'}:{success:true});
     }
     if(String(url).startsWith('https://api.solapi.com/'))return Response.json({statusCode:'2000'});
     throw Error('Unexpected request, including Auth creation');
   });
   const req={method:'POST',headers:{'x-vercel-forwarded-for':'127.0.0.1'},body:{action:'send',email:'Member@example.invalid',phone:'010-1234-5678'}};
-  let res=response();await signupHandler({...req,body:{...req.body,email:''}},res);assert.equal(res.code,400);assert.equal(calls.length,0);
+  let res=response();await signupHandler({...req,body:{...req.body,email:'not-an-email'}},res);assert.equal(res.code,400);
+  res=response();await signupHandler({...req,body:{action:'send',phone:'02-123-4567'}},res);assert.equal(res.code,400);assert.equal(calls.length,0);
   res=response();await signupHandler(req,res);assert.equal(res.code,200);assert.match(res.body.secret,/^[a-f0-9]{64}$/);assert.equal(calls.length,2);
-  limited=true;res=response();await signupHandler(req,res);assert.equal(res.code,429);assert.equal(calls.length,3);
+  email=null;res=response();await signupHandler({...req,body:{action:'send',phone:'010-1234-5678'}},res);assert.equal(res.code,200);assert.equal(calls.length,4);
+  limited=true;res=response();await signupHandler({...req,body:{action:'send',phone:'010-1234-5678'}},res);assert.equal(res.code,429);assert.equal(calls.length,5);
 });

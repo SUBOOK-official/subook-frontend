@@ -139,6 +139,13 @@ function PublicOAuthButtons({
   providers = null,
   // 화면 목적에 맞춘 버튼 문구. 미지정 화면은 기존 로그인 문구를 유지한다.
   providerLabels = {},
+  // 버튼 위 말풍선 문구(선택). 카카오 버튼 문구는 가이드상 바꿀 수 없어 안내는 버튼 밖에 둔다.
+  // https://developers.kakao.com/docs/ko/kakaosync/design-guide
+  hint = "",
+  // true면 가입 화면용 큰 버튼(아이콘 왼쪽 고정)으로 그린다.
+  isHero = false,
+  // 같은 묶음에 이어 붙일 버튼(선택) — 예: 이메일로 시작하기
+  children = null,
 }) {
   const [activeProvider, setActiveProvider] = useState("");
   const [notice, setNotice] = useState("");
@@ -207,7 +214,7 @@ function PublicOAuthButtons({
   return (
     <section
       aria-label={`${contextLabel} 소셜 로그인`}
-      className={`public-auth-social public-auth-social--${placement}`}
+      className={`public-auth-social public-auth-social--${placement}${isHero ? " public-auth-social--hero" : ""}`}
     >
       {dividerPosition === "top" ? dividerElement : null}
 
@@ -221,6 +228,7 @@ function PublicOAuthButtons({
       ) : null}
 
       <div className="public-auth-social__buttons">
+        {hint ? <p className="public-auth-social__hint">{hint}</p> : null}
         {(providers
           ? oauthProviders.filter((config) => providers.includes(config.provider))
           : oauthProviders
@@ -255,6 +263,7 @@ function PublicOAuthButtons({
             </button>
           );
         })}
+        {children}
       </div>
 
       {dividerPosition === "bottom" ? dividerElement : null}
