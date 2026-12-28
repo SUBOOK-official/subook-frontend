@@ -56,16 +56,10 @@
   line-height: 1.6;
 }
 
-.ilseong-feedback__photos {
-  display: flex;
-  gap: 1.5cqw;
-  margin-top: 3cqw;
-}
-
 .ilseong-feedback__photo {
-  flex: 1;
-  min-width: 0;
-  max-width: 30cqw;
+  display: block;
+  width: 30cqw;
+  margin-top: 3cqw;
   overflow: hidden;
   border-radius: 2cqw;
   cursor: zoom-in;
@@ -115,18 +109,22 @@
   .ilseong-feedback__best { font-size: 13px; }
   .ilseong-feedback article h3 { font-size: 20px; }
   .ilseong-feedback article p { font-size: 16px; line-height: 1.75; }
-  .ilseong-feedback__photos { gap: 12px; margin-top: 20px; }
-  .ilseong-feedback__photo { max-width: 128px; border-radius: 10px; }
+  .ilseong-feedback__photo { width: 128px; margin-top: 20px; border-radius: 10px; }
   .ilseong-feedback__pages { gap: 18px; }
   .ilseong-feedback__pages button { padding-inline: 12px; }
 }
 
 @media (min-width: 900px) {
-  .ilseong-feedback article:has(.ilseong-feedback__photos) {
+  .ilseong-feedback article:has(.ilseong-feedback__photo) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
     column-gap: 32px;
   }
-  .ilseong-feedback__photos { grid-area: 1 / 2 / 3; align-self: center; margin: 0; }
-  .ilseong-feedback__photo { width: clamp(95px, 10cqw, 128px); }
+  .ilseong-feedback__photo {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    width: clamp(95px, 10cqw, 128px);
+    margin: 0;
+  }
 }

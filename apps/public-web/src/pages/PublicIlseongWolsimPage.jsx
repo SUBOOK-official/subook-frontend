@@ -6,11 +6,11 @@ import dayCharacter from "../assets/ilseong-wolsim/day.svg";
 import depthCharacter from "../assets/ilseong-wolsim/depth.svg";
 import monthCharacter from "../assets/ilseong-wolsim/month.svg";
 import reviewSales from "../assets/ilseong-wolsim/review-sales.png";
-import reviewStars from "../assets/ilseong-wolsim/review-stars.svg";
 import storyDiary from "../assets/ilseong-wolsim/gallery/2508.webp";
 import unboxingCover from "../assets/ilseong-wolsim/unboxing-cover.jpg";
 import unboxingLoop from "../assets/ilseong-wolsim/unboxing-loop.webp";
 import unboxingVideo from "../assets/ilseong-wolsim/unboxing.mp4";
+import { ReviewStars } from "../components/ProductReviewsSection";
 import PublicPageFrame from "../components/PublicPageFrame";
 import { ChevronRightIcon, CloseIcon, PlusIcon } from "../components/icons";
 import { setOriginalPrice, setPrice, won } from "../lib/ilseongOrder";
@@ -21,6 +21,7 @@ import { useScrollMotion } from "./ilseong-wolsim/useScrollMotion";
 import { usePageMeta } from "../lib/usePageMeta";
 import { trackIlseongPackageView } from "../lib/analytics";
 import "./PublicIlseongWolsimPage.css";
+import DetailDialog from "./ilseong-wolsim/DetailDialog";
 import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
 import LoopVideo from "./ilseong-wolsim/LoopVideo";
 import OrderSection, { DiscountBadge, offerClosedLabel, SalePeriod } from "./ilseong-wolsim/OrderSection";
@@ -30,8 +31,7 @@ import ProductSections from "./ilseong-wolsim/ProductSections";
 import PurchaseReviews from "./ilseong-wolsim/PurchaseReviews";
 import { KakaoContact, Questions } from "./ilseong-wolsim/QuestionsAndContact";
 import Recommendations from "./ilseong-wolsim/Recommendations";
-import { reviewExamples } from "./ilseong-wolsim/reviewExamples";
-import purchaseReviews from "./ilseong-wolsim/reviewTexts.json";
+import { featuredReviews, purchaseReviews } from "./ilseong-wolsim/reviewData";
 import SectionTitle from "./ilseong-wolsim/SectionTitle";
 import { Authors, Research, Routine } from "./ilseong-wolsim/StudySections";
 
@@ -228,6 +228,53 @@ function MentoringCoupon() {
   );
 }
 
+const parentShortId = "JaLGCjEA9SU";
+
+function ParentInterview() {
+  const [open, setOpen] = useState(false);
+  const [cover, setCover] = useState(`https://i.ytimg.com/vi/${parentShortId}/maxresdefault.jpg`);
+
+  return (
+    <>
+      <button
+        aria-haspopup="dialog"
+        aria-label="일성월심 학부모 인터뷰 재생"
+        className="ilseong-story__interview"
+        onClick={() => setOpen(true)}
+        type="button"
+      >
+        <PhotoFrame className="ilseong-story__photo">
+          <img alt="" loading="lazy" src={cover} onError={() => setCover(storyDiary)} />
+        </PhotoFrame>
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 20.1957V3.80421C6 3.01878 6.86395 2.53993 7.53 2.95621L20.6432 11.152C21.2699 11.5436 21.2699 12.4563 20.6432 12.848L7.53 21.0437C6.86395 21.46 6 20.9812 6 20.1957Z" />
+        </svg>
+        <span className="ilseong-story__caption">학부모 인터뷰</span>
+      </button>
+      {open && (
+        <DetailDialog title="일성월심 학부모 인터뷰" onClose={() => setOpen(false)}>
+          <iframe
+            allow="autoplay; encrypted-media; picture-in-picture; web-share"
+            allowFullScreen
+            className="ilseong-story__player"
+            referrerPolicy="strict-origin-when-cross-origin"
+            src={`https://www.youtube-nocookie.com/embed/${parentShortId}?autoplay=1&playsinline=1&rel=0`}
+            title="일성월심 학부모 인터뷰"
+          />
+          <a
+            className="ilseong-story__youtube"
+            href={`https://www.youtube.com/shorts/${parentShortId}`}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            YouTube에서 보기 <ChevronRightIcon />
+          </a>
+        </DetailDialog>
+      )}
+    </>
+  );
+}
+
 function SuccessStory() {
   const titleRef = useEntranceRef();
   const copyRef = useEntranceRef();
@@ -255,9 +302,7 @@ function SuccessStory() {
           </strong>
         </p>
       </blockquote>
-      <PhotoFrame className="ilseong-story__photo">
-        <img alt="공부한 날을 기록한 일성월심 다이어리와 스티커판" loading="lazy" src={storyDiary} />
-      </PhotoFrame>
+      <ParentInterview />
     </section>
   );
 }
@@ -295,15 +340,15 @@ function LearningReviews() {
   const trackRef = useEntranceRef();
   const [paused, setPaused] = useState(false);
 
-  const cards = reviewExamples.filter((review) => review.photo && review.rating === 5).map((review) => (
-    <li className="ilseong-review" key={review.title}>
-      <img alt="" className="ilseong-review__photo" loading="lazy" src={review.photo} />
+  const cards = featuredReviews.map(({ id, alias, rating, photo, title, body }) => (
+    <li className="ilseong-review" key={id}>
+      {photo && <img alt={photo.alt} className="ilseong-review__photo" loading="lazy" src={photo.src} />}
       <div className="ilseong-review__meta">
-        {review.name} · {review.profile}
-        <img alt="별점 5점" className="ilseong-review__stars" height="60" src={reviewStars} width="316" />
+        {alias}
+        {rating >= 1 && rating <= 5 && <ReviewStars rating={rating} size={16} />}
       </div>
-      <strong>{review.title}</strong>
-      <p>{review.body}</p>
+      <strong>{title}</strong>
+      <p>{body}</p>
     </li>
   ));
 
@@ -329,7 +374,9 @@ function LearningReviews() {
           type="button"
         />
       </div>
-      <a className="ilseong-reviews__all" href="#reviews">후기 전체 보기 <ChevronRightIcon /></a>
+      <a className="ilseong-reviews__all" href="#reviews" onClick={alignSectionLink}>
+        후기 전체 보기 <ChevronRightIcon />
+      </a>
     </section>
   );
 }
