@@ -8,7 +8,7 @@ import { homeShortcuts } from "../../lib/ilseongHome";
 import ilseongLogo from "../../assets/ilseong-wolsim/home-shortcut.png";
 import "./ThemeQuickLinks.css";
 
-export default function ThemeQuickLinks() {
+export default function ThemeQuickLinks({ showIlseong }) {
   const [themes, setThemes] = useState(null);
   useEffect(() => {
     let cancelled = false;
@@ -24,12 +24,13 @@ export default function ThemeQuickLinks() {
     const timer = window.setInterval(refresh, 30000);
     return () => { cancelled = true; window.clearInterval(timer); };
   }, []);
-  if (!themes) return null;
+  const links = homeShortcuts(themes ?? [], ilseongLogo, showIlseong);
+  if (!links.length) return null;
   return (
     <div className="home-theme-links-section">
       <ContentContainer>
         <nav className="home-theme-links" aria-label="테마별 교재 바로가기">
-          {homeShortcuts(themes, ilseongLogo).map((theme) => (
+          {links.map((theme) => (
             <Link
               key={theme.id}
               to={theme.href ?? `/themes/${theme.id}`}

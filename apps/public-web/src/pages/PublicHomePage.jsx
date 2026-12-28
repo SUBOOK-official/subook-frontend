@@ -8,7 +8,7 @@ import ThemeQuickLinks from "../components/home/ThemeQuickLinks";
 import B2bCTA from "../components/home/B2bCTA";
 import AutomaticHeroBanner from "../components/home/AutomaticHeroBanner";
 import useAutomaticBookBanners from "../lib/useAutomaticBookBanners";
-import { homeHeroSlides } from "../lib/ilseongHome";
+import { homeHeroSlides, showsIlseongShortcut } from "../lib/ilseongHome";
 import { isSalePeriod } from "../lib/ilseongOrder";
 import { useIlseongOffer } from "../lib/useIlseongOffer";
 import ilseongEvent from "../assets/ilseong-wolsim/home-banner-1.webp";
@@ -103,7 +103,7 @@ function PublicHomePage() {
       <AutomaticHeroBanner onSlideAction={handleHeroAction} slides={heroSlides} isLoading={promotionsLoading || automaticSlidesLoading || ilseongLoading} />
       {/* 배너 클릭 스크롤 도착 지점. sticky 헤더에 가리지 않도록 scroll-margin-top 확보. */}
       <div id="products" aria-hidden="true" ref={productsRef} style={{ scrollMarginTop: "80px" }} />
-      <ThemeQuickLinks />
+      <ThemeQuickLinks showIlseong={showsIlseongShortcut(ilseongOffer)} />
       <MemberRecommendations
         favoriteIds={favoriteIds}
         onToggleFavorite={handleToggleFavorite}

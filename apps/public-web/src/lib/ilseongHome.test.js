@@ -1,21 +1,30 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeHeroSlides, homeShortcuts } from "./ilseongHome.js";
+import { homeHeroSlides, homeShortcuts, showsIlseongShortcut } from "./ilseongHome.js";
 
 test("일성월심 바로가기를 수북x전일 바로 왼쪽에 한 번만 표시한다", () => {
   const themes = ["수북x전일", "시대관", "강대관", "일성월심"].map((title, id) => ({ id, title }));
-  const links = homeShortcuts(themes, "logo.png");
+  const links = homeShortcuts(themes, "logo.png", true);
   assert.deepEqual(links.map(({ title }) => title), ["일성월심", "수북x전일", "시대관", "강대관"]);
   assert.equal(links[0].image_url, "logo.png");
   assert.equal(links[0].href, "/ilseong-wolsim");
   assert.equal(links[1], themes[0]);
   assert.equal(links[2], themes[1]);
-  assert.equal(homeShortcuts([], "logo.png")[0].title, "일성월심");
+  assert.equal(homeShortcuts([], "logo.png", true)[0].title, "일성월심");
+});
+
+test("판매를 열기 전에는 일성월심 바로가기를 놓지 않고 나머지 순서는 그대로 둔다", () => {
+  const themes = ["수북x전일", "시대관", "일성월심"].map((title) => ({ title }));
+  for (const state of ["closed", "scheduled", "preview"]) assert.equal(showsIlseongShortcut({ state }), false);
+  assert.equal(showsIlseongShortcut(null), false);
+  assert.equal(showsIlseongShortcut({ state: "on_sale" }), true);
+  assert.equal(showsIlseongShortcut({ state: "sold_out" }), true);
+  assert.deepEqual(homeShortcuts(themes, "logo.png", false).map(({ title }) => title), ["수북x전일", "시대관"]);
 });
 
 test("수북 × 전일의 위치가 바뀌어도 다른 바로가기 순서를 유지한다", () => {
   const themes = ["시대관", "수북 × 전일", "강대관"].map((title) => ({ title }));
-  assert.deepEqual(homeShortcuts(themes, "logo.png").map(({ title }) => title),
+  assert.deepEqual(homeShortcuts(themes, "logo.png", true).map(({ title }) => title),
     ["시대관", "일성월심", "수북 × 전일", "강대관"]);
 });
 

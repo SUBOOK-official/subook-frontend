@@ -20,8 +20,12 @@ const jeonilExamIds = new Set(
     .map(({ productId }) => String(productId)),
 );
 
-export function homeShortcuts(themes, logo) {
+// 일성월심 바로가기는 판매를 연 뒤에만 놓는다(다 팔려도 남긴다). 판매 전·판매 중지 때는 보이지 않는다.
+export const showsIlseongShortcut = (offer) => offer?.state === "on_sale" || offer?.state === "sold_out";
+
+export function homeShortcuts(themes, logo, showIlseong) {
   const links = themes.filter(({ title }) => title.trim() !== "일성월심");
+  if (!showIlseong) return links;
   const jeonilIndex = links.findIndex(({ title }) => /^수북\s*[x×]\s*전일$/i.test(title.trim()));
   links.splice(Math.max(0, jeonilIndex), 0, {
     id: "ilseong-wolsim", title: "일성월심", image_url: logo, href: ILSEONG_PATH,
