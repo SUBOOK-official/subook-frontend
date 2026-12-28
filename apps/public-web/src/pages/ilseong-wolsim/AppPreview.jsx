@@ -57,7 +57,7 @@ export default function AppPreview({ onChooseBook }) {
 
   return (
     <section aria-labelledby="app-title" className="ilseong-section ilseong-app-preview" id="app">
-      <SectionTitle id="app-title" label="일성월심 전용 APP">
+      <SectionTitle id="app-title" label="일성월심 앱">
         가방은 가볍게,<br />
         <span className="ilseong-heading__accent">오늘 공부는 그대로!</span>
       </SectionTitle>
@@ -87,7 +87,7 @@ export default function AppPreview({ onChooseBook }) {
           </button>
         </div>
       </div>
-      <div aria-label="전용 앱 체험" className="ilseong-app" role="group">
+      <div aria-label="일성월심 앱 체험" className="ilseong-app" role="group">
         <p className="ilseong-app__hint">{panel.hint}</p>
         <div className="ilseong-tablet">
           <div className="ilseong-tabs ilseong-tablet__tabs" role="group" aria-label="앱 기능">

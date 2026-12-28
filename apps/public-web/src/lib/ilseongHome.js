@@ -12,7 +12,7 @@ const ilseongPromotions = [
   },
   {
     anchor: "#order",
-    imageAlt: "일성월심 학습지 32권, 영어 VOCA 1,200단어, 학습 굿즈 10종과 수북 앱 PDF 필기. 784,000원에서 259,000원으로 할인, 지금 바로 구매하기",
+    imageAlt: "일성월심 학습지 32권, 영어 VOCA 1,200단어, 학습 굿즈 10종과 일성월심 앱 PDF 필기. 784,000원에서 259,000원으로 할인, 지금 바로 구매하기",
   },
 ];
 const jeonilExamIds = new Set(

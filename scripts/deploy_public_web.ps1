@@ -208,7 +208,7 @@ if (Test-Path -LiteralPath $publicWebApiPath -PathType Container) {
   # shared-*를 쓰는 API는 원래 frontend 경로의 ESM 모듈을 동적으로 로드한다.
   # CommonJS 스테이징 → ESM 워크스페이스 경계를 보존한다 (ERR_REQUIRE_ESM 방지).
   if ($App -eq "public-web") {
-    foreach ($apiName in @("meta-catalog", "banner-copy")) {
+    foreach ($apiName in @("meta-catalog", "banner-copy", "prerender-ilseong")) {
       $apiEntry = Join-Path $stagingRoot "api/$apiName.js"
       $entrySource = Join-Path $publicWebRoot "$apiName.entry.cjs"
       Assert-PathExists -Path $apiEntry -Description "$apiName API"

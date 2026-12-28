@@ -2,11 +2,10 @@ import {
   SELL_GUIDE_META, SELL_GUIDE_HEADING, SELL_GUIDE_LEAD, SELL_GUIDE_STEPS,
   SELL_GUIDE_CONDITIONS, SELL_GUIDE_REJECTED, SELL_GUIDE_FAQS,
 } from "../src/lib/sellGuideContent.js";
-import { ILSEONG_PAGE_META } from "../src/lib/ilseongPageMeta.js";
 import { PICKUP_INTRO_NOTES } from "../src/lib/pickupGuideContent.js";
 import { PICKUP_FEE_POLICY } from "../../../packages/shared-domain/src/settlement.js";
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -78,17 +77,6 @@ export function applyPageMeta(indexHtml, { title: pageTitle, description, canoni
     `<link rel="canonical" href="${url}" />`, "canonical");
   return replaceRequired(html, /<noscript>[\s\S]*?<\/noscript>/i,
     `<noscript>${body}</noscript>`, "noscript");
-}
-
-// 일성월심 전용 페이지: 카카오톡·SNS 공유 미리보기와 검색 결과에 이 페이지의 제목·그림이 나오게 한다.
-// 홈 첫 배너 선로딩은 이 페이지에서 쓰지 않으므로 뺀다.
-export function buildIlseongPage(indexHtml) {
-  const html = indexHtml.replace(/<link\b[^>]*rel="preload"[^>]*hero-banner-1[^>]*>\s*/gi, "");
-  return applyPageMeta(html, {
-    ...ILSEONG_PAGE_META,
-    body: `<main><h1>일성월심 2028 수능 스타트 SET</h1><p>${escapeHtml(ILSEONG_PAGE_META.description)}</p>
-<p>학습지 32권, 영어 VOCA 1권, 학습 굿즈 10종, 학습지 PDF와 수북 앱</p></main>`,
-  });
 }
 
 // 봇용 본문도 같은 공통 원본으로 생성해 안내/정책이 따로 낡지 않게 한다.

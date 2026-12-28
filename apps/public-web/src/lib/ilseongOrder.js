@@ -95,6 +95,13 @@ export function formatOpensAt(time) {
   return `${parts.month}월 ${parts.day}일 ${parts.dayPeriod} ${parts.hour}시${minute ? ` ${minute}분` : ""}`;
 }
 
+// 지금 살 수 없는 이유. 살 수 있거나 판매 정보를 아직 못 읽었으면 null(주문서가 다시 확인한다)
+export function offerClosedLabel(offer) {
+  if (!offer || offer.canOrder) return null;
+  if (offer.state === "scheduled" && offer.opensAt) return `${formatOpensAt(offer.opensAt)} 오픈`;
+  return offer.state === "sold_out" ? "품절되었어요" : "지금은 구매할 수 없어요";
+}
+
 // 카드 결제가 끝나지 않고 돌아왔을 때 같은 주문서로 다시 보낸다(결제창이 페이지를 통째로 옮겨 상태가 사라진다).
 const RETRY_KEY = "subook:ilseong-order-path";
 

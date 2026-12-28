@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useNavigationType } from "react-router-dom";
+import { Link, useNavigationType } from "react-router-dom";
 import brandLogoImage from "../assets/brand/logo-horizontal.png";
 import achieveCharacter from "../assets/ilseong-wolsim/achieve.svg";
 import dayCharacter from "../assets/ilseong-wolsim/day.svg";
 import depthCharacter from "../assets/ilseong-wolsim/depth.svg";
 import monthCharacter from "../assets/ilseong-wolsim/month.svg";
-import reviewSales from "../assets/ilseong-wolsim/review-sales.png";
+import reviewSales from "../assets/ilseong-wolsim/review-sales.webp";
 import storyDiary from "../assets/ilseong-wolsim/gallery/2508.webp";
 import unboxingCover from "../assets/ilseong-wolsim/unboxing-cover.jpg";
 import unboxingLoop from "../assets/ilseong-wolsim/unboxing-loop.webp";
@@ -13,19 +13,20 @@ import unboxingVideo from "../assets/ilseong-wolsim/unboxing.mp4";
 import { ReviewStars } from "../components/ProductReviewsSection";
 import PublicPageFrame from "../components/PublicPageFrame";
 import { ChevronRightIcon, CloseIcon, PlusIcon } from "../components/icons";
-import { setOriginalPrice, setPrice, won } from "../lib/ilseongOrder";
-import { ILSEONG_PAGE_META } from "../lib/ilseongPageMeta";
+import { offerClosedLabel, setOriginalPrice, setPrice, won } from "../lib/ilseongOrder";
+import { ILSEONG_PAGE_META, ilseongJsonLd } from "../lib/ilseongPageMeta";
 import { useIlseongOffer } from "../lib/useIlseongOffer";
 import { useEntranceRef } from "./ilseong-wolsim/useEntranceRef";
 import { useScrollMotion } from "./ilseong-wolsim/useScrollMotion";
 import { usePageMeta } from "../lib/usePageMeta";
-import { trackIlseongPackageView, trackIlseongViewItem } from "../lib/analytics";
+import { trackIlseongPackageView, trackIlseongViewItem, trackSelectContent } from "../lib/analytics";
 import "./PublicIlseongWolsimPage.css";
 import DetailDialog from "./ilseong-wolsim/DetailDialog";
 import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
 import LoopVideo from "./ilseong-wolsim/LoopVideo";
-import OrderSection, { DiscountBadge, offerClosedLabel, SalePeriod } from "./ilseong-wolsim/OrderSection";
+import OrderSection, { DiscountBadge, SalePeriod } from "./ilseong-wolsim/OrderSection";
 import PackageHero from "./ilseong-wolsim/PackageHero";
+import { nameMeanings, setBenefits } from "./ilseong-wolsim/packageText";
 import { handleInPageLink, useSectionViews } from "./ilseong-wolsim/pageTracking";
 import PhotoFrame from "./ilseong-wolsim/PhotoFrame";
 import ProductSections from "./ilseong-wolsim/ProductSections";
@@ -113,9 +114,9 @@ function IlseongHeader() {
       onFocus={() => setHidden(false)}
       ref={headerRef}
     >
-      <a aria-label="수북 맨 위로" className="public-brand h-11" data-surface="header_logo" href="#top" onClick={() => setOpen(false)}>
+      <Link aria-label="수북 홈" className="public-brand h-11" onClick={() => trackSelectContent("ilseong_nav", "home", { uiSurface: "ilseong_header_logo" })} to="/">
         <img alt="수북 SUBOOK" className="public-brand__logo" src={brandLogoImage} />
-      </a>
+      </Link>
       <a className="ilseong-header__quick-buy" data-surface="header_quick_buy" href="#order" onClick={() => setOpen(false)}>구매하기</a>
       <button
         aria-controls="ilseong-menu"
@@ -433,12 +434,7 @@ function PhotoRail() {
   );
 }
 
-const nameMeanings = [
-  [dayCharacter, "日", "날", "일", "하루하루"],
-  [achieveCharacter, "成", "이룰", "성", "성취하고"],
-  [monthCharacter, "月", "달", "월", "달이 지나며"],
-  [depthCharacter, "深", "깊을", "심", "깊어지다"],
-];
+const nameCharacters = [dayCharacter, achieveCharacter, monthCharacter, depthCharacter];
 
 function PackageOverview() {
   return (
@@ -475,10 +471,10 @@ function NameMeaning() {
   return (
     <section aria-labelledby="meaning-title" className="ilseong-meaning" id="meaning">
       <dl data-rise="">
-        {nameMeanings.map(([src, character, gloss, reading, meaning]) => (
+        {nameMeanings.map(([character, gloss, reading, meaning], index) => (
           <div key={character}>
             <dt>
-              <span role="img" aria-label={character} style={{ maskImage: `url("${src}")` }} />
+              <span role="img" aria-label={character} style={{ maskImage: `url("${nameCharacters[index]}")` }} />
               {gloss} <strong>{reading}</strong>
             </dt>
             <dd>{meaning}</dd>
@@ -505,11 +501,9 @@ function SetContents() {
         <li>학습 관리<strong>앱 · PDF</strong></li>
       </ul>
       <ul className="ilseong-set__benefits">
-        <li><span>8주로 완성하는 <mark>수능 전 과목·전 범위</mark> 총정리</span></li>
-        <li><span>매일 <mark>과목별 20분</mark>, 꾸준히 책상에 앉는 습관 만들기</span></li>
-        <li><span><mark>2028 개정 수능</mark> 반영 및 변형 문항 수록</span></li>
-        <li><span>뽀모도로 타이머, 다이어리 등 <mark>학습 굿즈 10종</mark> 증정</span></li>
-        <li><span>일성월심 자체 학습 앱으로 <mark>PDF 필기</mark> 가능</span></li>
+        {setBenefits.map(([before, highlight, after]) => (
+          <li key={highlight}><span>{before}<mark>{highlight}</mark>{after}</span></li>
+        ))}
       </ul>
     </section>
   );
@@ -551,7 +545,7 @@ export default function PublicIlseongWolsimPage() {
   const pageRef = useScrollMotion();
   const { offer, isLoading } = useIlseongOffer();
   const isReturning = useNavigationType() === "POP";
-  usePageMeta(ILSEONG_PAGE_META);
+  usePageMeta({ ...ILSEONG_PAGE_META, jsonLd: ilseongJsonLd(offer) });
 
   // 광고가 이 페이지로 들어오므로 상품 상세 조회로 집계한다(페이지 진입 1회).
   useEffect(() => {

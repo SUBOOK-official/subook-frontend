@@ -1,4 +1,7 @@
 import { Fragment, useState } from "react";
+import koreanQuestion from "../../assets/ilseong-wolsim/korean-question-detail.png";
+import scienceQuestion from "../../assets/ilseong-wolsim/science-question.png";
+import socialQuestion from "../../assets/ilseong-wolsim/social-question.png";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons";
 import { trackCarouselNavigate, trackTabChange } from "../../lib/analytics";
 import AppPreview from "./AppPreview";
@@ -9,6 +12,7 @@ import SectionTitle from "./SectionTitle";
 import { questions, subjects } from "./subjects";
 import "./ProductSections.css";
 
+const questionImages = { korean: koreanQuestion, social: socialQuestion, science: scienceQuestion };
 const curriculumOrder = ["korean", "math", "voca", "social", "science", "arrival"];
 const weeklyPreview = ["1주차 표지", "1주차 목차", "개념 1", "개념 2", "문제 1", "문제 2"];
 const previewBySubject = {
@@ -168,7 +172,7 @@ function ExamQuestions() {
             {question.number && (
               <div className="ilseong-question__strip"><span>{question.number}</span></div>
             )}
-            <img alt={`${title} 융합형 문항`} loading="lazy" src={question.image} />
+            <img alt={`${title} 융합형 문항`} loading="lazy" src={questionImages[selected]} />
           </div>
         </figure>
       </div>

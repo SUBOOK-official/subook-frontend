@@ -1,7 +1,4 @@
-import koreanQuestion from "../../assets/ilseong-wolsim/korean-question-detail.png";
-import scienceQuestion from "../../assets/ilseong-wolsim/science-question.png";
-import socialQuestion from "../../assets/ilseong-wolsim/social-question.png";
-
+// 검색로봇용 문서도 이 문구를 쓴다. 그림이나 화면 코드를 여기서 import하지 않는다.
 const mathSchedule = [
   ["1~3주", "대수"],
   ["4~6주", "미적분Ⅰ"],
@@ -68,7 +65,6 @@ export const questions = {
   korean: {
     page: 39,
     number: "F03",
-    image: koreanQuestion,
     connections: [
       ["언어와 매체", "의 ‘국어의 문법 요소(양태 표현)’와"],
       ["화법과 작문", "의 ‘대화의 원리와 실제’를 연결한 문항이에요."],
@@ -76,7 +72,6 @@ export const questions = {
   },
   social: {
     page: 22,
-    image: socialQuestion,
     connections: [
       ["한국지리", "의 ‘갯벌의 생태적 가치와 간척 사업’,"],
       ["정치와 법", "의 ‘사법 절차를 통한 권리 구제’,"],
@@ -86,7 +81,6 @@ export const questions = {
   science: {
     page: 30,
     number: "E01",
-    image: scienceQuestion,
     connections: [
       ["화학", "의 ‘철 이온의 산화’와"],
       ["지구과학", "의 ‘대기 조성 변화와 오존층 형성’을 연결한 문항이에요."],

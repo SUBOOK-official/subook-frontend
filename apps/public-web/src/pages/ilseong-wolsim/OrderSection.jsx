@@ -5,10 +5,11 @@ import arrival from "../../assets/ilseong-wolsim/preview/arrival.webp";
 import { ArrowRightIcon, SearchIcon } from "../../components/icons";
 import { trackEvent, trackIlseongBuyClick } from "../../lib/analytics";
 import {
-  formatOpensAt, ilseongOrderPath, isSalePeriod, optionPrice, setOriginalPrice, setPrice, won,
+  ilseongOrderPath, isSalePeriod, offerClosedLabel, optionPrice, setOriginalPrice, setPrice, won,
 } from "../../lib/ilseongOrder";
 import DetailDialog from "./DetailDialog";
 import { packagePhoto } from "./packagePhoto";
+import { orderItems } from "./packageText";
 import PhotoFrame from "./PhotoFrame";
 import SectionTitle from "./SectionTitle";
 import { subjects } from "./subjects";
@@ -34,13 +35,6 @@ export function DiscountBadge({ decorative = false }) {
       <span>SALE</span>
     </span>
   );
-}
-
-// 지금 살 수 없는 이유. 살 수 있거나 판매 정보를 아직 못 읽었으면 null(주문서가 다시 확인한다)
-export function offerClosedLabel(offer) {
-  if (!offer || offer.canOrder) return null;
-  if (offer.state === "scheduled" && offer.opensAt) return `${formatOpensAt(offer.opensAt)} 오픈`;
-  return offer.state === "sold_out" ? "품절되었어요" : "지금은 구매할 수 없어요";
 }
 
 function OrderDialog({ offer, onClose }) {
@@ -78,7 +72,7 @@ function OrderDialog({ offer, onClose }) {
           <strong>기본 세트</strong>
           <strong>{won(basePrice)}</strong>
         </div>
-        <p>학습지 32권 · 영단어장 1권<br />학습 굿즈 10종 · PDF · 전용 앱</p>
+        <p>학습지 32권 · 영단어장 1권<br />학습 굿즈 10종 · PDF · 일성월심 앱</p>
         <div className="ilseong-inquiry__option">
           <label>
             <input
@@ -180,28 +174,12 @@ export default function OrderSection({ offer }) {
           <img {...packagePhoto} loading="lazy" />
         </PhotoFrame>
         <ul aria-label="일성월심 8주 패키지 구성과 혜택" className="ilseong-order__items">
-          <li>
-            일성월심 8주 학습지 32권
-            <p>국어, 수학 출발편, 통합사회, 통합과학 각 8권</p>
-          </li>
-          <li>영어 VOCA 1권 (1,200단어)</li>
-          <li>권별 정답과 해설</li>
-          <li>학습지 PDF</li>
-          <li>
-            수북 APP
-            <p>PDF 필기, 학습 캘린더, 과목별 알람, TA 질문 게시판</p>
-          </li>
-          <li>
-            학습 굿즈 10종
-            <p>
-              뽀모도로 타이머, 풀이·오답용 노트 2종, 2027 다이어리, 필통, 빨간 색연필,
-              스티커 2종, 스티커판, 떡메모지 3종, 부적 포토카드 3종, 고전문학 브로마이드(B4)
-            </p>
-          </li>
-          <li>
-            연세대 선배와의 1:1 멘토링 (선착순 100명)
-            <p>겨울방학 시간표부터 맞춤 진로 상담까지</p>
-          </li>
+          {orderItems.map(([name, detail]) => (
+            <li key={name}>
+              {name}
+              {detail && <p>{detail}</p>}
+            </li>
+          ))}
         </ul>
         <div className="ilseong-order__offer" ref={offerRef}>
           <SalePeriod />

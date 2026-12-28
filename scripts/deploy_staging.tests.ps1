@@ -79,7 +79,7 @@ try {
   Write-FixtureFile "packages/shared-domain/src/index.js"
   Write-FixtureFile "packages/shared-supabase/src/index.js"
   Write-FixtureFile "packages/shared-domain/src/entry-fixture.js" 'export const marker = "shared-esm-loaded";'
-  foreach ($apiName in @("meta-catalog", "banner-copy")) {
+  foreach ($apiName in @("meta-catalog", "banner-copy", "prerender-ilseong")) {
     Write-FixtureFile "apps/public-web/$apiName.entry.cjs"
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "../apps/public-web/$apiName.entry.cjs") -Destination (Join-Path $fixtureRoot "apps/public-web/$apiName.entry.cjs") -Force
     Write-FixtureFile "apps/public-web/api/$apiName.js" 'import { marker } from "../../../packages/shared-domain/src/entry-fixture.js"; export default function handler(req, res) { res.end(marker); }'
@@ -133,7 +133,7 @@ Promise.resolve(handler({}, { end(value) { result = value; } })).then(() => {
   assert.equal(result, "shared-esm-loaded");
 }).catch(error => { console.error(error); process.exitCode = 1; });
 '@
-  foreach ($apiName in @("meta-catalog", "banner-copy")) {
+  foreach ($apiName in @("meta-catalog", "banner-copy", "prerender-ilseong")) {
     & node $entryRunner (Join-Path $retainedPath "api/$apiName.js")
     Assert-Condition ($LASTEXITCODE -eq 0) "$apiName cannot load shared ESM from staging."
   }

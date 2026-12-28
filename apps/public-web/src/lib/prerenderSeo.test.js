@@ -3,9 +3,15 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { ILSEONG_APP_PRODUCT_CODE } from "../../../../packages/shared-domain/src/ilseongApp.js";
 import homeHandler from "../../api/prerender-home.js";
+import ilseongHandler from "../../api/prerender-ilseong.js";
 import productHandler from "../../api/prerender-product.js";
 import sitemapHandler from "../../api/sitemap-products.js";
-import { buildIlseongPage, buildSellGuidePages } from "../../build/sellGuideHtml.js";
+import { buildIlseongPage } from "../../build/ilseongHtml.js";
+import { buildSellGuidePages } from "../../build/sellGuideHtml.js";
+import { faqGroups } from "../pages/ilseong-wolsim/faqGroups.js";
+import { orderItems } from "../pages/ilseong-wolsim/packageText.js";
+import { subjects } from "../pages/ilseong-wolsim/subjects.js";
+import { ILSEONG_PAGE_META, ilseongJsonLd } from "./ilseongPageMeta.js";
 import { SELL_GUIDE_META, SELL_GUIDE_FAQS } from "./sellGuideContent.js";
 
 const indexHtml = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
@@ -123,7 +129,12 @@ test("초기 템플릿에 필수 메타가 없어지면 잘못된 문서를 배�
 
 test("일성월심 전용 페이지를 공유하면 이 페이지의 제목·주소·그림이 나온다", () => {
   const html = buildIlseongPage(indexHtml);
-  assert.match(html, /<title>일성월심 \| 2028 수능 스타트 패키지 \| 수북 SUBOOK<\/title>/);
+  assert.ok(html.includes(`<title>${ILSEONG_PAGE_META.title} | 수북 SUBOOK</title>`));
+  // 네이버 URL 검사는 80자를 넘는 설명을 경고한다.
+  assert.ok(ILSEONG_PAGE_META.description.length <= 80);
+  assert.equal(html.match(/<title>/g).length, 1);
+  // 중고 거래 중심의 공통 키워드는 새 학습지 페이지에 싣지 않는다.
+  assert.doesNotMatch(html, /name="keywords"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/subook.kr\/ilseong-wolsim"/);
   const image = html.match(/<meta property="og:image" content="https:\/\/subook.kr(\/[^"]+)"/)[1];
   assert.ok(readFileSync(new URL(`../../public${image}`, import.meta.url)).length > 0);
@@ -133,14 +144,97 @@ test("일성월심 전용 페이지를 공유하면 이 페이지의 제목·주
   // 홈 배너 선로딩은 홈에만 남긴다.
   assert.match(indexHtml, /rel="preload"[^>]*hero-banner-1/);
   assert.doesNotMatch(html, /hero-banner-1/);
-  const { redirects, rewrites } = JSON.parse(readFileSync(new URL("../../vercel.deploy.json", import.meta.url), "utf8"));
-  const index = rewrites.findIndex((rule) => rule.source === "/ilseong-wolsim");
+  const { rewrites } = JSON.parse(readFileSync(new URL("../../vercel.deploy.json", import.meta.url), "utf8"));
+  const index = rewrites.findIndex((rule) => rule.source === "/ilseong-wolsim" && !rule.has);
   assert.equal(rewrites[index].destination, "/ilseong-page.html");
   assert.ok(index < rewrites.findIndex((rule) => rule.source === "/:path*"));
-  // 끝에 /가 붙은 주소로 들어와도 404가 나지 않는다.
-  for (const path of ["/ilseong-wolsim", "/ilseong-wolsim/refund"]) {
-    assert.equal(redirects.find((rule) => rule.source === `${path}/`)?.destination, path);
+});
+
+test("끝에 /가 붙은 주소는 모든 페이지에서 /를 뗀 대표 주소로 옮긴다", () => {
+  const config = JSON.parse(readFileSync(new URL("../../vercel.deploy.json", import.meta.url), "utf8"));
+  assert.equal(config.trailingSlash, false);
+  assert.ok(config.redirects.every(({ source }) => !source.endsWith("/")));
+});
+
+const offerRow = (state, stock = 50) => ({
+  state, product_id: 3132, title: "일성월심 8주 패키지", shipping_fee: 3500,
+  options: [
+    { option: "", book_id: 1, price: 259000, original_price: 784000, stock },
+    { option: "수학 도착편 워크북 포함", book_id: 2, price: 274000, original_price: 799000, stock },
+  ],
+});
+const readJsonLd = (html) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+
+test("일성월심 검색 문서는 화면과 같은 본문과 지금의 가격·재고를 담는다", async (t) => {
+  let row = offerRow("on_sale");
+  configureHomeTest(t, async (url, options) => {
+    assert.match(url, /\/rpc\/get_ilseong_package_offer$/);
+    assert.deepEqual(JSON.parse(options.body), { p_app_product_code: ILSEONG_APP_PRODUCT_CODE });
+    return Response.json(row);
+  });
+  const res = responseRecorder();
+  await ilseongHandler({ method: "GET" }, res);
+  assert.equal(res.code, 200);
+  assert.equal(res.headers.Vary, "User-Agent");
+  assert.match(res.headers["Cache-Control"], /s-maxage=600/);
+  assert.equal(res.body.match(/<h1>/g).length, 1);
+  assert.doesNotMatch(res.body, /undefined|\[object|noindex|<noscript>|type="module"/);
+  for (const { questions } of faqGroups) {
+    for (const texts of questions) for (const text of texts) assert.ok(res.body.includes(text), text);
   }
+  for (const texts of orderItems) for (const text of texts) assert.ok(res.body.includes(text), text);
+  for (const { title, description } of Object.values(subjects)) {
+    assert.ok(res.body.includes(title) && res.body.includes(description), title);
+  }
+  // 앱 이름은 「일성월심 앱」 하나만 쓴다.
+  assert.doesNotMatch(res.body, /수북 앱|수북 APP|전용 앱|전용 APP/);
+
+  const [product, breadcrumb] = readJsonLd(res.body);
+  assert.equal(product["@type"], "Product");
+  assert.equal(product.offers.price, 259000);
+  assert.equal(product.offers.priceCurrency, "KRW");
+  assert.equal(product.offers.availability, "https://schema.org/InStock");
+  assert.equal(product.offers.shippingDetails.shippingRate.value, 3500);
+  assert.equal(breadcrumb["@type"], "BreadcrumbList");
+  for (const image of product.image) {
+    assert.ok(readFileSync(new URL(`../../public${new URL(image).pathname}`, import.meta.url)).length > 0);
+  }
+  // 실구매 여부를 확인하지 않은 후기와, 그 값에 팔린 적을 확인하지 않은 정가는 상품 정보로 알리지 않는다.
+  assert.doesNotMatch(JSON.stringify(product), /aggregateRating|"review"|784000/);
+
+  row = offerRow("sold_out", 0);
+  const soldOut = responseRecorder();
+  await ilseongHandler({ method: "GET" }, soldOut);
+  assert.equal(readJsonLd(soldOut.body)[0].offers.availability, "https://schema.org/OutOfStock");
+  assert.match(soldOut.body, /품절되었어요/);
+  assert.doesNotMatch(soldOut.body, /지금 바로 구매하기/);
+});
+
+test("판매 정보를 못 읽어도 일성월심 본문은 나가고 틀린 재고는 알리지 않는다", async (t) => {
+  let attempts = 0;
+  configureHomeTest(t, async () => { attempts += 1; return new Response("unavailable", { status: 503 }); });
+  t.mock.method(console, "error", () => {});
+  const res = responseRecorder();
+  await ilseongHandler({ method: "GET" }, res);
+  assert.equal(attempts, 2);
+  assert.equal(res.code, 200);
+  assert.equal(res.headers["Cache-Control"], "no-store");
+  assert.match(res.body, /자주 묻는 질문/);
+  assert.deepEqual(readJsonLd(res.body).map((item) => item["@type"]), ["BreadcrumbList"]);
+  assert.deepEqual(ilseongJsonLd(null).map((item) => item["@type"]), ["BreadcrumbList"]);
+});
+
+test("검색로봇 판별식은 모든 rewrite와 미들웨어에서 같다", () => {
+  const { rewrites } = JSON.parse(readFileSync(new URL("../../vercel.deploy.json", import.meta.url), "utf8"));
+  const patterns = rewrites.flatMap(({ has = [] }) => has.map(({ value }) => value));
+  assert.ok(patterns.length >= 7);
+  assert.equal(new Set(patterns).size, 1);
+  const middleware = readFileSync(new URL("../../middleware.js", import.meta.url), "utf8");
+  const bots = /\/\((yeti[^)]+)\)\/i/.exec(middleware)[1].replaceAll("\\/", "/");
+  assert.equal(patterns[0], `(?i).*(${bots}).*`);
+
+  const page = rewrites.filter(({ source }) => source === "/ilseong-wolsim");
+  assert.deepEqual(page.map(({ destination }) => destination), ["/api/prerender-ilseong", "/ilseong-page.html"]);
 });
 
 test("일성월심 패키지의 상품 주소는 검색로봇도 전용 페이지로 보내고 상품 사이트맵에서 뺀다", async (t) => {

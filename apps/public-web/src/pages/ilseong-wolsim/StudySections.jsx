@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import authorsFabric from "../../assets/ilseong-wolsim/authors-slate.png";
+import authorsFabric from "../../assets/ilseong-wolsim/authors-slate.webp";
 import focus from "../../assets/ilseong-wolsim/focus.svg";
 import writingPhoto from "../../assets/ilseong-wolsim/gallery/2577.webp";
 import relax from "../../assets/ilseong-wolsim/relax.svg";
@@ -7,29 +7,14 @@ import stretch from "../../assets/ilseong-wolsim/stretch.svg";
 import studyDesk from "../../assets/ilseong-wolsim/gallery/2586.webp";
 import { SearchIcon } from "../../components/icons";
 import DetailDialog from "./DetailDialog";
+import { authorsIntro, routineSteps } from "./packageText";
 import PhotoFrame from "./PhotoFrame";
 import SectionTitle, { KeduLine } from "./SectionTitle";
 import { studies } from "./studies";
 import { useEntranceRef } from "./useEntranceRef";
 import "./StudySections.css";
 
-const steps = [
-  {
-    title: "20분 동안 집중하기",
-    icon: focus,
-    text: "휴대폰을 뒤집고 타이머를 맞춰요. 기본 문제부터 도전 문제까지 풀고 오답을 짚어요.",
-  },
-  {
-    title: "5분 동안 짧은 휴식",
-    icon: stretch,
-    text: "자리에서 일어나 어깨를 펴고 물을 마셔요. 잠시 쉰 다음, 새 과목으로 넘어가요.",
-  },
-  {
-    title: "4세트 후 긴 휴식",
-    icon: relax,
-    text: "국어·수학·통합사회·통합과학 4세트(약 2시간)를 마치면 15~30분 동안 푹 쉬며 다음 공부를 준비해요.",
-  },
-];
+const stepIcons = [focus, stretch, relax];
 
 export function Authors() {
   const questionRef = useEntranceRef();
@@ -53,7 +38,7 @@ export function Authors() {
         </p>
         <p>
           대치동 학원에 다니지 않아도 <strong className="ilseong-ink">기본부터 차근차근 익힐 수 있는</strong> 책을 만들고 싶었습니다.
-          그래서 대치동에서 10년 이상 학생들을 가르친 강사와 연세대 재학생 조교들이 모여 일성월심을 만들었습니다.
+          그래서 {authorsIntro}{" "}
           8주 동안 수능 전 과목의 개념을 학습하며, <strong className="ilseong-ink">방학이 끝난 뒤에도 이어 갈 공부 습관</strong>을 기르도록 설계했습니다.
         </p>
       </div>
@@ -68,7 +53,7 @@ function RoutineStep({ step, index }) {
   const stepRef = useEntranceRef();
   return (
     <li ref={stepRef} style={{ "--step-index": index }}>
-      <img alt="" loading="lazy" src={step.icon} />
+      <img alt="" loading="lazy" src={stepIcons[index]} />
       <div>
         <h4>{step.title}</h4>
         <p>{step.text}</p>
@@ -101,7 +86,7 @@ export function Routine() {
       </div>
       <h3>뽀모도로 공부법, 이렇게 해보세요</h3>
       <ol className="ilseong-routine__steps">
-        {steps.map((step, index) => (
+        {routineSteps.map((step, index) => (
           <RoutineStep key={step.title} step={step} index={index} />
         ))}
       </ol>
