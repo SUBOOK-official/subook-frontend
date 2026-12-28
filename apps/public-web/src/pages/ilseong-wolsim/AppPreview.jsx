@@ -78,10 +78,12 @@ export default function AppPreview({ onChooseBook }) {
         />
         <div className="ilseong-app__stores" role="group" aria-label="일성월심 앱 다운로드">
           <button type="button" disabled>
-            <AppleIcon size="1.45em" /> App Store
+            <AppleIcon size="1.45em" />
+            <span><small>출시 예정</small>App Store</span>
           </button>
           <button type="button" disabled>
-            <GooglePlayIcon size="1.45em" /> Google Play
+            <GooglePlayIcon size="1.45em" />
+            <span><small>출시 예정</small>Google Play</span>
           </button>
         </div>
       </div>
