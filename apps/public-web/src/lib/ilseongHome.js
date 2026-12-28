@@ -1,6 +1,14 @@
 import { FEATURED_PRODUCTS } from "./publicFeaturedProducts.js";
 
 const ILSEONG_PATH = "/ilseong-wolsim";
+
+// 홈 교재 목록의 일성월심 카드: 전용 페이지로 열고, 필터 값인 "기타" 대신 이름표와 뒷면 소개를 붙인다
+export const ilseongCard = (product) => ({
+  detailPath: ILSEONG_PATH,
+  product: { ...product, brand: "일성월심", subject: "전과목" },
+  summaryText: "과목별 하루 20분, 8주 완성. 전과목 학습지 32권, 영어 단어장, 학습 굿즈 10종으로 수능 전과목·전범위를 대비하는 학습지 SET예요.",
+});
+
 const ilseongPromotions = [
   {
     anchor: "#sale",

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useNavigationType } from "react-router-dom";
+import { useNavigationType } from "react-router-dom";
 import brandLogoImage from "../assets/brand/logo-horizontal.png";
 import achieveCharacter from "../assets/ilseong-wolsim/achieve.svg";
 import dayCharacter from "../assets/ilseong-wolsim/day.svg";
@@ -19,7 +19,7 @@ import { useIlseongOffer } from "../lib/useIlseongOffer";
 import { useEntranceRef } from "./ilseong-wolsim/useEntranceRef";
 import { useScrollMotion } from "./ilseong-wolsim/useScrollMotion";
 import { usePageMeta } from "../lib/usePageMeta";
-import { trackIlseongPackageView, trackIlseongViewItem, trackSelectContent } from "../lib/analytics";
+import { trackIlseongPackageView, trackIlseongViewItem } from "../lib/analytics";
 import "./PublicIlseongWolsimPage.css";
 import DetailDialog from "./ilseong-wolsim/DetailDialog";
 import IlseongFooter from "./ilseong-wolsim/IlseongFooter";
@@ -114,9 +114,9 @@ function IlseongHeader() {
       onFocus={() => setHidden(false)}
       ref={headerRef}
     >
-      <Link aria-label="수북 홈" className="public-brand h-11" onClick={() => trackSelectContent("ilseong_nav", "home", { uiSurface: "ilseong_header_logo" })} to="/">
+      <a aria-label="수북 맨 위로" className="public-brand h-11" data-surface="header_logo" href="#top" onClick={() => setOpen(false)}>
         <img alt="수북 SUBOOK" className="public-brand__logo" src={brandLogoImage} />
-      </Link>
+      </a>
       <a className="ilseong-header__quick-buy" data-surface="header_quick_buy" href="#order" onClick={() => setOpen(false)}>구매하기</a>
       <button
         aria-controls="ilseong-menu"

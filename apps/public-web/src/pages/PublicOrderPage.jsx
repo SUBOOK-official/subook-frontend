@@ -820,7 +820,7 @@ function IlseongOrder({ selection }) {
   return (
     <PublicPageFrame>
       <div className="order-page">
-        <PublicSiteHeader />
+        <PublicSiteHeader hideSearch />
         <ContentContainer as="section" className="order-content">
           {offer || failed ? (
             <div className="order-empty" role="alert">
@@ -1890,7 +1890,7 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
     return (
       <PublicPageFrame>
         <div className="order-page">
-          <PublicSiteHeader />
+          <PublicSiteHeader hideSearch />
           <ContentContainer as="section" className="order-content">
             <div className="order-empty" role="alert">
               <p className="order-empty__text">
@@ -1978,7 +1978,7 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
 
 
       <div className="order-page">
-        <PublicSiteHeader />
+        <PublicSiteHeader hideSearch />
 
         <ContentContainer as="section" className="order-content">
           <h1 className="order-page__title">주문/결제</h1>

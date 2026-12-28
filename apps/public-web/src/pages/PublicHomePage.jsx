@@ -108,7 +108,7 @@ function PublicHomePage() {
         favoriteIds={favoriteIds}
         onToggleFavorite={handleToggleFavorite}
       />
-      <HomeStoreGrid favoriteIds={favoriteIds} onToggleFavorite={handleToggleFavorite} />
+      <HomeStoreGrid favoriteIds={favoriteIds} ilseongProductId={ilseongOffer?.productId} onToggleFavorite={handleToggleFavorite} />
       <PickupCTA onRequestPickup={() => handlePickupRequest("home_bottom_cta")} />
       <B2bCTA />
 

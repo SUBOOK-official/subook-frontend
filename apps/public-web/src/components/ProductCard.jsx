@@ -95,13 +95,15 @@ function ProductCard({
   isFavorite = false,
   onToggleFavorite,
   product,
+  // 카드 뒷면 소개. 주면 AI 요약 대신 이 글을 쓴다.
+  summaryText = null,
 }) {
   const resolvedDetailPath = detailPath ?? `/store/${product.id}`;
   const [flipped, setFlipped] = useState(false);
   const [summary, setSummary] = useState(null);
   useEffect(() => { setSummary(null); setFlipped(false); }, [product.id]);
   useEffect(() => {
-    if (!flipped || summary !== null) return undefined;
+    if (summaryText || !flipped || summary !== null) return undefined;
     let cancelled = false;
     loadProductCardSummary(product.id).then((text) => {
       if (!cancelled) setSummary(text || "아직 등록된 AI 요약이 없어요. 상세 페이지에서 교재 정보를 확인해 주세요.");
@@ -109,7 +111,7 @@ function ProductCard({
       if (!cancelled) setSummary("요약을 불러오지 못했어요. 상세 페이지에서 확인해 주세요.");
     });
     return () => { cancelled = true; };
-  }, [flipped, summary, product.id]);
+  }, [flipped, summary, summaryText, product.id]);
   const title = getProductCardTitle(product);
   const placeholderEyebrow = getProductCardPlaceholderEyebrow(product);
   // 저장된 원본(/object/public, 최대 2MB, no-cache) 대신 리사이즈·WebP 변환 URL을
@@ -345,11 +347,15 @@ function ProductCard({
       </div>
       <div className="public-product-card__back" aria-hidden={!flipped}>
         <span className="public-product-card__summary-label">
-          <img src="/ai/ai-summary-icon.png" alt="" aria-hidden="true" width="18" height="18" />
-          AI 요약
+          {summaryText ? "교재 소개" : (
+            <>
+              <img src="/ai/ai-summary-icon.png" alt="" aria-hidden="true" width="18" height="18" />
+              AI 요약
+            </>
+          )}
         </span>
         <strong className="public-product-card__summary-title">{title}</strong>
-        <p className="public-product-card__summary-text">{summary ?? "교재 요약을 불러오는 중…"}</p>
+        <p className="public-product-card__summary-text">{summaryText ?? summary ?? "교재 요약을 불러오는 중…"}</p>
         <span className="public-product-card__summary-more">교재 자세히 보기 ↗</span>
       </div>
       </div>

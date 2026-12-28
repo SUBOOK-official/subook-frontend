@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeHeroSlides, homeShortcuts, showsIlseongShortcut } from "./ilseongHome.js";
+import { homeHeroSlides, homeShortcuts, ilseongCard, showsIlseongShortcut } from "./ilseongHome.js";
 
 test("일성월심 바로가기를 수북x전일 바로 왼쪽에 한 번만 표시한다", () => {
   const themes = ["수북x전일", "시대관", "강대관", "일성월심"].map((title, id) => ({ id, title }));
@@ -46,4 +46,13 @@ test("전일 모의고사 3종만 제외하고 일성월심 3장을 맨 앞에 �
   assert.match(first[2].imageAlt, /259,000원/);
   assert.deepEqual(result.slice(3), [slides[1], slides[3], slides[5], slides[6]]);
   assert.deepEqual(homeHeroSlides(slides, []), result.slice(3));
+});
+
+test("교재 목록의 일성월심 카드는 전용 페이지로 열리고 가격·재고는 상품 값 그대로다", () => {
+  const product = { id: 3132, title: "일성월심 8주 패키지", brand: "기타", subject: "기타", price: 259000, isSoldOut: false };
+  const card = ilseongCard(product);
+  assert.equal(card.detailPath, "/ilseong-wolsim");
+  assert.deepEqual(card.product, { ...product, brand: "일성월심", subject: "전과목" });
+  assert.equal(product.brand, "기타");
+  assert.ok(card.summaryText);
 });

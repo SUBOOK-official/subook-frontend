@@ -45,6 +45,7 @@ const HOME_SIDEBAR_FILTER_GROUPS = STORE_FILTER_GROUPS.filter((group) =>
   HOME_SIDEBAR_FILTER_GROUP_KEYS.includes(group.key),
 );
 import { fetchStorefrontProducts } from "../../lib/storefront";
+import { ilseongCard } from "../../lib/ilseongHome";
 
 const ITEMS_PER_PAGE = 28;
 // 모바일은 카드가 세로로 쌓여 한 페이지당 개수를 더 적게 잡는다.
@@ -88,7 +89,7 @@ function getPaginationItems(currentPage, totalPages) {
   return items;
 }
 
-function HomeStoreGrid({ favoriteIds = [], onToggleFavorite, loadProducts = fetchStorefrontProducts, queryPath = "/", sortOptions = STORE_SORT_OPTIONS, allowRelevanceSort = true, showSearch = false, searchLabel = "테마 내 검색", filterContext, showResultCount = false }) {
+function HomeStoreGrid({ favoriteIds = [], onToggleFavorite, loadProducts = fetchStorefrontProducts, queryPath = "/", sortOptions = STORE_SORT_OPTIONS, allowRelevanceSort = true, showSearch = false, searchLabel = "테마 내 검색", filterContext, showResultCount = false, ilseongProductId = null }) {
   const { isAuthenticated } = usePublicAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -960,6 +961,8 @@ function HomeStoreGrid({ favoriteIds = [], onToggleFavorite, loadProducts = fetc
                 key={product.id}
                 onToggleFavorite={onToggleFavorite}
                 product={product}
+                // 일성월심은 상품 상세를 거치지 않고 전용 페이지로 바로 간다
+                {...(ilseongProductId && Number(product.id) === ilseongProductId ? ilseongCard(product) : null)}
               />
             ))}
           </div>

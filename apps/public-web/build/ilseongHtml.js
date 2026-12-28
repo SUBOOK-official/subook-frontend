@@ -21,7 +21,7 @@ const pairs = (rows) => `<dl>${rows.map(([term, detail]) => `<dt>${e(term)}</dt>
 // 화면에 보이는 문구만 싣는다. 화면에 없는 설명이나 검색어를 여기에만 넣으면 숨은 문구로 불이익을 받는다.
 export function renderIlseongBody(offer) {
   const discount = Math.round((1 - setPrice / setOriginalPrice) * 100);
-  return `<header><a href="${SITE_ORIGIN}/">수북 SUBOOK</a></header>
+  return `<header>수북 SUBOOK</header>
 <main>
   <h1>일성월심</h1>
   <p>과목별 하루 20분, 8주 완성<br />수능 전과목·전범위 완벽 대비 학습지 SET</p>
