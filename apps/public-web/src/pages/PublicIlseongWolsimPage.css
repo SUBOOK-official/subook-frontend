@@ -437,16 +437,73 @@
   color: #173c92;
 }
 
-.ilseong-story__photo {
+.ilseong-story__interview {
   position: relative;
-  width: 100%;
+  overflow: hidden;
   aspect-ratio: 9 / 16;
+  width: 100%;
+  border-radius: min(3cqw, 16px);
+  background: transparent;
+  box-shadow: 0 8px 24px rgb(23 60 146 / 18%);
+  color: #173c92;
 }
 
-.ilseong-story__photo img {
+.ilseong-story__photo {
   position: absolute;
-  inset: 0;
-  object-position: 80% center;
+  /* 가로형 유튜브 썸네일에서 세로 영상 양옆의 검은 여백이 비치지 않게 한다. */
+  inset: -3px;
+}
+
+.ilseong-story__interview svg {
+  position: relative;
+  width: 28%;
+  margin: auto;
+  padding: 6%;
+  border-radius: 50%;
+  background: white;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 35%));
+}
+
+.ilseong-story__interview:hover svg {
+  color: var(--accent);
+}
+
+.ilseong-story__caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2em 0 0.9em;
+  background: linear-gradient(transparent, rgb(0 0 0 / 85%));
+  color: white;
+  font-size: clamp(12px, 3.4cqw, 16px);
+  font-weight: 700;
+}
+
+.ilseong-detail:has(.ilseong-story__player) {
+  width: min(92vw, 400px, max(260px, (92dvh - 116px) * 9 / 16));
+  max-height: 92dvh;
+  border-radius: 14px;
+}
+
+.ilseong-detail__content:has(.ilseong-story__player) {
+  padding: 0;
+}
+
+.ilseong-story__player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border: 0;
+  background: black;
+}
+
+.ilseong-story__youtube {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .ilseong-reviews {
@@ -690,6 +747,11 @@
   font-size: var(--small-size);
 }
 
+.ilseong-review__meta .public-review-stars {
+  gap: 1px;
+  color: #ff3b3b;
+}
+
 .ilseong-review__photo {
   width: 100%;
   aspect-ratio: 1;
@@ -715,10 +777,11 @@
   font-size: var(--label-size);
 }
 
-.ilseong-review__stars {
-  width: 15.8cqw;
-  height: auto;
-  margin-block: 1.2cqw;
+.ilseong-review p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
 }
 
 .ilseong-reviews__toggle {
@@ -780,7 +843,7 @@
   .ilseong-gallery__track { margin-left: 2cqw; }
   .ilseong-gallery__track [aria-hidden="true"],
   .ilseong-reviews__toggle,
-  .ilseong-reviews__track [aria-hidden="true"] { display: none; }
+  .ilseong-reviews__track > [aria-hidden="true"] { display: none; }
   .ilseong-reviews__window { overflow-x: auto; }
   .ilseong-reviews__track { margin-left: 3.95cqw; }
 }
@@ -1458,7 +1521,6 @@
   .ilseong-review__meta { margin-block: 16px 8px; font-size: 14px; }
   .ilseong-review__photo { margin: 0; }
   .ilseong-review strong { margin-bottom: 8px; font-size: 19px; }
-  .ilseong-review__stars { width: 84px; margin-block: 4px; }
   .ilseong-reviews__all { gap: 6px; }
 
   .ilseong-overview {
