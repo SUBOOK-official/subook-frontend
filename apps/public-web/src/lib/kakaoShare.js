@@ -2,10 +2,10 @@
 // https://developers.kakao.com/docs/ko/kakaotalk-share/js-link
 //
 // JavaScript 키는 브라우저에 공개되는 값이고, 카카오에 등록한 도메인에서만 동작한다.
-// 비어 있으면 카카오톡 버튼을 쓰지 않는다. 켜기 전에 카카오디벨로퍼스에서 두 곳에 https://subook.kr 을 등록할 것:
+// 비우면 카카오톡 버튼이 꺼진다. 사이트 주소가 바뀌면 카카오디벨로퍼스 수북 앱의 두 곳에 새 주소를 등록할 것:
 //   [앱] > [플랫폼 키] > [JavaScript 키] > JavaScript SDK 도메인
 //   [앱] > [제품 링크 관리] > [웹 도메인]
-export const KAKAO_JAVASCRIPT_KEY = "";
+export const KAKAO_JAVASCRIPT_KEY = "d4bc3ac04f45a2eabdfd3adce5ac20e3";
 
 const SDK_URL = "https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js";
 const SDK_INTEGRITY = "sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj";
