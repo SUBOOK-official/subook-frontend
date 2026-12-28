@@ -85,8 +85,11 @@
   scroll-margin-top: calc(var(--sticky-height) + min(7cqw, 40px));
 }
 
+/* 본문 글꼴은 한글이 글꼴 상자보다 높게 그려진다. 그만큼 위를 넓혀 강조색이 글자 위까지 덮게 한다.
+   글꼴이 다른 곳은 --mark-top(위로 넓힐 높이)과 --mark-trim(아래에서 덜 칠할 높이)으로 맞춘다. */
 .ilseong-page :is(mark, .ilseong-ink) {
-  --iw-mark-band: center calc(50% + var(--mark-offset, 0.03em)) / 100% 0.98em no-repeat;
+  --iw-mark-band: center top / 100% calc(100% - var(--mark-trim, 0em)) no-repeat;
+  padding-block: var(--mark-top, 0.24em) 0.02em;
 }
 
 .ilseong-page mark {
@@ -933,9 +936,10 @@
 .ilseong-overview__duration mark {
   --mark-color: white;
   display: inline-block;
-  padding-inline: 0.04em;
+  padding-inline: 0.06em;
   color: var(--bright-pink);
   font-weight: inherit;
+  line-height: 1;
 }
 
 .ilseong-overview__duration mark > span {
@@ -947,7 +951,7 @@
   content: "";
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 0.02em);
+  bottom: calc(100% + 0.29em); /* 강조색 띠 바로 위 */
   translate: -50% 0;
   width: 0.17em;
   aspect-ratio: 1;
@@ -1522,7 +1526,8 @@
     padding: clamp(48px, 6cqw, 84px) max(6.5cqw, 50cqw - 350px);
   }
   .ilseong-story__copy { gap: 1em; font-size: clamp(16px, 2.5cqw, 23px); text-wrap: balance; }
-  .ilseong-story__copy .ilseong-ink { display: block; width: fit-content; }
+  .ilseong-story__copy .ilseong-ink { display: block; width: fit-content; line-height: 1; white-space: nowrap; }
+  .ilseong-story__copy .ilseong-ink + .ilseong-ink { margin-top: 0.3em; }
 
   .ilseong-reviews { overflow: hidden; }
   .ilseong-reviews__rating { gap: 14px; min-height: 50px; margin-top: 20px; }
