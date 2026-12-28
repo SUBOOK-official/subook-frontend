@@ -356,6 +356,16 @@ export function SlidersIcon(props) {
   );
 }
 
+export function ShareIcon(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 14.5V4" />
+      <path d="M8 7.5 12 3.5l4 4" />
+      <path d="M7.5 11H6.5a1.5 1.5 0 0 0-1.5 1.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5a1.5 1.5 0 0 0-1.5-1.5h-1" />
+    </IconBase>
+  );
+}
+
 export function MailIcon(props) {
   return (
     <IconBase {...props}>

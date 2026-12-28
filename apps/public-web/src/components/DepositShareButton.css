@@ -1,0 +1,38 @@
+.deposit-share {
+  margin-top: 12px;
+}
+
+.deposit-share__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--public-radius-md);
+  padding: 0 16px;
+  background: var(--public-ds-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.deposit-share__button:hover {
+  background: var(--public-ds-primary-strong);
+}
+
+.deposit-share__notice {
+  margin: 8px 0 0;
+  color: var(--public-ds-text);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.deposit-share__notice:empty {
+  display: none;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { formatCurrency } from "@shared-domain/format";
 import ContentContainer from "../components/ContentContainer";
+import DepositShareButton from "../components/DepositShareButton";
 import PublicFooter from "../components/PublicFooter";
 import PublicPageFrame from "../components/PublicPageFrame";
 import PublicSiteHeader from "../components/PublicSiteHeader";
@@ -297,6 +298,16 @@ function PublicGuestOrderLookupPage() {
                       입금자명 <strong>{depositorName}</strong>
                     </p>
                   ) : null}
+                  <DepositShareButton
+                    order={{
+                      itemTitles: items.map((item) => item.title),
+                      totalAmount: order.total_amount,
+                      recipientName: order.shipping_recipient_name,
+                      orderNumber: order.order_number,
+                      createdAt: order.created_at,
+                    }}
+                    surface="guest_lookup"
+                  />
                   <p className="guest-lookup-bank__notice">
                     {deadlineLabel ? `${deadlineLabel}까지` : `주문 후 ${PAYMENT_DEADLINE_HOURS}시간 이내`}{" "}
                     입금되지 않으면 주문이 자동 취소됩니다.

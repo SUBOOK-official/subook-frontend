@@ -4,6 +4,7 @@ import { formatCurrency } from "@shared-domain/format";
 import { supabase } from "@shared-supabase/publicSupabaseClient";
 import { enrichGaOrderItems, isGaPurchaseServerOwned } from "@shared-supabase/gaCheckoutClient";
 import ContentContainer from "../components/ContentContainer";
+import DepositShareButton from "../components/DepositShareButton";
 import PublicFooter from "../components/PublicFooter";
 import PublicPageFrame from "../components/PublicPageFrame";
 import PublicSiteHeader from "../components/PublicSiteHeader";
@@ -257,6 +258,7 @@ function PublicOrderCompletePage() {
               paymentStatus: data.order.payment_status,
               paymentMethod: data.order.payment_method,
               createdAt: data.order.created_at,
+              itemTitles: (data.items ?? []).map((item) => item.title),
             });
             // 게스트 카드 결제 완료: GA4 purchase. Meta Purchase는 서버가 전담한다. 조회 RPC가 items를 함께
             // 반환하므로 추가 조회 없이 발화한다 (product_id 포함 — 카탈로그 매칭).
@@ -335,6 +337,14 @@ function PublicOrderCompletePage() {
 
       // 서버 문맥 없는 실결제의 GA 보완. 미입금은 내부에서 no-op.
       trackMemberPaidPurchase(orderId, data);
+
+      // 부모님께 보내는 문장에 넣을 상품명. 못 읽으면 상품명 없이 보낸다.
+      if (data.status === "pending" && !isPgPaymentMethod(data.payment_method)) {
+        const { data: items } = await supabase.from("order_items").select("title").eq("order_id", orderId).order("id");
+        if (!cancelled && items?.length) {
+          setOrder((current) => ({ ...current, itemTitles: items.map((item) => item.title) }));
+        }
+      }
     })();
 
     return () => {
@@ -566,6 +576,10 @@ function PublicOrderCompletePage() {
                         />
                       </div>
                     )}
+
+                    {totalAmount != null && !countdown?.expired ? (
+                      <DepositShareButton order={order} surface="order_complete" />
+                    ) : null}
 
                     <p
                       aria-live="polite"

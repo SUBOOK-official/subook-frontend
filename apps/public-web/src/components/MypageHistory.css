@@ -86,6 +86,7 @@
 .mypage-deposit-disclosure[open] summary { border-bottom: 1px solid var(--public-ds-border); }
 .mypage-deposit-disclosure[open] summary svg { transform: rotate(90deg); }
 .mypage-deposit-disclosure .public-mypage-deposit { margin: 0; border: 0; background: transparent; }
+.mypage-order > .deposit-share { margin: -8px 24px 20px; }
 .mypage-order-footer { padding: 0 24px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .mypage-order-footer:empty { display: none; }
 .mypage-order-footer .public-mypage-tracking-row { margin: 0; font-size: 11px; }
@@ -224,6 +225,7 @@ a.mypage-sales-book-main:focus-visible { outline: 2px solid var(--public-ds-prim
   .mypage-history .public-order-review-action__bubble { display: none; }
   .mypage-order-note { text-align: left; font-size: 10px; }
   .mypage-deposit-disclosure { margin: 0 16px 16px; }
+  .mypage-order > .deposit-share { margin: -4px 16px 16px; }
   .mypage-sales-summary { padding: 20px 0; }
   .mypage-sales-summary > div { padding: 0 20px; }
   .mypage-sales-summary span { font-size: 11px; }

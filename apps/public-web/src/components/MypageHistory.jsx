@@ -7,6 +7,7 @@ import { MypageEmptyState, ResponsiveSheet } from "./PublicMypageUi.jsx";
 import { ArrowRightIcon, BookIcon, BoxIcon, ChevronRightIcon, CoinIcon, SearchIcon } from "./icons";
 import { OrderReviewAction, ReviewInviteBanner } from "./MypageReviews";
 import OrderAppAccess from "./OrderAppAccess";
+import DepositShareButton from "./DepositShareButton";
 import { fetchMyOrderAppAccess } from "../lib/ilseongApp";
 import { isPgPaymentMethod } from "../lib/easyPay";
 import { formatPoints } from "../lib/publicPointsUtils";
@@ -332,6 +333,7 @@ export function PurchasesView({
                   </div>;
                 })}</div>
                 {isPending ? <details className="mypage-deposit-disclosure"><summary>입금 계좌 확인 <ChevronRightIcon size={15} /></summary><OrderDepositInfo order={order} isDemoPreview={isDemoPreview} /></details> : null}
+                {isPending && !isDemoPreview && order.totalAmount != null ? <DepositShareButton surface="mypage_order" order={{ itemTitles: items.map((item) => item.title), totalAmount: order.totalAmount, recipientName: order.recipientName, orderNumber: order.reference, createdAt: order.createdAt }} /> : null}
                 <footer className="mypage-order-footer">
                   {order.trackingNumber ? <TrackingNumberRow company={order.trackingCompany} trackingNumber={order.trackingNumber} /> : null}
                   <div className="mypage-order-actions">

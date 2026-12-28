@@ -2315,6 +2315,7 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
                         입금자명은 결제 완료 후 화면·카카오톡으로 자동 안내드립니다.
                         (본인 성함 + 주문번호 마지막 4자리)
                       </li>
+                      <li>주문 후 부모님께 결제 정보를 보낼 수 있어요.</li>
                     </ul>
                   </div>
                 )}
