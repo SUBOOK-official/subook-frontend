@@ -56,14 +56,14 @@ function ilseongPreloadTags(bundle, indexHtml) {
   const page = outputs.find(({ facadeModuleId }) => facadeModuleId?.endsWith("/pages/PublicIlseongWolsimPage.jsx"));
   if (!page) throw new Error("일성월심 선로딩 실패: 페이지 청크 없음");
   const images = [
-    ["campus-wide", "(min-width: 900px), (min-width: 500px) and (orientation: landscape)"],
-    ["campus-tablet", "(min-width: 600px) and (max-width: 899.98px) and (orientation: portrait)"],
-    ["campus", "(max-width: 599.98px) and (orientation: portrait), (max-width: 499.98px)"],
+    ["campus-wide.webp", "(min-width: 900px), (min-width: 500px) and (orientation: landscape)"],
+    ["campus-tablet.webp", "(min-width: 600px) and (max-width: 899.98px) and (orientation: portrait)"],
+    ["campus.avif", "(max-width: 599.98px) and (orientation: portrait), (max-width: 499.98px)"],
   ].map(([name, media]) => {
     const image = outputs.find(({ originalFileNames }) =>
-      originalFileNames?.some((file) => file.replaceAll("\\", "/").endsWith(`/ilseong-wolsim/intro/${name}.webp`)));
-    if (!image) throw new Error(`일성월심 선로딩 실패: ${name}.webp 없음`);
-    return `<link rel="preload" as="image" type="image/webp" href="/${image.fileName}" media="${media}" fetchpriority="high" />`;
+      originalFileNames?.some((file) => file.replaceAll("\\", "/").endsWith(`/ilseong-wolsim/intro/${name}`)));
+    if (!image) throw new Error(`일성월심 선로딩 실패: ${name} 없음`);
+    return `<link rel="preload" as="image" type="image/${name.split(".")[1]}" href="/${image.fileName}" media="${media}" fetchpriority="high" />`;
   });
   const scripts = [page.fileName, ...page.imports].filter((file) => !indexHtml.includes(file))
     .map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`);

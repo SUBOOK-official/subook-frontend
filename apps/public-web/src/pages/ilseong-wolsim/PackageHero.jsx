@@ -1,3 +1,4 @@
+import campusAvif from "../../assets/ilseong-wolsim/intro/campus.avif";
 import campus from "../../assets/ilseong-wolsim/intro/campus.webp";
 import campusTablet from "../../assets/ilseong-wolsim/intro/campus-tablet.webp";
 import campusWide from "../../assets/ilseong-wolsim/intro/campus-wide.webp";
@@ -10,6 +11,7 @@ export default function PackageHero() {
       <picture className="ilseong-hero__campus">
         <source media="(min-width: 900px), (min-width: 500px) and (orientation: landscape)" srcSet={campusWide} />
         <source media="(min-width: 600px)" srcSet={campusTablet} />
+        <source type="image/avif" srcSet={campusAvif} />
         <img alt="" fetchpriority="high" width="1290" height="2580" src={campus} />
       </picture>
       <div aria-hidden="true" className="ilseong-hero__sparkles" />
