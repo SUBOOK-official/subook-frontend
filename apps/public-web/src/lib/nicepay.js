@@ -13,6 +13,7 @@
 // - fnError는 결제창 호출 자체가 실패했을 때만 불린다(result.errorMsg).
 
 import { getAppPaymentScheme } from "./appBridge";
+import { toNicepayMethod } from "./easyPay";
 import { buildNicepayTaxFreeParams } from "./nicepayTaxFree";
 
 const NICEPAY_JS_URL = "https://pay.nicepay.co.kr/v1/js/";
@@ -68,7 +69,9 @@ export function buildNicepayGoodsName(items) {
   return extra > 0 ? `${first} 외 ${extra}건` : first;
 }
 
-export function requestNicepayCardPay({
+export function requestNicepayPay({
+  // 주문서에서 고른 결제수단(card/kakao_pay/naver_pay) — 간편결제면 그 결제창이 바로 열린다
+  paymentMethod = "card",
   orderNumber,
   amount,
   // 서버가 계산한 결제액 중 면세 금액(결제 세션 응답의 tax_free_amount). 없으면 보내지 않는다.
@@ -84,7 +87,7 @@ export function requestNicepayCardPay({
   }
   window.AUTHNICE.requestPay({
     clientId: NICEPAY_CLIENT_KEY,
-    method: "card",
+    method: toNicepayMethod(paymentMethod),
     orderId: orderNumber,
     amount,
     ...(NICEPAY_TAX_FREE_ENABLED ? buildNicepayTaxFreeParams(amount, taxFreeAmount) : {}),

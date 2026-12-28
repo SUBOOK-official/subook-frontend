@@ -177,7 +177,7 @@ function withMallReserved(approve, bodyMallReserved) {
 function toFriendlyFinalizeMessage(finalize) {
   const raw = (finalize?.message || "").toLowerCase();
   if (raw.includes("not available") || raw.includes("already reserved")) {
-    return "결제 진행 중에 다른 분이 먼저 구매한 교재가 있어 결제를 진행하지 않았어요. 카드 청구는 발생하지 않았습니다.";
+    return "결제 진행 중에 다른 분이 먼저 구매한 교재가 있어 결제를 진행하지 않았어요. 결제 금액은 청구되지 않았습니다.";
   }
   if (finalize?.reason === "amount_mismatch" || raw.includes("금액")) {
     return "주문 금액이 변경되어 결제를 진행하지 않았어요. 장바구니에서 다시 시도해 주세요.";
@@ -287,7 +287,7 @@ export default async function handler(req, res) {
   if (authResultCode !== "0000") {
     return failRedirect(
       res,
-      authResultMsg || "카드 인증이 완료되지 않았습니다.",
+      authResultMsg || "결제 인증이 완료되지 않았습니다.",
       authResultCode || "AUTH_FAILED",
       orderId,
     );

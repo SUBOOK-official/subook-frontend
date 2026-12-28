@@ -82,8 +82,9 @@ import {
   NICEPAY_READY,
   buildNicepayGoodsName,
   loadNicepaySdk,
-  requestNicepayCardPay,
+  requestNicepayPay,
 } from "../lib/nicepay";
+import { EASY_PAY_METHODS, EASY_PAY_VISIBLE, findEasyPayMethod } from "../lib/easyPay";
 import { PG_OVERRIDE } from "../lib/pgReviewMode";
 import { BANK_OPTIONS } from "../lib/publicMypageUtils";
 import { fetchAppPackageProductIds, fetchIlseongOffer } from "../lib/ilseongApp";
@@ -1512,7 +1513,7 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
     methodId === "bank_transfer"
       ? "bank_transfer"
       : PG_PROVIDER === "nicepay"
-        ? "card_nicepay"
+        ? `${findEasyPayMethod(methodId)?.id ?? "card"}_nicepay`
         : PG_PROVIDER === "toss"
           ? "card_toss"
           : methodId;
@@ -1552,8 +1553,7 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
     // 제출 시도 횟수 — 검증 실패로 되돌아온 재시도까지 센다(몇 번 만에 통과하는지).
     submitAttemptRef.current += 1;
     const attemptIndex = submitAttemptRef.current;
-    const paymentTypeLabel =
-      isPg && PG_PROVIDER === "nicepay" ? "card_nicepay" : isPg ? "card_toss" : "bank_transfer";
+    const paymentTypeLabel = isPg ? toPaymentTypeLabel(paymentMethod) : "bank_transfer";
 
     // GA4 checkout_submit_click — 결제하기를 실제로 누른 횟수(검증 통과 전 분모)
     trackEvent("checkout_submit_click", {
@@ -1624,7 +1624,8 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
       shippingAddressLine1: shipping.addressLine1.trim(),
       shippingAddressLine2: shipping.addressLine2.trim() || null,
       shippingMemo: shipping.memo.trim() || null,
-      paymentMethod,
+      // 간편결제도 세션은 'card'로 만든다 — 실제 수단은 결제 확정 때 서버가 승인 응답으로 기록한다
+      paymentMethod: isNicepayCard ? "card" : paymentMethod,
       memberCouponId: selectedCouponId,
       // 포인트 사용액 — 서버가 잔액·상한을 재검증 (게스트 0)
       pointsAmount: isGuestCheckout ? 0 : effectivePoints,
@@ -1746,7 +1747,8 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
       }
       try {
         await loadNicepaySdk();
-        requestNicepayCardPay({
+        requestNicepayPay({
+          paymentMethod,
           orderNumber: data.order_number,
           // 서버가 확정한 금액으로 결제창을 열어 청구금액 = 주문금액을 보장.
           amount: data.total_amount,
@@ -2173,7 +2175,7 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
                   <>
                     <div className="order-payment-methods">
                       <button
-                        className={`order-payment-btn${paymentMethod !== "bank_transfer" ? " is-active" : ""}`}
+                        className={`order-payment-btn${paymentMethod === "card" ? " is-active" : ""}`}
                         onClick={() => handlePaymentSelect("card")}
                         type="button"
                       >
@@ -2181,6 +2183,18 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
                           {PG_PROVIDER === "nicepay" ? "신용/체크카드" : "간편결제 · 카드"}
                         </span>
                       </button>
+                      {PG_PROVIDER === "nicepay" && EASY_PAY_VISIBLE
+                        ? EASY_PAY_METHODS.map((method) => (
+                            <button
+                              className={`order-payment-btn${paymentMethod === method.id ? " is-active" : ""}`}
+                              key={method.id}
+                              onClick={() => handlePaymentSelect(method.id)}
+                              type="button"
+                            >
+                              <span className="order-payment-btn__label">{method.label}</span>
+                            </button>
+                          ))
+                        : null}
                       <button
                         className={`order-payment-btn${paymentMethod === "bank_transfer" ? " is-active" : ""}`}
                         onClick={() => handlePaymentSelect("bank_transfer")}
@@ -2193,7 +2207,11 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
                     {/* 나이스페이는 별도 위젯 없이 결제하기 시점에 결제창이 열린다 */}
                     {PG_PROVIDER === "nicepay" && paymentMethod !== "bank_transfer" ? (
                       <p className="order-section__hint" style={{ marginTop: 12 }}>
-                        결제하기 버튼을 누르면 나이스페이먼츠 안전결제창에서 카드 결제가 진행됩니다.
+                        {paymentMethod === "kakao_pay"
+                          ? "결제하기 버튼을 누르면 카카오페이 결제창이 열립니다."
+                          : paymentMethod === "naver_pay"
+                            ? "결제하기 버튼을 누르면 네이버페이 결제창이 열립니다. 등록한 카드로만 결제되고 포인트는 쓸 수 없어요."
+                            : "결제하기 버튼을 누르면 나이스페이먼츠 안전결제창에서 카드 결제가 진행됩니다."}
                       </p>
                     ) : null}
 

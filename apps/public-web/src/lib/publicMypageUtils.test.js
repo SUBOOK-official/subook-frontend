@@ -45,6 +45,11 @@ test("isHiddenUnpaidCardOrder hides card attempts that never paid, keeps everyth
     isHiddenUnpaidCardOrder({ paymentMethod: "card", paymentStatus: "refunded", status: "cancelled" }),
     true,
   );
+  // 간편결제도 카드와 같은 결제창 주문이라 똑같이 숨긴다
+  assert.equal(
+    isHiddenUnpaidCardOrder({ paymentMethod: "kakao_pay", paymentStatus: "pending", status: "cancelled" }),
+    true,
+  );
   // 결제까지 갔던 카드 주문은 취소돼도 노출
   assert.equal(
     isHiddenUnpaidCardOrder({ paymentMethod: "card", paymentStatus: "paid", status: "cancelled" }),

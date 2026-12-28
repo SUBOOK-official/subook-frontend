@@ -8,6 +8,7 @@ import { ArrowRightIcon, BookIcon, BoxIcon, ChevronRightIcon, CoinIcon, SearchIc
 import { OrderReviewAction, ReviewInviteBanner } from "./MypageReviews";
 import OrderAppAccess from "./OrderAppAccess";
 import { fetchMyOrderAppAccess } from "../lib/ilseongApp";
+import { isPgPaymentMethod } from "../lib/easyPay";
 import { formatPoints } from "../lib/publicPointsUtils";
 import { canWriteOrderReview } from "../lib/publicReviewsUtils";
 import { KAKAO_CHANNEL_URL } from "../lib/supportChannels";
@@ -307,7 +308,7 @@ export function PurchasesView({
             {group.orders.map((order) => {
               const items = order.items ?? [];
               const hasActiveItems = items.some((item) => !item.refundedAt);
-              const isPending = order.status === "pending" && order.paymentStatus !== "paid" && order.paymentMethod !== "card";
+              const isPending = order.status === "pending" && order.paymentStatus !== "paid" && !isPgPaymentMethod(order.paymentMethod);
               return <article className="mypage-order" key={order.id} aria-label={`주문 ${order.reference ?? order.id}`}>
                 <header className="mypage-order-header">
                   <div><time>{group.dateLabel}</time><span className="mypage-order-reference">{order.reference}</span></div>

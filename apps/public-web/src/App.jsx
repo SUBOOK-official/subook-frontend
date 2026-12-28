@@ -7,6 +7,7 @@ import { isMypageDemoLocation } from "./lib/publicMypageDemo.js";
 // PG 심사 모드 파라미터(?pg=toss)는 부트 시점에 캡처해야 한다 — 페이지 모듈이 lazy라
 // 주문서 도착 시점엔 진입 파라미터가 이미 사라져 있기 때문 (side-effect import).
 import "./lib/pgReviewMode";
+import "./lib/easyPay";
 
 // 새로고침 시에만 섹션 주소를 비우고 최초 방문과 메뉴 이동은 그대로 둔다.
 if (

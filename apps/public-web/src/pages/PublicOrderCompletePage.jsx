@@ -16,6 +16,7 @@ import {
   trackPurchase,
   trackSelectContent,
 } from "../lib/analytics";
+import { isPgPaymentMethod } from "../lib/easyPay";
 import { usePageMeta } from "../lib/usePageMeta";
 import { getOrderAttributionAnalyticsParams } from "../lib/orderAttribution";
 import { fetchGuestOrder, readGuestOrderRef } from "../lib/guestOrder";
@@ -233,8 +234,8 @@ function PublicOrderCompletePage() {
     (order.status && order.status !== "pending" && order.status !== "cancelled");
   const isCancelled = order.status === "cancelled";
   // 카드(PG) 주문: 입금 안내·"입금 확인" 카피가 전부 무통장 전제라 분기한다.
-  const isCardOrder = order.paymentMethod === "card";
-  const countdown = usePaymentCountdown(order.createdAt, !isPaid && !isCancelled && !isCardOrder);
+  const isPgOrder = isPgPaymentMethod(order.paymentMethod);
+  const countdown = usePaymentCountdown(order.createdAt, !isPaid && !isCancelled && !isPgOrder);
 
   useEffect(() => {
     if (authLoading) return;
@@ -362,16 +363,16 @@ function PublicOrderCompletePage() {
     if (
       !isPaid &&
       !isCancelled &&
-      isCardOrder &&
+      isPgOrder &&
       impressionGuardRef.current(`incomplete:${key}`)
     ) {
-      trackEvent("payment_incomplete_shown", { paymentType: "card", checkoutType });
+      trackEvent("payment_incomplete_shown", { paymentType: order.paymentMethod, checkoutType });
     }
     // 무통장 입금 계좌 안내 노출 — 입금 안내를 실제로 본 주문 수
     if (
       !isPaid &&
       !isCancelled &&
-      !isCardOrder &&
+      !isPgOrder &&
       impressionGuardRef.current(`bank:${key}`)
     ) {
       trackEvent("bank_info_shown", {
@@ -391,7 +392,7 @@ function PublicOrderCompletePage() {
     isGuestView,
     isPaid,
     isCancelled,
-    isCardOrder,
+    isPgOrder,
   ]);
 
   // 입금 마감 상태 전환(임박·경과) 1회씩 — 카운트다운이 실제로 압박이 되는 시점 관찰
@@ -469,11 +470,11 @@ function PublicOrderCompletePage() {
                   {isCancelled
                     ? "취소된 주문입니다."
                     : isPaid
-                      ? isCardOrder
+                      ? isPgOrder
                         ? "결제가 완료되었어요. 곧 발송 처리됩니다."
                         : "입금이 확인되었어요. 곧 발송 처리됩니다."
-                      : isCardOrder
-                        ? "카드 결제가 완료되지 않은 주문이에요."
+                      : isPgOrder
+                        ? "결제가 완료되지 않은 주문이에요."
                         : "입금 확인 후 순차적으로 발송됩니다"}
                 </p>
 
@@ -507,7 +508,7 @@ function PublicOrderCompletePage() {
                   )}
                 </div>
 
-                {!isPaid && !isCancelled && isCardOrder ? (
+                {!isPaid && !isCancelled && isPgOrder ? (
                   <div className="order-complete-card__bank-info">
                     <p className="order-complete-card__bank-title">결제 미완료 안내</p>
                     <p className="order-complete-card__bank-hint">
@@ -517,7 +518,7 @@ function PublicOrderCompletePage() {
                   </div>
                 ) : null}
 
-                {!isPaid && !isCancelled && !isCardOrder ? (
+                {!isPaid && !isCancelled && !isPgOrder ? (
                   <div className="order-complete-card__bank-info">
                     <p className="order-complete-card__bank-title">입금 계좌 안내</p>
 

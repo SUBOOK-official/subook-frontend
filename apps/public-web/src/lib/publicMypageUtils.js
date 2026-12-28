@@ -1,4 +1,5 @@
 import { bookConditionLabel, bookStatusLabel } from "../../../../packages/shared-domain/src/status.js";
+import { isPgPaymentMethod } from "./easyPay.js";
 
 // raw condition_grade (NEW/S/A_PLUS/A) → 사람이 읽는 한국어 라벨.
 // 매핑 없는 값은 그대로 반환 (option_label 같은 임의 텍스트 fallback).
@@ -946,7 +947,7 @@ export function getPaymentMethodLabel(method) {
 // 결제까지 갔던 카드 주문(payment_status='paid')은 취소·환불돼도 계속 노출.
 export function isHiddenUnpaidCardOrder(order) {
   return (
-    order.paymentMethod === "card" &&
+    isPgPaymentMethod(order.paymentMethod) &&
     order.paymentStatus !== "paid" &&
     (order.status === "pending" || order.status === "cancelled")
   );
