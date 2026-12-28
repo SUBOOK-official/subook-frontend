@@ -4,7 +4,7 @@ import { trackEvent, trackOAuthStart } from "../lib/analytics";
 import { isSubookApp } from "../lib/appBridge";
 
 // 카카오톡 공식 심볼: 검은색 말풍선. 카카오 브랜드 가이드 기준.
-function KakaoBrandIcon({ size = 18 }) {
+export function KakaoBrandIcon({ size = 18 }) {
   return (
     <svg
       aria-hidden="true"

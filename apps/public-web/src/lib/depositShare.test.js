@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildDepositShareText, sendDepositInfo } from "./depositShare.js";
+import { KAKAO_TEXT_LIMIT, sendKakaoText } from "./kakaoShare.js";
 import { BANK_ACCOUNT, BANK_NAME } from "./paymentBankInfo.js";
 
 const order = { itemTitles: ["수능 스타트 SET", "다른 교재"], totalAmount: 262500, recipientName: "홍길동", orderNumber: "ORD-2412-0042", createdAt: "2026-12-29T06:20:00Z" };
@@ -19,6 +20,32 @@ test("상품명·주문 시각을 아직 못 읽었어도 빈 줄이나 잘못�
   const text = buildDepositShareText({ ...order, itemTitles: [], createdAt: null });
   assert.doesNotMatch(text, /주문:|undefined|null|Invalid/);
   assert.match(text, /기한: 주문 후 24시간 이내/);
+});
+
+test("카카오톡 글자 수 한도를 넘으면 상품명만 줄이고 입금 정보는 그대로 둔다", () => {
+  const long = { ...order, recipientName: "남궁길동", itemTitles: ["2027 수능 대비 아주 긴 교재 이름 ".repeat(12), "다른 교재"] };
+  const text = buildDepositShareText(long, { maxLength: KAKAO_TEXT_LIMIT, withUrl: false });
+  assert.ok(text.length <= KAKAO_TEXT_LIMIT, String(text.length));
+  assert.match(text, /주문: 2027 수능 .*… 외 1건/);
+  assert.ok(text.includes(BANK_ACCOUNT));
+  assert.match(text, /금액: 262,500원/);
+  assert.match(text, /입금자명: 남궁길동0042/);
+  assert.match(text, /3:20까지/);
+  assert.doesNotMatch(text, /https:/);
+  // 짧은 주문은 줄이지 않는다.
+  assert.match(buildDepositShareText(order, { maxLength: KAKAO_TEXT_LIMIT, withUrl: false }), /주문: 수능 스타트 SET 외 1건/);
+});
+
+test("카카오톡 보내기가 실패하면 다른 방법으로 넘어갈 수 있게 알려 준다", (t) => {
+  t.after(() => { delete globalThis.window; });
+  const sent = [];
+  globalThis.window = { Kakao: { Share: { sendDefault: (message) => sent.push(message) } } };
+  assert.equal(sendKakaoText("본문"), true);
+  assert.equal(sent[0].objectType, "text");
+  assert.equal(sent[0].text, "본문");
+  assert.equal(sent[0].link.webUrl, "https://subook.kr");
+  globalThis.window = {};
+  assert.equal(sendKakaoText("본문"), false);
 });
 
 test("공유 창이 없거나 PC면 복사하고, 사용자가 닫으면 아무것도 하지 않는다", async (t) => {

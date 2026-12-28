@@ -36,3 +36,18 @@
 .deposit-share__notice:empty {
   display: none;
 }
+
+/* 카카오 디자인 가이드: 배경 #FEE500, 심볼 #000 */
+.deposit-share__button--kakao,
+.deposit-share__button--kakao:hover {
+  background: #fee500;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.deposit-share__button--copy,
+.deposit-share__button--copy:hover {
+  margin-top: 8px;
+  border: 1px solid var(--public-ds-border);
+  background: #ffffff;
+  color: var(--public-ds-text);
+}
