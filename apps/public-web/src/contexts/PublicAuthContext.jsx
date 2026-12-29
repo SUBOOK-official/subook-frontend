@@ -6,6 +6,7 @@ import {
   trackLogin,
   trackLogout,
 } from "../lib/analytics";
+import { syncMetaMember } from "../lib/metaPixel";
 import { getPublicAccountAccessState } from "../lib/publicAuthAccess";
 import { AUTH_LOADING_ERROR_NOTICE, runAuthTask } from "../lib/publicAuthLoading";
 import { getMemberIdentityPolicy, verifyKakaoMemberPhone } from "@shared-supabase/memberIdentityClient";
@@ -160,6 +161,9 @@ function PublicAuthProvider({ children }) {
       ) {
         trackLogin(nextSession.user.app_metadata?.provider ?? "email");
       }
+      // 로그아웃 뒤 바로 이어지는 화면 이동의 방문 기록에도 회원 해시가 실리지 않게,
+      // 화면 상태를 기다리지 않고 여기서 끊는다.
+      if (!nextSession) void syncMetaMember(null);
       scheduleSession(nextSession);
     });
 
@@ -261,6 +265,18 @@ function PublicAuthProvider({ children }) {
     && !needsEmailRegistration
     && !needsPhoneVerification
     && (isOAuthUser || isEmailVerified);
+
+  // 광고 이벤트 회원 매칭 — 가입을 마친 회원 중 마케팅에 동의한 사람만 넘긴다.
+  // 로그아웃·동의 철회로 대상에서 빠지면 null이 전달돼 전송이 멈춘다.
+  // 회원 확인 중이거나 실패했을 때는 동의 여부를 알 수 없으므로 아무것도 바꾸지 않는다.
+  const isMetaMember = isMemberVerified && Boolean(state.profile?.marketing_opt_in);
+  const metaEmail = isMetaMember ? state.profile.email : "";
+  const metaPhone = isMetaMember ? state.identity?.phone || state.profile.phone : "";
+  const isMemberUnknown = state.isLoading || Boolean(state.authError);
+  useEffect(() => {
+    if (isMemberUnknown) return;
+    void syncMetaMember(isMetaMember ? { email: metaEmail, phone: metaPhone } : null);
+  }, [isMemberUnknown, isMetaMember, metaEmail, metaPhone]);
 
   const needsSignupCompletion =
     state.accountRole === "member" && state.hasSession && termsAgreedAt === null;

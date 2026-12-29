@@ -76,6 +76,16 @@ const publicAuthStorage = {
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
+// 저장된 로그인 세션이 있는지만 바로 확인한다. 유효한지는 인증 확인이 끝나야 알 수 있다.
+export function hasStoredPublicAuthSession() {
+  const storageKey = getSupabaseAuthStorageKey(supabaseUrl);
+  try {
+    return Boolean(storageKey && publicAuthStorage.getItem(storageKey));
+  } catch {
+    return false;
+  }
+}
+
 if (!isSupabaseConfigured) {
   reportMissingSupabaseEnv("public", {
     url: {

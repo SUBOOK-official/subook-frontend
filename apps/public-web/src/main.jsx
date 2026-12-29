@@ -10,7 +10,8 @@ import { initSentry, Sentry } from "./lib/sentryInit";
 import { installChunkReloadGuard } from "./lib/chunkReloadGuard";
 import { installAppBridge } from "./lib/appBridge";
 import { installStorageImageFallback } from "../../../packages/shared-domain/src/storageImage.js";
-import { installMetaPixel } from "./lib/metaPixel";
+import { hasStoredPublicAuthSession } from "@shared-supabase/publicSupabaseClient";
+import { installMetaPixel, isMetaMemberMatchingActive } from "./lib/metaPixel";
 import { setIlseongProductIdsLoader } from "./lib/analytics";
 import { fetchAllAppPackageProductIds } from "./lib/ilseongApp";
 import {
@@ -53,7 +54,10 @@ if (!showMaintenance) {
   // 기존 유입을 덮지 않으며, 원시 클릭 ID나 임의 쿼리 문자열은 저장하지 않는다.
   const attribution = captureOrderAttribution({ production: import.meta.env.PROD });
   applyOrderAttributionAnalyticsContext({ attribution });
-  installMetaPixel({ production: import.meta.env.PROD });
+  installMetaPixel({
+    production: import.meta.env.PROD,
+    waitForMember: isMetaMemberMatchingActive() && hasStoredPublicAuthSession(),
+  });
   // 일성월심 상품이 실린 광고 이벤트만 일성월심 데이터 세트로도 보낸다.
   setIlseongProductIdsLoader(fetchAllAppPackageProductIds);
 

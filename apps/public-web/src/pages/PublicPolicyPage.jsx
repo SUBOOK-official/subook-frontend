@@ -3,6 +3,7 @@ import ContentContainer from "../components/ContentContainer";
 import PublicSiteHeader from "../components/PublicSiteHeader";
 import PublicFooter from "../components/PublicFooter";
 import PublicPageFrame from "../components/PublicPageFrame";
+import { formatMetaMemberMatchingStart } from "../lib/metaPixel";
 import { usePageMeta } from "../lib/usePageMeta";
 import { trackTabChange } from "../lib/analytics";
 import { PICKUP_FEE_POLICY, PICKUP_FEE_POLICY_NOTICE } from "@shared-domain/settlement";
@@ -40,6 +41,15 @@ const POLICY_INTROS = {
   terms: null,
   refund: null,
 };
+
+// 픽셀 이벤트의 회원 매칭 고지 — 시작 시각(metaPixel.js)을 넣을 때만 문구가 나온다.
+const metaMatchingStart = formatMetaMemberMatchingStart();
+const META_MATCHING_TRANSFER_ITEM = metaMatchingStart
+  ? `. ${metaMatchingStart} 마케팅에 동의한 회원이 로그인한 상태에서 발생한 방문·상품 조회·장바구니·결제 시작 등 픽셀 이벤트에도 같은 해시값 포함`
+  : "";
+const META_MATCHING_CLAUSE = metaMatchingStart
+  ? ` ${metaMatchingStart} 마케팅에 동의한 회원이 로그인한 상태에서 발생한 방문·상품 조회·장바구니·결제 시작 등 Meta 픽셀 이벤트에도 같은 해시값을 함께 전송하며, 로그아웃하거나 마케팅 동의를 철회하면 함께 전송하지 않습니다.`
+  : "";
 
 const privacySections = [
   {
@@ -131,7 +141,7 @@ const privacySections = [
           "Meta Platforms, Inc. (facebook.com/privacy/policy)",
           "미국",
           "광고 성과 측정 및 맞춤형 광고(Meta 픽셀·전환 API)",
-          "방문·상품 조회·결제 완료 이벤트, 상품·결제 금액, 브라우저·기기·접속 정보, 광고 쿠키 식별자 및 고객 매칭 정보. 서버 고객 매칭에는 마케팅에 동의한 회원의 이메일·전화번호 해시값 포함",
+          "방문·상품 조회·결제 완료 이벤트, 상품·결제 금액, 브라우저·기기·접속 정보, 광고 쿠키 식별자 및 고객 매칭 정보. 서버 고객 매칭에는 마케팅에 동의한 회원의 이메일·전화번호 해시값 포함" + META_MATCHING_TRANSFER_ITEM,
         ],
         [
           "Slack Technologies, LLC (slack.com/trust/privacy/privacy-policy)",
@@ -206,7 +216,7 @@ const privacySections = [
       "① 회사는 이용자에게 개인화되고 맞춤화된 서비스를 제공하기 위해 이용정보를 저장하고 수시로 불러오는 '쿠키(cookie)'를 사용할 수 있습니다.",
       "② 이용자는 웹브라우저 설정을 통해 쿠키 저장을 거부할 수 있으며, 다만 쿠키 저장을 거부할 경우 일부 서비스 이용에 어려움이 발생할 수 있습니다.",
       "③ 회사는 서비스 이용 현황 분석 및 서비스 개선을 위해 Google LLC가 제공하는 웹로그 분석 도구 'Google Analytics'를 사용합니다. Google Analytics는 쿠키를 이용하여 개인을 식별할 수 없는 형태의 이용 정보(방문·페이지 이동 기록, 접속 기기·브라우저 유형, 대략적인 지역 등)를 수집하며, 수집된 정보는 Google에 의해 국외(미국 등) 서버에서 처리·보관될 수 있습니다. 이용자는 웹브라우저의 쿠키 차단 설정 또는 Google Analytics 차단 브라우저 부가기능(tools.google.com/dlpage/gaoptout)을 통해 수집을 거부할 수 있습니다.",
-      "④ 회사는 광고 성과 측정 및 온라인 맞춤형 광고를 위하여 Meta Platforms, Inc.의 Meta 픽셀과 전환 API를 사용합니다. 방문·상품 조회·결제 완료 이벤트, 상품·결제 금액, 브라우저·기기·접속 정보 및 광고 쿠키 식별자를 전송할 수 있으며, 서버의 고객 매칭에는 마케팅에 동의한 회원의 이메일·전화번호를 정규화한 SHA-256 해시값을 추가합니다. 서버 전송에 원문 연락처·배송 주소·결제수단 정보는 포함하지 않습니다. 해시는 익명화를 의미하지 않으며 Meta 계정 매칭에 사용될 수 있습니다. 해당 정보는 Meta에 의해 국외(미국 등)에서 처리·보관될 수 있습니다. 수북은 서버 전송을 위한 브라우저 문맥을 최대 7일간 보관하고, 전송에 성공한 이벤트의 전송 본문은 즉시 삭제합니다. 이용자는 Meta 계정의 광고 설정에서 맞춤형 광고를 관리하고, 제11조의 연락처로 추적 중단을 요청할 수 있습니다. 브라우저가 전송하는 Global Privacy Control(GPC) 신호가 있는 경우 수북의 픽셀 실행 및 새 주문의 서버 추적 문맥 등록을 중단합니다.",
+      `④ 회사는 광고 성과 측정 및 온라인 맞춤형 광고를 위하여 Meta Platforms, Inc.의 Meta 픽셀과 전환 API를 사용합니다. 방문·상품 조회·결제 완료 이벤트, 상품·결제 금액, 브라우저·기기·접속 정보 및 광고 쿠키 식별자를 전송할 수 있으며, 서버의 고객 매칭에는 마케팅에 동의한 회원의 이메일·전화번호를 정규화한 SHA-256 해시값을 추가합니다.${META_MATCHING_CLAUSE} 서버 전송에 원문 연락처·배송 주소·결제수단 정보는 포함하지 않습니다. 해시는 익명화를 의미하지 않으며 Meta 계정 매칭에 사용될 수 있습니다. 해당 정보는 Meta에 의해 국외(미국 등)에서 처리·보관될 수 있습니다. 수북은 서버 전송을 위한 브라우저 문맥을 최대 7일간 보관하고, 전송에 성공한 이벤트의 전송 본문은 즉시 삭제합니다. 이용자는 Meta 계정의 광고 설정에서 맞춤형 광고를 관리하고, 제11조의 연락처로 추적 중단을 요청할 수 있습니다. 브라우저가 전송하는 Global Privacy Control(GPC) 신호가 있는 경우 수북의 픽셀 실행 및 새 주문의 서버 추적 문맥 등록을 중단합니다.`,
     ],
   },
   {
