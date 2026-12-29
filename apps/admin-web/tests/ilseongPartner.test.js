@@ -9,6 +9,7 @@ import {
   syncOrder,
 } from "../api/_lib/ilseongPartner.js";
 import { handleAdminAction, makeNotifier, runQueue } from "../api/admin/ilseong-app-codes.js";
+import { internalApiBaseUrl, toErrorText } from "../api/_lib/internalApi.js";
 import { DEFAULT_SOLAPI_TEMPLATE_IDS, getSolapiTemplateId } from "../api/_lib/solapiTemplates.js";
 import { buildInAppTitle, buildMessageBody } from "../api/admin/send-notification.js";
 
@@ -258,7 +259,7 @@ test("주문 맞추기: 발급 → 저장 → 알림 → 알림 기록", async (
     if (name === "ilseong_app_mark_notified") {
       stored = stored.map((line) => (args.p_line_refs.includes(line.line_ref) ? { ...line, notified_at: "now" } : line));
     }
-    if (name === "ilseong_app_order_context") return { order, settings: {}, lines: stored };
+    if (name === "ilseong_app_order_context") return { order, settings: { guide_send_enabled: true }, lines: stored };
     return null;
   };
   const client = {
@@ -280,9 +281,53 @@ test("주문 맞추기: 알림 실패는 오류로 올려 다시 시도하게 �
   const order = { id: 9, order_number: "ORD-2611-0009", payment_status: "paid" };
   const lines = [lineRow({ status: "issued", code: "AAAA-BBBB-CCCC-DDDD" })];
   await assert.rejects(
-    syncOrder({ context: { order, lines }, client: {}, rpc: async () => null, notify: async () => ({ ok: false, error: "templateId 미설정" }) }),
+    syncOrder({ context: { order, lines, settings: { guide_send_enabled: true } }, client: {}, rpc: async () => null, notify: async () => ({ ok: false, error: "templateId 미설정" }) }),
     (err) => err.code === "NOTIFY_FAILED" && /templateId/.test(err.message),
   );
+});
+
+test("주문 맞추기: 안내 보내기가 꺼져 있으면 등록까지만 하고 알림톡은 모아 둔다(보냈다고 적지 않는다)", async () => {
+  const order = { id: 9, order_number: "ORD-2611-0009", payment_status: "paid" };
+  const lines = [lineRow({ status: "issued", code: "AAAA-BBBB-CCCC-DDDD" })];
+  for (const settings of [{ guide_send_enabled: false }, {}, undefined]) {
+    const rpcNames = [];
+    const result = await syncOrder({
+      context: { order, lines, settings }, client: {}, rpc: async (name) => { rpcNames.push(name); return null; },
+      notify: async () => { throw new Error("보내면 안 됨"); },
+    });
+    assert.deepEqual(result, { ok: true, issued: 0, revoked: 0, notified: 0, held: 1 });
+    assert.deepEqual(rpcNames, []);
+  }
+});
+
+test("관리 API 안내 보내기: 카카오 승인을 확인한 뒤에만 켜고, 끄는 것은 언제나 된다", async () => {
+  const service = fakeService({ ilseong_app_set_guide_sending: (args) => ({ settings: { guide_send_enabled: args.p_enabled }, queued: args.p_enabled ? 2 : 0 }) });
+  const base = { action: "set_guide_sending", service, config: getIlseongConfig({}), notify: async () => ({ ok: true }), guideTemplateId: "KA01TP-GUIDE", userId: "u1" };
+  await assert.rejects(handleAdminAction({ ...base, body: { enabled: true }, templateStatus: async () => "REJECTED" }),
+    (err) => err.code === "APP_GUIDE_TEMPLATE_NOT_APPROVED" && /안내를 보낼 수 없습니다/.test(err.message));
+  await assert.rejects(handleAdminAction({ ...base, body: {} }), (err) => err.statusCode === 400);
+  assert.equal(service.calls.length, 0);
+  const on = await handleAdminAction({ ...base, body: { enabled: true }, templateStatus: async () => "APPROVED" });
+  assert.deepEqual(on, { settings: { guide_send_enabled: true }, queued: 2 });
+  await handleAdminAction({ ...base, body: { enabled: false }, templateStatus: async () => { throw new Error("묻지 않는다"); } });
+  assert.deepEqual(service.calls.map((call) => call.args), [{ p_enabled: true, p_actor: "u1" }, { p_enabled: false, p_actor: "u1" }]);
+});
+
+test("서버끼리 부르는 주소: 크론이 배포 주소로 불러도 어드민 도메인을 쓴다", () => {
+  assert.equal(internalApiBaseUrl({ headers: { host: "subook-admin-abc-team.vercel.app", "x-forwarded-host": "subook-admin-abc-team.vercel.app" } }), "https://admin.subook.kr");
+  assert.equal(internalApiBaseUrl({ headers: { host: "admin.subook.kr" } }), "https://admin.subook.kr");
+  assert.equal(internalApiBaseUrl({ headers: { host: "localhost:3000" } }), "http://localhost:3000");
+  assert.equal(internalApiBaseUrl({ headers: { host: "localhost.evil.test" } }), "https://admin.subook.kr");
+  assert.equal(internalApiBaseUrl({}), "https://admin.subook.kr");
+});
+
+test("알림톡 오류 문구: Vercel이 막아 객체로 와도 [object Object]가 되지 않는다", async () => {
+  assert.equal(toErrorText({ code: "401", message: "Protected deployment" }), "401 Protected deployment");
+  assert.equal(toErrorText({ a: 1 }), '{"a":1}');
+  assert.equal(toErrorText("그대로"), "그대로");
+  assert.equal(toErrorText(undefined, "없음"), "없음");
+  const notify = makeNotifier({ baseUrl: "https://admin.test", cronSecret: "s", fetchImpl: async () => new Response(JSON.stringify({ error: { code: "401", message: "Protected deployment" } }), { status: 401 }) });
+  assert.deepEqual(await notify({ order: { id: 9 } }), { ok: false, error: "401 Protected deployment · HTTP 401" });
 });
 
 test("주문 맞추기: 환불 폐기 — 앱 서버에 없는 줄은 폐기로 적고, 있는 줄만 revokeAccess로 보낸다", async () => {
@@ -404,7 +449,7 @@ test("주문 맞추기: 발급할 때 주문의 회원(user_id)을 넘긴다", a
     const rpc = async (name, args) => {
       if (name === "ilseong_app_record_lines") stored = stored.map((line) => ({ ...line, code: args.p_lines[0].code, status: "issued" }));
       if (name === "ilseong_app_mark_notified") stored = stored.map((line) => ({ ...line, notified_at: "now" }));
-      if (name === "ilseong_app_order_context") return { order, settings: {}, lines: stored };
+      if (name === "ilseong_app_order_context") return { order, settings: { guide_send_enabled: true }, lines: stored };
       return null;
     };
     await syncOrder({ context: { order, settings: {}, lines: stored }, client, rpc, notify: async () => ({ ok: true }) });

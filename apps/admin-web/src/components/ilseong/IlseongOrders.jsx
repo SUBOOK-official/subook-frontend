@@ -81,10 +81,11 @@ export default function IlseongOrders() {
   };
 
   const resend = async () => {
-    const ok = await confirm({ title: "안내 알림톡을 다시 보낼까요?", message: "주문한 사람의 휴대폰으로 앱 이용 안내가 한 번 더 가요.", confirm: "보내기" });
+    const ok = await confirm({ title: "안내 알림톡을 다시 보낼까요?", message: guideHeld ? "앱이 나올 때까지 모아 두는 중이에요. 지금 보내면 이 주문만 먼저 가요." : "주문한 사람의 휴대폰으로 앱 이용 안내가 한 번 더 가요.", confirm: "보내기" });
     if (ok) await orderAction("resend", "안내 알림톡을 다시 보냈어요");
   };
 
+  const guideHeld = sales.data?.settings?.guide_send_enabled === false;
   const jobs = (sales.data?.jobs ?? []).filter((job) => job.status === "failed");
   const pending = Number(sales.data?.counts?.pending || 0);
 
@@ -140,7 +141,7 @@ export default function IlseongOrders() {
                           <Badge tone={state.tone}>{state.label}</Badge>
                         </p>
                         <p className="mt-1 text-sm leading-relaxed text-slate-500">{state.help}</p>
-                        <p className="mt-1 text-[13px] text-slate-400">안내 알림톡 {line.notified_at ? `${formatDateTime(line.notified_at)}에 보냄` : "아직 안 보냄"}</p>
+                        <p className="mt-1 text-[13px] text-slate-400">안내 알림톡 {line.notified_at ? `${formatDateTime(line.notified_at)}에 보냄` : guideHeld ? "앱이 나오면 보내요" : "아직 안 보냄"}</p>
                       </li>
                     );
                   })}

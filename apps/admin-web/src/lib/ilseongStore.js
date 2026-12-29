@@ -175,6 +175,11 @@ export async function saveSalesSettings({ refundPolicy, appDownloadUrl }) {
   return callIlseongSalesApi({ payload: { action: "save_settings", refundPolicy, appDownloadUrl: appDownloadUrl.trim() || null } });
 }
 
+/** 앱 이용 안내 알림톡을 보내기 시작하거나(기다리던 주문에도 나간다) 멈춘다. 돌려주는 값: { settings, queued } */
+export async function setGuideSending(enabled) {
+  return callIlseongSalesApi({ payload: { action: "set_guide_sending", enabled } });
+}
+
 /** 모든 학습지의 판매를 한꺼번에 멈춘다(이 앱의 상품이 모두 사이트에서 숨겨진다). */
 export async function stopAllSelling() {
   return callIlseongSalesApi({ payload: { action: "save_settings", salesEnabled: false } });

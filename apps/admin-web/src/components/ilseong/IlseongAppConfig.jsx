@@ -2,13 +2,13 @@ import { useId, useState } from "react";
 import { BusyText } from "../Loading";
 import { ilseongAdmin, useIlseongData, useIlseongSales } from "../../lib/ilseongAdmin";
 import { appConfigRisks, formatDateTime } from "../../lib/ilseongFormat";
-import { saveSalesSettings, stopAllSelling } from "../../lib/ilseongStore";
+import { saveSalesSettings, setGuideSending, stopAllSelling } from "../../lib/ilseongStore";
 import { CheckRow, Disclosure, ErrorNote, FIELD_CLASS, Field, LoadingNote, SMALL_BUTTON, Section, WarnNote, useIlseongFeedback } from "./IlseongUi";
 
 // 앱 설정 — 자주 쓰는 것(공지·점검)을 맨 위에 두고, 환불했을 때의 처리와 앱 받는 곳 주소를 그 아래에,
 // 개발자가 알려 줄 때만 바꾸는 것(최소 버전, 캡처 막기, 심사 중인 빌드)은 접어 둔다.
 // 공지·점검과 접어 둔 설정은 앱 서버에 저장한다: 학생 앱은 켤 때와 다시 화면에 나올 때 이 값을 읽는다(앱 저장소 docs/adr/0021).
-// 환불 처리와 앱 받는 곳 주소는 수북 서버에 저장한다.
+// 안내 알림톡, 환불 처리, 앱 받는 곳 주소는 수북 서버에 저장한다.
 
 const NOTICE_MODES = [
   { mode: "OFF", label: "끔", help: "공지를 보여 주지 않아요." },
@@ -231,7 +231,59 @@ function SalesSettings() {
     return sales.error ? <ErrorNote error={sales.error} onRetry={() => void sales.reload()} /> : null;
   }
   const settings = sales.data.settings ?? {};
-  return <SalesForm key={settings.updated_at ?? "new"} onSaved={() => sales.reload()} settings={settings} />;
+  return (
+    <>
+      <GuideSending onSaved={() => sales.reload()} sending={settings.guide_send_enabled === true} waiting={Number(sales.data.counts?.guides_waiting || 0)} />
+      <SalesForm key={settings.updated_at ?? "new"} onSaved={() => sales.reload()} settings={settings} />
+    </>
+  );
+}
+
+// 앱 이용 안내 알림톡 — 앱이 스토어에 나오기 전에는 보내지 않고 모아 둔다. 켜면 기다리던 주문에도 바로 나간다.
+function GuideSending({ sending, waiting, onSaved }) {
+  const { confirm, toast } = useIlseongFeedback();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const change = async (enabled) => {
+    if (busy) return;
+    const ok = await confirm(enabled
+      ? {
+        title: "안내 알림톡을 보내기 시작할까요?",
+        message: `${waiting > 0 ? `기다리던 주문 ${waiting}건의 구매자에게 1–2분 안에 알림톡이 가요. ` : ""}앞으로는 결제가 확인되면 바로 보내요.\n아이폰과 안드로이드 앱을 모두 받을 수 있는지 먼저 확인해 주세요.`,
+        confirm: "보내기 시작",
+      }
+      : { title: "안내 알림톡을 멈출까요?", message: "다시 켤 때까지 새 주문의 안내를 모아 둬요. 앱 등록은 그대로 돼요.", confirm: "멈추기", danger: true });
+    if (!ok) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await setGuideSending(enabled);
+      toast(enabled ? "안내 알림톡을 보내기 시작했어요" : "안내 알림톡을 멈췄어요");
+      await onSaved();
+    } catch (requestError) {
+      setError(requestError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Section
+      sub={sending ? "앱 교재를 산 주문의 결제가 확인되면 바로 보내고 있어요." : "앱이 스토어에 나올 때까지 보내지 않고 모아 두고 있어요."}
+      title="앱 이용 안내 알림톡"
+    >
+      <div className="space-y-4">
+        {!sending || waiting > 0 ? (
+          <p className="text-sm text-slate-600">기다리는 주문 <strong className="font-bold tabular-nums text-slate-950">{waiting}건</strong></p>
+        ) : null}
+        <ErrorNote error={error} />
+        <button className={sending ? `btn-secondary ${SMALL_BUTTON}` : "btn-primary !w-auto !px-6"} disabled={busy} onClick={() => void change(!sending)} type="button">
+          {busy ? <BusyText>저장 중</BusyText> : sending ? "멈추기" : "보내기 시작"}
+        </button>
+      </div>
+    </Section>
+  );
 }
 
 function SalesForm({ settings, onSaved }) {

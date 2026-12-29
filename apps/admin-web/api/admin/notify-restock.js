@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { internalApiBaseUrl } from "../_lib/internalApi.js";
 
 /**
  * 재입고 알림 발송 Cron
@@ -18,6 +19,7 @@ async function callSendNotification({ baseUrl, cronSecret, payload }) {
       },
       body: JSON.stringify(payload),
     });
+    if (!response.ok) console.error("notify-restock send-notification failed:", response.status);
     return { ok: response.ok, status: response.status };
   } catch (err) {
     console.error("notify-restock send-notification fetch failed:", err.message);
@@ -66,9 +68,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, processed_count: 0, message: "no pending" });
     }
 
-    const protocol = req.headers["x-forwarded-proto"] || "https";
-    const host = req.headers["x-forwarded-host"] || req.headers.host;
-    const baseUrl = `${protocol}://${host}`;
+    const baseUrl = internalApiBaseUrl(req);
 
     let sent = 0;
     let failed = 0;

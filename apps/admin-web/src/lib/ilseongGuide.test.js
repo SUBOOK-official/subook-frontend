@@ -92,6 +92,20 @@ test("홈의 할 일: 학생이 알려 온 교재 오류가 남아 있으면 알
   assert.equal(todo.action.to, "/admin/ilseong?view=reports");
 });
 
+test("홈의 할 일: 앱이 나왔는데 안내 알림톡을 모아 두고 있으면 알린다", () => {
+  const todos = ({ sending = false, waiting = 2, config = { iosStoreUrl: "https://apps.apple.com/app/id1" } } = {}) => homeTodos({
+    seriesList: [], system: null, config,
+    sales: { configured: true, counts: { guides_waiting: waiting }, products: [], settings: { guide_send_enabled: sending } },
+  });
+  assert.deepEqual(todos().map((todo) => todo.key), ["guide-sending"]);
+  assert.match(todos()[0].text, /2건/);
+  assert.equal(todos()[0].action.to, "/admin/ilseong?view=app-config");
+  // 앱이 나오기 전, 이미 보내는 중, 기다리는 주문이 없을 때는 할 일이 아니다
+  assert.deepEqual(todos({ config: { iosStoreUrl: "", androidStoreUrl: null } }), []);
+  assert.deepEqual(todos({ sending: true }), []);
+  assert.deepEqual(todos({ waiting: 0 }), []);
+});
+
 test("홈의 할 일: 아무 문제도 없고 다 팔고 있으면 비어 있다", () => {
   const listed = [{ product_id: 7, app_product_code: "SET", is_listed: true }];
   assert.deepEqual(homeTodos({

@@ -147,6 +147,18 @@ export function homeTodos({ seriesList, sales, system, config, serverStale = fal
       action: { label: "주문 보기", to: `${ilseongPath("users")}#orders` },
     });
   }
+  // 스토어 주소를 넣었다 = 앱이 나왔다. 모아 둔 안내 알림톡을 잊지 않게 알린다.
+  const guidesWaiting = Number(sales?.counts?.guides_waiting || 0);
+  const appReleased = Boolean(String(config?.iosStoreUrl ?? "").trim() || String(config?.androidStoreUrl ?? "").trim());
+  if (sales?.settings?.guide_send_enabled === false && guidesWaiting > 0 && appReleased) {
+    todos.push({
+      key: "guide-sending",
+      tone: "orange",
+      text: `앱 이용 안내 알림톡을 기다리는 주문이 ${guidesWaiting}건 있어요.`,
+      hint: "앱이 스토어에 나왔으면 보내기를 시작해 주세요.",
+      action: { label: "앱 설정 열기", to: ilseongPath("app-config") },
+    });
+  }
   const reports = Number(openReports || 0);
   if (reports > 0) {
     todos.push({

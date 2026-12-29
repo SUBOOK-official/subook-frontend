@@ -822,7 +822,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
     const ok = await confirm({
       title: `${series.name} 판매를 시작할까요?`,
       message:
-        `수북 사이트에 바로 보이고 살 수 있게 돼요. 결제가 확인되면 산 사람의 앱에 교재가 등록되고 안내 알림톡이 나가요.${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}`,
+        `수북 사이트에 바로 보이고 살 수 있게 돼요. 결제가 확인되면 산 사람의 앱에 교재가 등록${sales?.settings?.guide_send_enabled === false ? "돼요. 안내 알림톡은 앱 설정에서 켠 뒤에 나가요." : "되고 안내 알림톡이 나가요."}${waiting > 0 ? `\n\n아직 PDF를 올리지 않은 교재 ${waiting}권은 학생 앱에 '준비 중'으로 보여요.` : ""}`,
       confirm: "판매 시작",
     });
     if (ok) await run(() => startSelling({ productIds: hiddenIds, salesEnabled }), "판매를 시작했어요");
