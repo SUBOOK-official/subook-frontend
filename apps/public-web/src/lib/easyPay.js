@@ -13,9 +13,9 @@ export const EASY_PAY_METHODS = [
   { id: "naver_pay", label: "네이버페이", nicepayMethod: "naverpayCard" },
 ];
 
-// 전체 공개 스위치. 실결제·환불을 확인하기 전까지는 false로 두고,
-// 확인용으로는 `?easypay=1`로 들어온 브라우저 탭에만 버튼을 보여준다(`?easypay=0`으로 해제).
-const EASY_PAY_OPEN = false;
+// 전체 공개 스위치. 2026-12-30 공개 — 정식 오픈 전(임시 오픈)이라 승인이 거절되면 false로 바꿔 숨긴다.
+// 숨긴 동안에는 `?easypay=1`로 들어온 브라우저 탭에만 버튼을 보여준다(`?easypay=0`으로 해제).
+const EASY_PAY_OPEN = true;
 const PREVIEW_STORAGE_KEY = "subook-easy-pay-preview";
 
 // ⚠ 페이지 모듈이 lazy라 /order 도착 시점엔 진입 URL의 파라미터가 사라져 있다.

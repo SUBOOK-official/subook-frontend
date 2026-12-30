@@ -26,6 +26,6 @@ test("무통장입금만 결제창 수단이 아니다", () => {
   for (const id of ["bank_transfer", null, undefined, ""]) assert.equal(isPgPaymentMethod(id), false);
 });
 
-test("확인용 주소로 들어오지 않으면 간편결제가 보이지 않는다", () => {
-  assert.equal(EASY_PAY_VISIBLE, false);
+test("간편결제는 확인용 주소가 아니어도 모든 손님에게 보인다", () => {
+  assert.equal(EASY_PAY_VISIBLE, true);
 });
