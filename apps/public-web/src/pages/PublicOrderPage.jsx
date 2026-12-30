@@ -46,6 +46,7 @@ import {
   trackAddShippingInfo,
   trackBeginCheckout,
   trackCheckoutError,
+  trackCheckoutFormIncomplete,
   trackLoginGateShown,
   trackCopyClick,
   trackCouponApply,
@@ -805,13 +806,16 @@ function IlseongOrder({ selection }) {
   const { item, stock } = useMemo(() => ilseongOrderItem(offer, selection), [offer, selection]);
   const items = useMemo(() => (item ? [item] : null), [item]);
 
-  // 주문서를 열지 못한 이유(checkout_error)
+  // 주문서를 열지 못한 이유 — 불러오기 실패만 오류(checkout_error), 품절·판매 종료는 품절 화면 노출로 센다
   let blockedReason = null;
   if (failed) blockedReason = "load_failed";
   else if (offer && !offer.canOrder) blockedReason = offer.state;
   else if (offer && !item) blockedReason = stock > 0 ? "stock_short" : "option_sold_out";
   useEffect(() => {
-    if (blockedReason) trackCheckoutError("ilseong_offer", blockedReason);
+    if (blockedReason === "load_failed") trackCheckoutError("ilseong_offer", blockedReason);
+    else if (blockedReason) {
+      trackEvent("product_soldout_view", { soldoutType: `ilseong_${blockedReason}`, uiSurface: "order_form" });
+    }
   }, [blockedReason]);
 
   if (items) return <OrderForm ilseongShippingFee={offer.shippingFee ?? ILSEONG_SHIPPING_FEE} initialOrderItems={items} />;
@@ -1587,9 +1591,10 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
       requestAnimationFrame(() => {
         focusOrderValidationError(validationError.field);
       });
-      // GA4 checkout_error — 제출 시도가 검증에서 막힌 지점 (미입력 필드·동의 누락 분포)
-      trackCheckoutError("validation", validationError.message, {
-        errorField: validationError.field,
+      // GA4 checkout_form_incomplete — 제출 시도가 검증에서 막힌 지점 (미입력 필드·동의 누락 분포)
+      trackCheckoutFormIncomplete({
+        field: validationError.field,
+        message: validationError.message,
         attemptIndex,
         ...checkoutContext(),
       });
@@ -1785,8 +1790,8 @@ function OrderForm({ initialOrderItems, ilseongShippingFee = null }) {
             );
           },
         });
-        // GA4 pg_open — 결제창 호출이 예외 없이 시작됨. 결제창을 닫는 이탈은 콜백이 없어
-        // pg_open − purchase 격차로만 관찰된다(나이스페이 SDK 한계).
+        // GA4 pg_open — 결제창 호출이 예외 없이 시작됨. PC에서 닫으면 checkout_pg_cancel이 남고,
+        // 휴대폰에서 뒤로 가기로 나간 이탈은 콜백이 없어 pg_open − purchase 격차로만 보인다.
         trackEvent("pg_open", {
           value: data.total_amount,
           pgProvider: "nicepay",

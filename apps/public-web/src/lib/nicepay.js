@@ -8,9 +8,10 @@
 //
 // 공식 문서: https://github.com/nicepayments/nicepay-manual (api/payment-window-server.md)
 // - PC는 레이어 결제창, 모바일은 페이지 리다이렉트 — 어느 쪽이든 returnUrl POST로 수렴.
-// - 결제창을 사용자가 그냥 닫으면 아무 콜백도 오지 않는다 — 남는 건 결제 세션뿐이라
-//   주문·입금대기·재고 선점이 생기지 않고 장바구니도 유지된다(24시간 뒤 세션 자동 청소).
-// - fnError는 결제창 호출 자체가 실패했을 때만 불린다(result.errorMsg).
+// - PC에서 결제창을 닫으면 fnError가 P091(고객 취소)로 불리고, 휴대폰에서 뒤로 가기로 나가면
+//   아무 콜백도 오지 않는다. 어느 쪽이든 남는 건 결제 세션뿐이라 주문·입금대기·재고 선점이
+//   생기지 않고 장바구니도 유지된다(24시간 뒤 세션 자동 청소).
+// - fnError는 결제창 호출 자체가 실패했을 때도 불린다(result.errorMsg). 둘은 lib/paymentCancel.js로 가른다.
 
 import { getAppPaymentScheme } from "./appBridge";
 import { toNicepayMethod } from "./easyPay";

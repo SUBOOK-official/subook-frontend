@@ -1,6 +1,7 @@
 import { getMetaContentId } from "../../../../packages/shared-domain/src/metaCatalog.js";
 import { ILSEONG_META_PIXEL_ID, META_PIXEL_ID, isMetaTrackingAllowed } from "./metaPixel.js";
 import { experimentParams } from "./growthExperiments.js";
+import { isPaymentCancelledByBuyer } from "./paymentCancel.js";
 import { isMypageDemoLocation } from "./publicMypageDemo.js";
 
 // GA4 + Meta Pixel 이벤트 헬퍼 — 태그 미로드 환경(애드블록, 미설정 로컬/데모)에서는
@@ -498,12 +499,52 @@ function trackCouponRemove(extra) {
   gtagEvent("coupon_remove", withExtra({}, extra));
 }
 
-// 결제 여정 오류 — stage: validation(제출 검증 실패) / create_order(주문 RPC 실패) /
-// checkout_session(카드 세션 RPC 실패) / pg_open(결제창 호출 실패) / pg_widget(토스 위젯) /
-// pg_confirm(승인 API 실패) / address_script(우편번호 스크립트) 등.
-// begin_checkout → purchase 사이 어디서 새는지 원인별로 가른다. extra.error_field로 검증
-// 실패 필드를 기계 판독 가능하게 남긴다.
+// ── 결제 여정이 멈춘 이유 (2026-12-30 세 이벤트로 분리) ─────────────────────
+// 전에는 셋 다 checkout_error라서 GA 화면의 건수만 보면 결제 장애처럼 보였다.
+//   checkout_form_incomplete : 빈칸·동의 누락으로 안내를 띄움(정상 동작)
+//   checkout_pg_cancel       : 고객이 결제창을 닫거나 인증을 그만둠(정상 동작)
+//   checkout_error           : 결제창이 안 열림·주문이 안 만들어짐 등 확인이 필요한 오류
+// 카드 거절·승인 실패는 payment_fail. checkout_error·payment_fail에 정상 동작을 섞지 말 것.
+
+// 결제하기를 눌렀지만 주문서에 빈칸이 있어 멈춘 지점. errorField로 어느 칸인지 남긴다(입력값은 보내지 않음).
+function trackCheckoutFormIncomplete({ field, message, ...extra } = {}) {
+  gtagEvent(
+    "checkout_form_incomplete",
+    withExtra(
+      {
+        ...(field ? { error_field: field } : {}),
+        ...(clampText(message) ? { error_message: clampText(message) } : {}),
+      },
+      extra,
+    ),
+  );
+}
+
+// 고객이 결제를 그만둠 — stage: pg_open·pg_widget(결제창에서 닫음) / pg_return(카드사 인증을 취소하고 복귀).
+// 휴대폰에서 뒤로 가기로 나가면 결제사가 알려주지 않아 여기에도 남지 않는다.
+function trackCheckoutPgCancel(stage, { code, message, ...extra } = {}) {
+  gtagEvent(
+    "checkout_pg_cancel",
+    withExtra(
+      {
+        error_stage: stage || "unknown",
+        ...(code ? { error_code: clampText(code) } : {}),
+        ...(clampText(message) ? { error_message: clampText(message) } : {}),
+      },
+      extra,
+    ),
+  );
+}
+
+// 결제 여정 오류 — stage: create_order(주문 RPC 실패) / checkout_session(카드 세션 RPC 실패) /
+// pg_open(결제창 호출 실패) / pg_widget(토스 위젯) / pg_confirm(승인 API 실패) /
+// address_script(우편번호 스크립트) / ilseong_offer(일성월심 주문서 로드 실패) 등.
+// 결제창이 돌려준 "고객이 취소함"은 오류가 아니므로 checkout_pg_cancel로 보낸다.
 function trackCheckoutError(stage, message, extra) {
+  if (isPaymentCancelledByBuyer({ message })) {
+    trackCheckoutPgCancel(stage, { message, ...extra });
+    return;
+  }
   gtagEvent(
     "checkout_error",
     withExtra(
@@ -525,7 +566,12 @@ function trackPaymentMethodSelect(paymentType, extra) {
 }
 
 // PG 결제 실패 복귀 (PaymentFailPage 진입) — 실패 코드 분포 관찰용.
+// 고객이 카드사 인증을 취소하고 돌아온 경우는 실패가 아니라 checkout_pg_cancel로 보낸다.
 function trackPaymentFail({ code, message, ...extra }) {
+  if (isPaymentCancelledByBuyer({ code, message })) {
+    trackCheckoutPgCancel("pg_return", { code, message, ...extra });
+    return;
+  }
   gtagEvent(
     "payment_fail",
     withExtra(
@@ -1123,6 +1169,7 @@ export {
   trackCarouselNavigate,
   trackCartOpen,
   trackCheckoutError,
+  trackCheckoutFormIncomplete,
   trackContactClick,
   trackCopyClick,
   trackCouponApply,

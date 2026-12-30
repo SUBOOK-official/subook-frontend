@@ -7,11 +7,14 @@ import {
   trackBeginCheckout,
   trackBuyClick,
   trackAddToCart,
+  trackCheckoutError,
+  trackCheckoutFormIncomplete,
   trackEvent,
   trackException,
   trackIlseongBuyClick,
   trackIlseongPackageView,
   trackIlseongViewItem,
+  trackPaymentFail,
   trackPurchase,
   trackSelectContent,
   trackViewItem,
@@ -91,6 +94,38 @@ test("trackBuyClick: ui_surface·extra가 표준 파라미터와 함께 실린�
   assert.equal(params.ui_surface, "sticky_bar");
   assert.equal(params.value, 30000);
   assert.equal(params.currency, "KRW");
+});
+
+test("결제 기록 분리: 빈칸·고객 취소는 checkout_error와 payment_fail에 섞이지 않는다", () => {
+  trackCheckoutFormIncomplete({ field: "recipient_name", message: "수령인 이름을 입력해주세요.", attemptIndex: 2, checkoutType: "guest" });
+  assert.deepEqual(calls.pop(), ["event", "checkout_form_incomplete", {
+    error_field: "recipient_name", error_message: "수령인 이름을 입력해주세요.", attempt_index: 2, checkout_type: "guest",
+  }]);
+
+  trackCheckoutError("pg_open", "결제 요청을 취소하였습니다.[P091]", { pgProvider: "nicepay", checkoutType: "member" });
+  assert.deepEqual(calls.pop(), ["event", "checkout_pg_cancel", {
+    error_stage: "pg_open", error_message: "결제 요청을 취소하였습니다.[P091]", pg_provider: "nicepay", checkout_type: "member",
+  }]);
+
+  trackPaymentFail({ code: "I002", message: "사용자가 결제를 취소하였습니다.", pgProvider: "nicepay" });
+  assert.deepEqual(calls.pop(), ["event", "checkout_pg_cancel", {
+    error_stage: "pg_return", error_code: "I002", error_message: "사용자가 결제를 취소하였습니다.", pg_provider: "nicepay",
+  }]);
+  assert.equal(calls.length, 0, "한 번에 하나만 보낸다");
+});
+
+test("결제 기록 분리: 진짜 오류와 카드 거절은 원래 이름으로 남는다", () => {
+  trackCheckoutError("checkout_session", "TypeError: Load failed", { paymentType: "card_nicepay" });
+  assert.deepEqual(calls.pop(), ["event", "checkout_error", {
+    error_stage: "checkout_session", error_message: "TypeError: Load failed", payment_type: "card_nicepay",
+  }]);
+  trackCheckoutError("pg_confirm_network", null, { pgProvider: "toss" });
+  assert.deepEqual(calls.pop(), ["event", "checkout_error", { error_stage: "pg_confirm_network", pg_provider: "toss" }]);
+  trackPaymentFail({ code: "3012", message: "사용한도초과", pgProvider: "nicepay" });
+  assert.deepEqual(calls.pop(), ["event", "payment_fail", { error_code: "3012", error_message: "사용한도초과", pg_provider: "nicepay" }]);
+  trackPaymentFail({ code: "ORDER_CONFIRM_FAILED", message: "주문 처리에 실패해 결제를 자동 취소했습니다." });
+  assert.equal(calls.pop()[1], "payment_fail");
+  assert.equal(calls.length, 0);
 });
 
 test("trackPurchase: checkout_type 등 extra 전달, items index 포함", () => {
