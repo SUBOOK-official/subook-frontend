@@ -17,6 +17,7 @@
   margin: 2.5cqw auto 0;
 }
 
+.ilseong-app__stores a,
 .ilseong-app__stores button {
   display: flex;
   align-items: center;
@@ -207,7 +208,7 @@
   .ilseong-app-preview .ilseong-heading__accent { font-size: 1.15em; }
   .ilseong-app__demo { width: var(--demo-width); border-radius: 20px; }
   .ilseong-app__stores { width: var(--demo-width); gap: 14px; margin-top: 16px; }
-  .ilseong-app__stores button { font-size: 19px; gap: 10px; min-height: 62px; border-radius: 12px; }
+  .ilseong-app__stores a, .ilseong-app__stores button { font-size: 19px; gap: 10px; min-height: 62px; border-radius: 12px; }
   .ilseong-app { width: var(--tablet-width); padding: 0; container-type: inline-size; }
   .ilseong-app__hint { min-height: 44px; font-size: clamp(15px, 3.6cqw, 18px); }
   .ilseong-tablet { width: 100%; margin-top: 10px; border-width: 12px; border-radius: 32px; }

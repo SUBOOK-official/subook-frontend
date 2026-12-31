@@ -11,6 +11,7 @@ import SectionTitle from "./SectionTitle";
 import { subjects } from "./subjects";
 import "./AppPreview.css";
 
+const APP_STORE_URL = "https://apps.apple.com/kr/app/id6835303734";
 const books = ["korean", "math", "social", "science"];
 const alarmTimes = ["오전 08:00", "오후 06:00", "오후 07:00", "오후 08:00"];
 const panels = [
@@ -77,10 +78,10 @@ export default function AppPreview({ onChooseBook }) {
           fallback={demoLoop}
         />
         <div className="ilseong-app__stores" role="group" aria-label="일성월심 앱 다운로드">
-          <button type="button" disabled>
+          <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
             <AppleIcon size="1.45em" />
-            <span><small>출시 예정</small>App Store</span>
-          </button>
+            <span><small>다운로드</small>App Store</span>
+          </a>
           <button type="button" disabled>
             <GooglePlayIcon size="1.45em" />
             <span><small>출시 예정</small>Google Play</span>
