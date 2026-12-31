@@ -105,6 +105,20 @@ const ACTIONS = {
   BOOK_STRUCTURE: "교재 이름·구성",
   BOOK_ORDER: "교재 순서",
   BOOK_DELETE: "교재 지우기",
+  QUESTION_CLOSE: "질문을 답하지 않고 끝냄",
+  QUESTION_ANSWER_EDIT: "보낸 답 고치기",
+  QUESTION_PLACE: "질문의 교재·쪽 바로잡기",
+  QUESTION_PHOTO_DELETE: "질문 사진 지우기",
+  QUESTION_COMPLAINT_DONE: "학생이 알린 답변 확인",
+  QUESTION_SERIES: "질문 받기 설정",
+  QUESTION_OFF_DAY: "질문 쉬는 날",
+  QUESTION_PAUSE: "질문 잠시 받지 않기",
+  QUESTION_RESUME: "질문 다시 받기",
+  QUESTION_BLOCK: "학생 질문 막기",
+  QUESTION_UNBLOCK: "학생 질문 막기 풀기",
+  FAQ_CREATE: "자주 묻는 질문 올리기",
+  FAQ_UPDATE: "자주 묻는 질문 고치기",
+  FAQ_DELETE: "자주 묻는 질문 지우기",
   // 예전 기록(앱 상품을 따로 만들던 때, 코드 화면이 있던 때)
   PRODUCT_CREATE: "앱 상품 만들기",
   PRODUCT_UPDATE: "앱 상품 고치기",
@@ -114,7 +128,7 @@ const ACTIONS = {
 
 export const actionLabel = (action) => ACTIONS[action] ?? action;
 
-const TARGET_KINDS = { code: "등록", batch: "묶음", book: "교재", series: "학습지", subject: "과목", product: "앱 상품" };
+const TARGET_KINDS = { code: "등록", batch: "묶음", book: "교재", series: "학습지", subject: "과목", product: "앱 상품", question: "질문", faq: "자주 묻는 질문" };
 
 /**
  * 관리 기록의 대상("user:12/device:3", "book:5", "app-config", "member:수북 회원 UUID")
@@ -129,6 +143,10 @@ export function actionTarget(target) {
   if (member) return { text: "수북 회원", userId: null, memberRef: member[1] };
   if (text === "app-config") return { text: "앱 설정", userId: null, memberRef: null };
   const [kind, id] = text.split(":");
+  // 질문의 쉬는 날(day:2027-01-01), 잠시 받지 않기(until:다시 여는 날)는 날짜를 가리킨다
+  if (kind === "day" && id) return { text: id, userId: null, memberRef: null };
+  if (kind === "until" && id) return { text: `${id}까지`, userId: null, memberRef: null };
+  if (text === "question") return { text: "질문", userId: null, memberRef: null };
   if (text === "series") return { text: "학습지", userId: null, memberRef: null };
   // 과목·상품은 번호가 아니라 코드(KOR, P1)로 가리킨다
   const suffix = kind === "subject" || kind === "product" ? "" : "번";

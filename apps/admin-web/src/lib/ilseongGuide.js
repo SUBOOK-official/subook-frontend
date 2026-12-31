@@ -117,7 +117,7 @@ export function sellBlockers({ sales, stock }) {
  * 홈의 "지금 할 일". 급한 것부터.
  * @returns {{ key: string, tone: "red"|"orange"|"blue", text: string, hint?: string, action?: { label: string, to: string } }[]}
  */
-export function homeTodos({ seriesList, sales, system, config, serverStale = false, openReports = 0 }) {
+export function homeTodos({ seriesList, sales, system, config, serverStale = false, openReports = 0, waitingQuestions = 0, lateQuestions = 0 }) {
   const todos = [];
   const dev = "개발자에게 알려 주세요.";
 
@@ -157,6 +157,17 @@ export function homeTodos({ seriesList, sales, system, config, serverStale = fal
       text: `앱 이용 안내 알림톡을 기다리는 주문이 ${guidesWaiting}건 있어요.`,
       hint: "앱이 스토어에 나왔으면 보내기를 시작해 주세요.",
       action: { label: "앱 설정 열기", to: ilseongPath("app-config") },
+    });
+  }
+  const questions = Number(waitingQuestions || 0);
+  const late = Number(lateQuestions || 0);
+  if (questions > 0) {
+    todos.push({
+      key: "questions",
+      tone: late > 0 ? "red" : "orange",
+      text: late > 0 ? `답할 시각이 지난 질문이 ${late}개 있어요.` : `답을 기다리는 질문이 ${questions}개 있어요.`,
+      hint: late > 0 ? `답을 기다리는 질문은 모두 ${questions}개예요. 늦은 것부터 답해 주세요.` : "마감이 가까운 질문부터 보여요.",
+      action: { label: "답하러 가기", to: ilseongPath("questions") },
     });
   }
   const reports = Number(openReports || 0);

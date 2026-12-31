@@ -5,7 +5,7 @@ import { Badge, EmptyNote, ErrorNote, LoadingNote, SMALL_BUTTON, Section, TABLE_
 
 // 교재 오류 신고 — 학생이 앱에서 교재를 보다가 [이 쪽 오류 알리기]로 보낸 것(앱 저장소 docs/adr/0051).
 // 교재와 쪽은 앱이 붙여 보낸다. 확인해서 고쳤거나 고칠 것이 아니면 [처리함]으로 표시한다. 표시는 되돌릴 수 있다.
-// 같은 신고가 서버 알림(슬랙)으로도 온다.
+// 같은 신고가 서버 알림(슬랙)으로도 온다. 운영진이 질문에 답하다가 [교재 오류로 넘기기]를 누른 것도 여기에 올라온다.
 
 export default function IlseongReports() {
   const [openOnly, setOpenOnly] = useState(true);
@@ -72,7 +72,7 @@ export default function IlseongReports() {
                   </td>
                   <td className={`${TD_CLASS} whitespace-nowrap align-top text-[13px]`}>
                     <UserLink userId={report.userId}>{report.userName || `${report.userId}번`}</UserLink>
-                    {report.app ? <p className="mt-0.5 text-xs text-slate-400">앱 {report.app}</p> : null}
+                    {report.app ? <p className="mt-0.5 text-xs text-slate-400">{report.app === "질문에서 넘김" ? report.app : `앱 ${report.app}`}</p> : null}
                   </td>
                   <td className={`${TD_CLASS} whitespace-nowrap !pr-0 text-right align-top`}>
                     {report.doneAt ? (

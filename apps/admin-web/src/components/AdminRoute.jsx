@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { getAdminAccessState, INTAKE_HOME_PATH, INTAKE_ROLE } from "../lib/adminAuth";
 import { AdminAccessContext } from "../lib/adminAccess";
 import { isSupabaseConfigured, supabase } from "@shared-supabase/adminSupabaseClient";
@@ -7,6 +7,7 @@ import { isSupabaseConfigured, supabase } from "@shared-supabase/adminSupabaseCl
 // intakeAllowed — 교재 등록 담당 계정도 열 수 있는 화면(상품 등록)에만 붙인다.
 // 등록 담당이 그 밖의 주소로 들어오면 상품 등록 화면으로 돌려보낸다.
 function AdminRoute({ children, intakeAllowed = false }) {
+  const location = useLocation();
   const [isChecking, setIsChecking] = useState(true);
   const [hasSession, setHasSession] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -85,7 +86,8 @@ function AdminRoute({ children, intakeAllowed = false }) {
   }
 
   if (!hasSession) {
-    return <Navigate to="/admin/login" replace />;
+    // 슬랙 알림의 주소로 온 사람은 로그인한 뒤 그 질문으로 돌아가야 한다(AdminLoginPage)
+    return <Navigate to="/admin/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
   }
 
   if (authError) {

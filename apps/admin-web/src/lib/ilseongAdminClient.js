@@ -198,10 +198,10 @@ export function createIlseongAdminClient({
     },
 
     /** 그림 하나를 올린다(JPEG 본문 그대로). 서버가 답을 주면(표지) 그 답을, 안 주면(쪽 이미지, 204) undefined를 돌려준다. */
-    async putJpeg(path, blob) {
+    async putJpeg(path, blob, method = "PUT") {
       const response = await authorized((session) => [
         `${session.baseUrl}${path}`,
-        { method: "PUT", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "image/jpeg" }, body: blob },
+        { method, headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "image/jpeg" }, body: blob },
       ]);
       if (response.status === 204) return undefined;
       return response.json();

@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { getAdminAccessState, homePathForRole } from "../lib/adminAuth";
+import { useLocation, useNavigate } from "react-router-dom";
+import { getAdminAccessState, homePathForRole, INTAKE_ROLE } from "../lib/adminAuth";
+import { questionReturnPath } from "../lib/ilseongQuestions";
 import { toLoginEmail } from "../../api/_lib/staffAccount.js";
 import { getSellerLookupOrigin } from "../lib/portalLinks";
 import { isSupabaseConfigured, supabase } from "@shared-supabase/adminSupabaseClient";
@@ -12,8 +13,12 @@ const initialForm = {
   password: "",
 };
 
+// 일성월심 질문 알림의 주소로 왔던 사람은 그 질문으로, 나머지는 늘 가던 첫 화면으로
+const pathAfterLogin = (role, from) => (role === INTAKE_ROLE ? null : questionReturnPath(from)) ?? homePathForRole(role);
+
 function AdminLoginPage() {
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
   const sellerPortalUrl = getSellerLookupOrigin();
   const [form, setForm] = useState(initialForm);
   const [isLoading, setIsLoading] = useState(false);
@@ -40,7 +45,7 @@ function AdminLoginPage() {
       }
 
       if (accessState.isAdmin) {
-        navigate(homePathForRole(accessState.role), { replace: true });
+        navigate(pathAfterLogin(accessState.role, from), { replace: true });
         return;
       }
 
@@ -49,7 +54,7 @@ function AdminLoginPage() {
     };
 
     void checkExistingSession();
-  }, [navigate]);
+  }, [navigate, from]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -101,7 +106,7 @@ function AdminLoginPage() {
     }
 
     setIsLoading(false);
-    navigate(homePathForRole(accessState.role), { replace: true });
+    navigate(pathAfterLogin(accessState.role, from), { replace: true });
   };
 
   const handleSendReset = async () => {

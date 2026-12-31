@@ -5,6 +5,7 @@ import IlseongActions from "../components/ilseong/IlseongActions";
 import IlseongAppConfig from "../components/ilseong/IlseongAppConfig";
 import IlseongHome from "../components/ilseong/IlseongHome";
 import IlseongPush from "../components/ilseong/IlseongPush";
+import IlseongQuestions from "../components/ilseong/IlseongQuestions";
 import IlseongReports from "../components/ilseong/IlseongReports";
 import IlseongSeries from "../components/ilseong/IlseongSeries";
 import IlseongStats from "../components/ilseong/IlseongStats";
@@ -15,6 +16,7 @@ import { IlseongFeedbackProvider, ilseongPath } from "../components/ilseong/Ilse
 //
 // 화면 안 보기(?view=)로 나뉜다. 하려는 일 순서로 놓았다(앱 저장소 docs/adr/0041):
 //   홈          지금 할 일과 바로 가기
+//   질문        학생이 앱에서 보낸 질문에 답하기(?view=questions&question=번호, 슬랙 알림이 이 주소로 온다)
 //   학습지      학습지 하나를 만들어 팔기까지 네 단계(?view=books&series=번호, 새로 만들기는 series=new)
 //   학생·문의   학생 찾기(?view=users&id=회원번호), 주문으로 확인하기, 문의마다의 안내
 //   오류 신고   학생이 앱에서 알려 온 교재 오류(오탈자). 확인하고 처리함으로 표시한다
@@ -29,6 +31,7 @@ import { IlseongFeedbackProvider, ilseongPath } from "../components/ilseong/Ilse
 
 const VIEWS = [
   { key: "", label: "홈" },
+  { key: "questions", label: "질문" },
   { key: "books", label: "학습지" },
   { key: "users", label: "학생·문의" },
   { key: "reports", label: "오류 신고" },
@@ -54,7 +57,8 @@ export default function AdminIlseongConsolePage() {
   else if (view.key === "books") {
     const series = searchParams.get("series");
     content = <IlseongSeries seriesId={series === "new" ? "new" : parseId(series)} />;
-  } else if (view.key === "reports") content = <IlseongReports />;
+  } else if (view.key === "questions") content = <IlseongQuestions />;
+  else if (view.key === "reports") content = <IlseongReports />;
   else if (view.key === "push") content = <IlseongPush />;
   else if (view.key === "stats") content = <IlseongStats />;
   else if (view.key === "app-config") content = <IlseongAppConfig />;

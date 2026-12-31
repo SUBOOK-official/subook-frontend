@@ -130,4 +130,6 @@ test("일성월심 앱 관리는 상품·재고 메뉴의 탭이고, 화면 안 
   assert.equal(searchAdminCommands("PDF 올리기", commands)[0].to, "/admin/ilseong?view=books");
   assert.equal(searchAdminCommands("캡처 막기", commands)[0].to, "/admin/ilseong?view=app-config");
   assert.equal(searchAdminCommands("앱 관리 기록", commands)[0].to, "/admin/ilseong?view=actions");
+  assert.equal(searchAdminCommands("질문 답하기", commands)[0].to, "/admin/ilseong?view=questions");
+  assert.equal(searchAdminCommands("쉬는 날", commands)[0].to, "/admin/ilseong?view=questions&tab=settings");
 });
