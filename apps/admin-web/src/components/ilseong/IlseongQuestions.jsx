@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { BusyText } from "../Loading";
 import { ilseongAdmin, useIlseongData } from "../../lib/ilseongAdmin";
 import { olderServerError } from "../../lib/ilseongFormat";
-import { NAME_MAX, QUESTION_SHOWS, QUESTION_TABS, dueBadge, questionStatus, questionsPath, rowNotes } from "../../lib/ilseongQuestions";
+import { NAME_MAX, QUESTION_SHOWS, QUESTION_TABS, questionStatus, questionsPath, rowNotes, waitingText } from "../../lib/ilseongQuestions";
 import IlseongQuestionDetail from "./IlseongQuestionDetail";
 import IlseongQuestionFaqs from "./IlseongQuestionFaqs";
 import IlseongQuestionSettings from "./IlseongQuestionSettings";
@@ -11,10 +11,10 @@ import IlseongQuestionStats from "./IlseongQuestionStats";
 import { Badge, EmptyNote, ErrorNote, FIELD_CLASS, LoadingNote, SMALL_BUTTON, SubjectDot, WarnNote, useIlseongFeedback } from "./IlseongUi";
 
 // 질문 — 학생이 앱에서 보낸 질문에 답한다(앱 저장소 docs/adr/0067). 운영진 모두가 과목을 나누지 않고 답한다.
-//   답하기          마감이 가까운 질문부터. 넓은 화면은 왼쪽 목록, 오른쪽 질문. 폰은 목록 → 질문
+//   답하기          오래 기다린 질문부터. 넓은 화면은 왼쪽 목록, 오른쪽 질문. 폰은 목록 → 질문
 //   자주 묻는 질문  여러 학생에게 도움이 될 답을 새로 적어 올린다
-//   숫자            제때 답하는지, 어느 쪽에서 많이 묻는지
-//   설정            질문 받기, 쉬는 날, 잠시 받지 않기, 자주 쓰는 답
+//   숫자            얼마 만에 답하는지, 어느 쪽에서 많이 묻는지
+//   설정            질문 받기, 잠시 받지 않기, 자주 쓰는 답
 // 고른 질문과 목록은 주소에 담는다. 슬랙 알림의 "답하러 가기"가 ?view=questions&question=번호 로 온다.
 
 const LIST_REFRESH_MS = 30_000;
@@ -150,15 +150,15 @@ function SubjectSelect({ show, subject, subjects }) {
 }
 
 function Row({ row, to, active, showStatus }) {
-  // 남은 시간은 화면이 떠 있는 동안에도 줄어든다. 목록을 30초마다 다시 읽을 때 함께 새로 센다
-  const due = dueBadge(row);
+  // 온 지 얼마나 됐는지는 목록을 30초마다 다시 읽을 때 함께 새로 센다
+  const waiting = waitingText(row);
   const status = questionStatus(row.status);
   return (
     <li>
       <Link aria-current={active ? "true" : undefined} className={`block px-4 py-3.5 transition-colors ${active ? "bg-blue-50" : "hover:bg-slate-50"}`} to={to}>
         <span className="flex items-center justify-between gap-2">
           <span className="min-w-0 truncate text-[13px] font-semibold text-slate-600"><SubjectDot color={row.subjectColor} />{row.book} {row.page}쪽</span>
-          {due ? <Badge tone={due.tone}>{due.text}</Badge> : showStatus ? <Badge tone={status.tone}>{status.label}</Badge> : null}
+          {waiting ? <span className="shrink-0 text-[13px] tabular-nums text-slate-500">{waiting}</span> : showStatus ? <Badge tone={status.tone}>{status.label}</Badge> : null}
         </span>
         <span className="mt-1 line-clamp-2 break-words text-[15px] leading-snug text-slate-900">{row.preview || <span className="text-slate-500">글 없이 그림만 보냈어요</span>}</span>
         <span className="mt-1 block text-[13px] leading-snug text-slate-500">{rowNotes(row).join(" · ")}</span>

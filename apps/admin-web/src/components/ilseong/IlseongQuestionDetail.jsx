@@ -9,13 +9,13 @@ import {
   alertTimeNote,
   answerProblem,
   complaintIsMine,
-  dueBadge,
   hasUnseen,
   insertText,
   mergeDraft,
   messageKind,
   questionStatus,
   questionsPath,
+  waitingText,
 } from "../../lib/ilseongQuestions";
 import { imageFiles } from "../../lib/ilseongQuestionImage";
 import { ChevronLeftIcon } from "../icons";
@@ -181,7 +181,7 @@ export default function IlseongQuestionDetail({ id, backTo, nextTo, templates, c
     if (kind === "ASK_BACK") {
       const ok = await confirm({
         title: "되물어 볼까요?",
-        message: "질문이 무엇인지 알기 어려울 때만 써요. 답할 시간이 멈추고, 학생이 다시 적으면 새로 24시간을 세요.",
+        message: "질문이 무엇인지 알기 어려울 때만 써요. 학생이 다시 적으면 답할 질문에 올라와요.",
         confirm: "되묻기",
       });
       if (!ok) return;
@@ -242,7 +242,7 @@ export default function IlseongQuestionDetail({ id, backTo, nextTo, templates, c
     );
   }
 
-  const due = dueBadge(detail);
+  const waiting = waitingText(detail);
   const status = questionStatus(detail.status);
   const unseen = mine && hasUnseen(detail, seenId);
   // 아래의 안내가 이미 알려 주는 오류는 두 번 보여 주지 않는다: 학생의 새 글([읽었어요] 안내), 답하기가 풀림(이어받음 안내)
@@ -258,11 +258,11 @@ export default function IlseongQuestionDetail({ id, backTo, nextTo, templates, c
       <header className="border-b border-slate-100 pb-4">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="mr-1 text-lg font-bold text-slate-950"><SubjectDot color={detail.subjectColor} size={10} />{detail.book} {detail.page}쪽</h2>
-          {due ? <Badge tone={due.tone}>{due.text}</Badge> : <Badge tone={status.tone}>{status.label}</Badge>}
+          <Badge tone={status.tone}>{status.label}</Badge>
         </div>
         <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
           막힌 곳: <strong className="font-semibold text-slate-900">{detail.stuckLabel}</strong>
-          {detail.dueText && detail.status === "WAITING" ? <> · {detail.dueText}까지 답하기</> : null}
+          {waiting ? <> · {waiting}</> : null}
         </p>
         <p className="mt-1 text-[13px] text-slate-500">
           학생 {detail.studentNo}

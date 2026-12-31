@@ -2,7 +2,7 @@ import { useState } from "react";
 import { BusyText } from "../Loading";
 import { ilseongAdmin } from "../../lib/ilseongAdmin";
 import { formatDate, formatDateTime } from "../../lib/ilseongFormat";
-import { PAUSE_MESSAGE_MAX, TEMPLATE_BODY_MAX, TEMPLATE_TITLE_MAX, dayText, koreanDay } from "../../lib/ilseongQuestions";
+import { PAUSE_MESSAGE_MAX, TEMPLATE_BODY_MAX, TEMPLATE_TITLE_MAX, koreanDay } from "../../lib/ilseongQuestions";
 import { NameCard } from "./IlseongQuestions";
 import { Badge, Disclosure, EmptyNote, ErrorNote, FIELD_CLASS, Field, SMALL_BUTTON, Section, useIlseongFeedback } from "./IlseongUi";
 
@@ -38,7 +38,6 @@ export default function IlseongQuestionSettings({ settings, onChange }) {
       <Testers {...part} />
       <PauseCard {...part} />
       <AlertCard settings={settings} />
-      <OffDays {...part} />
       <Templates {...part} />
       <NameCard current={settings.myName ?? ""} onSaved={onChange} />
       <Blocks {...part} />
@@ -170,7 +169,7 @@ function PauseCard({ settings, busy, save, errorAt }) {
 
 function AlertCard({ settings }) {
   const rows = [
-    ["새 질문을 슬랙으로 알리기", settings.slackReady, "새 질문, 이어 묻기, 마감 4시간 전과 마감이 지난 질문, 매일 아침 9시의 남은 질문 수를 #일성월심-질문 채널로 보내요."],
+    ["새 질문을 슬랙으로 알리기", settings.slackReady, "새 질문, 이어 묻기, 매일 아침 9시의 남은 질문 수를 #일성월심-질문 채널로 보내요."],
     ["답을 학생에게 알리기", settings.pushReady, "답을 보내면 학생의 아이폰·아이패드에 알림이 가요. 밤 11시부터 아침 8시까지는 아침 8시에 울려요. 안드로이드는 아직 알림이 가지 않아요."],
   ];
   return (
@@ -180,52 +179,6 @@ function AlertCard({ settings }) {
           <li key={title}>
             <p className="text-[15px] font-semibold text-slate-900">{title} <span className="ml-1">{ready ? <Badge tone="green">연결됨</Badge> : <Badge tone="red">연결 안 됨</Badge>}</span></p>
             <p className="mt-0.5 text-sm leading-relaxed text-slate-500">{body}{ready ? "" : " 지금은 알림이 가지 않으니 개발자에게 알려 주세요."}</p>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-// ── 쉬는 날 ──────────────────────────────────────────────────
-
-function OffDays({ settings, busy, save, errorAt }) {
-  const { confirm } = useIlseongFeedback();
-  const [day, setDay] = useState("");
-  const [name, setName] = useState("");
-  const last = settings.offDays.at(-1)?.day ?? null;
-  const ending = !last || last < koreanDay(60);
-
-  const add = async (event) => {
-    event.preventDefault();
-    if (await save("off", "POST", "/off-days", { day, name }, "쉬는 날을 넣었어요")) {
-      setDay("");
-      setName("");
-    }
-  };
-  const remove = async (entry) => {
-    const ok = await confirm({ title: "쉬는 날에서 뺄까요?", message: `${dayText(entry.day)} ${entry.name}\n\n빼면 이날도 답할 시간에 들어가요. 이미 온 질문의 답할 시각은 앞당기지 않아요.`, confirm: "빼기" });
-    if (ok) await save("off", "DELETE", `/off-days/${entry.day}`, undefined, "쉬는 날에서 뺐어요");
-  };
-
-  return (
-    <Section
-      right={<span className="text-sm text-slate-500">앞으로 {settings.offDays.length}일</span>}
-      sub="일요일과 여기 적은 날은 답할 시간 24시간에 넣지 않아요. 공휴일과 대체공휴일은 12월에 다음 해 것을 넣어 주세요."
-      title="쉬는 날"
-    >
-      {ending ? <p className="mb-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{last ? `${dayText(last)} 뒤의 쉬는 날이 없어요.` : "넣어 둔 쉬는 날이 없어요."} 다음 공휴일을 넣어 주세요.</p> : null}
-      <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => void add(event)}>
-        <Field className="w-[180px]" label="날짜"><input className={FIELD_CLASS} disabled={busy} min={koreanDay()} onChange={(event) => setDay(event.target.value)} required type="date" value={day} /></Field>
-        <Field className="min-w-[160px] flex-1" label="이름"><input className={FIELD_CLASS} disabled={busy} maxLength={40} onChange={(event) => setName(event.target.value)} placeholder="예: 설날, 운영진 휴무" required value={name} /></Field>
-        <button className="btn-secondary !px-4 !py-2.5" disabled={busy || !day || !name.trim()} type="submit">넣기</button>
-      </form>
-      <ErrorNote className="mt-3" error={errorAt("off")} />
-      <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
-        {settings.offDays.map((entry) => (
-          <li className="flex items-center justify-between gap-3 border-b border-slate-100 py-2 text-sm" key={entry.day}>
-            <span className="min-w-0"><span className="tabular-nums text-slate-900">{dayText(entry.day)}</span> <span className="text-slate-500">{entry.name}</span></span>
-            <button aria-label={`${dayText(entry.day)} 빼기`} className="shrink-0 text-[13px] font-semibold text-slate-500 hover:text-rose-600" disabled={busy} onClick={() => void remove(entry)} type="button">빼기</button>
           </li>
         ))}
       </ul>

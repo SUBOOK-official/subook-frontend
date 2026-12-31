@@ -117,7 +117,7 @@ export function sellBlockers({ sales, stock }) {
  * 홈의 "지금 할 일". 급한 것부터.
  * @returns {{ key: string, tone: "red"|"orange"|"blue", text: string, hint?: string, action?: { label: string, to: string } }[]}
  */
-export function homeTodos({ seriesList, sales, system, config, serverStale = false, openReports = 0, waitingQuestions = 0, lateQuestions = 0 }) {
+export function homeTodos({ seriesList, sales, system, config, serverStale = false, openReports = 0, waitingQuestions = 0 }) {
   const todos = [];
   const dev = "개발자에게 알려 주세요.";
 
@@ -160,13 +160,12 @@ export function homeTodos({ seriesList, sales, system, config, serverStale = fal
     });
   }
   const questions = Number(waitingQuestions || 0);
-  const late = Number(lateQuestions || 0);
   if (questions > 0) {
     todos.push({
       key: "questions",
-      tone: late > 0 ? "red" : "orange",
-      text: late > 0 ? `답할 시각이 지난 질문이 ${late}개 있어요.` : `답을 기다리는 질문이 ${questions}개 있어요.`,
-      hint: late > 0 ? `답을 기다리는 질문은 모두 ${questions}개예요. 늦은 것부터 답해 주세요.` : "마감이 가까운 질문부터 보여요.",
+      tone: "orange",
+      text: `답을 기다리는 질문이 ${questions}개 있어요.`,
+      hint: "오래 기다린 질문부터 보여요.",
       action: { label: "답하러 가기", to: ilseongPath("questions") },
     });
   }

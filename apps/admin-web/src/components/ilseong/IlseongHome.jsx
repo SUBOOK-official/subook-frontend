@@ -42,7 +42,6 @@ export default function IlseongHome() {
     serverStale: Boolean(age?.stale),
     openReports: overview.data?.openReports,
     waitingQuestions: overview.data?.waitingQuestions,
-    lateQuestions: overview.data?.lateQuestions,
   });
   const firstError = catalog.error ?? overview.error ?? sales.error;
 

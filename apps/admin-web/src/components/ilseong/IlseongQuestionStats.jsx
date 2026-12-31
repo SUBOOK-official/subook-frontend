@@ -4,7 +4,7 @@ import { formatCount } from "../../lib/ilseongFormat";
 import { minutesText, rateText } from "../../lib/ilseongQuestions";
 import { EmptyNote, ErrorNote, LoadingNote, Section, SubjectDot, TABLE_CLASS, TD_CLASS, TH_CLASS } from "./IlseongUi";
 
-// 숫자 — 제때 답하고 있는지, 어느 과목과 쪽에서 많이 묻는지. 많이 묻는 쪽은 해설을 보충할 곳을 찾는 데 쓴다.
+// 숫자 — 얼마 만에 답하는지, 어느 과목과 쪽에서 많이 묻는지. 많이 묻는 쪽은 해설을 보충할 곳을 찾는 데 쓴다.
 
 const PERIODS = [7, 14, 30, 90];
 
@@ -16,8 +16,7 @@ export default function IlseongQuestionStats() {
 
   const tiles = data ? [
     ["들어온 질문", `${formatCount(data.asked)}개`, "이어 물은 것은 빼고 세요"],
-    ["제때 답한 비율", rateText(data.onTime), "답할 시각 안에 보낸 답"],
-    ["답하는 데 걸린 시간", minutesText(data.averageMinutes), "물은 때부터 답한 때까지 평균. 쉬는 날도 들어가요"],
+    ["답하는 데 걸린 시간", minutesText(data.averageMinutes), "물은 때부터 답한 때까지 평균"],
     ["한 번에 이해한 비율", rateText(data.understoodAtOnce), "이어 묻지 않고 [이해했어요]를 누른 질문"],
     ["되물은 비율", rateText(data.askedBack), "높으면 답할 수 있는 것도 되묻는지 살펴보세요"],
   ] : [];
@@ -38,7 +37,7 @@ export default function IlseongQuestionStats() {
             }
             title={`최근 ${data.days}일`}
           >
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-5">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
               {tiles.map(([label, value, note]) => (
                 <div key={label}>
                   <dt className="text-[13px] text-slate-500">{label}</dt>

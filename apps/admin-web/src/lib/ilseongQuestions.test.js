@@ -6,7 +6,6 @@ import {
   areaBox,
   complaintIsMine,
   dayText,
-  dueBadge,
   fitLongSide,
   hasUnseen,
   insertText,
@@ -18,6 +17,7 @@ import {
   rateText,
   rotateStrokes,
   rowNotes,
+  waitingText,
 } from "./ilseongQuestions.js";
 
 const at = (text) => Date.parse(text);
@@ -29,15 +29,15 @@ test("질문 화면의 주소: 빈 것과 기본값은 넣지 않는다", () => 
   assert.equal(questionsPath({ tab: "settings" }), "/admin/ilseong?view=questions&tab=settings");
 });
 
-test("남은 시간: 지났으면 빨강, 네 시간 안쪽이면 주황", () => {
-  const due = (dueAt) => dueBadge({ status: "WAITING", dueAt }, at("2027-03-04T12:00:00Z"));
-  assert.deepEqual(due("2027-03-04T14:10:00Z"), { tone: "orange", text: "2시간 남음" });
-  assert.deepEqual(due("2027-03-04T16:00:00Z"), { tone: "grey", text: "4시간 남음" });
-  assert.deepEqual(due("2027-03-04T12:00:20Z"), { tone: "orange", text: "1분 남음" });
-  assert.deepEqual(due("2027-03-06T13:00:00Z"), { tone: "grey", text: "2일 남음" });
-  assert.deepEqual(due("2027-03-04T11:30:00Z"), { tone: "red", text: "30분 지남" });
-  assert.equal(dueBadge({ status: "ANSWERED", dueAt: null }), null);
-  assert.equal(dueBadge(null), null);
+test("답을 기다리는 질문이 언제 왔는지", () => {
+  const ago = (waitingSince) => waitingText({ status: "WAITING", waitingSince }, at("2027-03-04T12:00:00Z"));
+  assert.equal(ago("2027-03-04T11:59:30Z"), "방금");
+  assert.equal(ago("2027-03-04T11:30:00Z"), "30분 전");
+  assert.equal(ago("2027-03-04T09:10:00Z"), "2시간 전");
+  assert.equal(ago("2027-03-01T12:00:00Z"), "3일 전");
+  assert.equal(ago("2027-03-04T12:00:20Z"), "방금");
+  assert.equal(waitingText({ status: "ANSWERED", waitingSince: null }), null);
+  assert.equal(waitingText(null), null);
 });
 
 test("목록 아랫줄", () => {

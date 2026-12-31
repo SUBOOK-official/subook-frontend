@@ -1,7 +1,7 @@
 // 「일성월심 앱」 › 질문 화면의 계산과 문구. 화면 없이 시험할 수 있게 여기에 둔다.
 //
-// 학생이 교재의 쪽을 짚어 물으면 운영진이 24시간 안에(일요일·쉬는 날 제외) 답한다(앱 저장소 docs/adr/0067).
-// 답할 시각과 상태는 앱 서버가 정한다. 여기서는 읽는 말로 바꾸기만 한다. 글자 수 한도는 앱 서버와 같다.
+// 학생이 교재의 쪽을 짚어 물으면 운영진이 답한다(앱 저장소 docs/adr/0067). 답할 시간에 제한은 없다.
+// 상태는 앱 서버가 정한다. 여기서는 읽는 말로 바꾸기만 한다. 글자 수 한도는 앱 서버와 같다.
 
 export const ANSWER_MAX = 4000;
 export const ANSWER_PHOTOS = 5;
@@ -66,17 +66,12 @@ function span(minutes) {
   return `${Math.floor(minutes / 1440)}일`;
 }
 
-/**
- * 답할 때까지 남은 시간을 한마디로: "2시간 남음", "30분 지남". 4시간 안쪽이면 주황, 지났으면 빨강.
- * 답을 기다리는 질문이 아니면 null.
- */
-export function dueBadge(question, nowMs = Date.now()) {
-  if (question?.status !== "WAITING" || !question.dueAt) return null;
-  const left = Date.parse(question.dueAt) - nowMs;
-  if (!Number.isFinite(left)) return null;
-  if (left < 0) return { tone: "red", text: `${span(Math.max(1, Math.floor(-left / MINUTE)))} 지남` };
-  const minutes = Math.max(1, Math.floor(left / MINUTE));
-  return { tone: minutes < 240 ? "orange" : "grey", text: `${span(minutes)} 남음` };
+/** 답을 기다리는 질문이 언제 왔는지: "방금", "30분 전", "2일 전". 답을 기다리는 질문이 아니면 null. */
+export function waitingText(question, nowMs = Date.now()) {
+  if (question?.status !== "WAITING" || !question.waitingSince) return null;
+  const minutes = Math.floor((nowMs - Date.parse(question.waitingSince)) / MINUTE);
+  if (!Number.isFinite(minutes)) return null;
+  return minutes < 1 ? "방금" : `${span(minutes)} 전`;
 }
 
 /** 목록 한 줄의 아랫줄: 막힌 곳, 이어 물은 횟수, 그림 수, 누가 답하는 중인지. */
