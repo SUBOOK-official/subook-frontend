@@ -116,6 +116,7 @@ const ACTIONS = {
   QUESTION_RESUME: "질문 다시 받기",
   QUESTION_BLOCK: "학생 질문 막기",
   QUESTION_UNBLOCK: "학생 질문 막기 풀기",
+  QUESTION_TESTER: "질문을 먼저 써 보는 계정",
   FAQ_CREATE: "자주 묻는 질문 올리기",
   FAQ_UPDATE: "자주 묻는 질문 고치기",
   FAQ_DELETE: "자주 묻는 질문 지우기",

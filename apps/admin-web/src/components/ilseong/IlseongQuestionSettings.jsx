@@ -35,6 +35,7 @@ export default function IlseongQuestionSettings({ settings, onChange }) {
   return (
     <div className="space-y-4">
       <OpenCard {...part} />
+      <Testers {...part} />
       <PauseCard {...part} />
       <AlertCard settings={settings} />
       <OffDays {...part} />
@@ -86,6 +87,47 @@ function SeriesRow({ series, busy, save }) {
       </form>
       <button className={`${series.open ? "btn-secondary" : "btn-primary !w-auto"} ${SMALL_BUTTON}`} disabled={busy} onClick={() => void toggle()} type="button">{series.open ? "그만 받기" : "질문 받기"}</button>
     </li>
+  );
+}
+
+// ── 먼저 써 보는 계정 ────────────────────────────────────────
+
+function Testers({ settings, busy, save, errorAt }) {
+  const { confirm } = useIlseongFeedback();
+  const [number, setNumber] = useState("");
+  const testers = settings.testers ?? [];
+  const add = async (event) => {
+    event.preventDefault();
+    if (await save("tester", "PUT", `/testers/${number}`, undefined, "이제 이 계정으로 질문할 수 있어요")) setNumber("");
+  };
+  const remove = async (tester) => {
+    const ok = await confirm({ title: "이 계정을 뺄까요?", message: `학생 ${tester.studentNo}\n\n[질문 받기]를 켜기 전에는 새 질문을 보낼 수 없게 돼요. 이미 보낸 질문과 답은 그대로 남아요.`, confirm: "빼기" });
+    if (ok) await save("tester", "DELETE", `/testers/${tester.studentNo}`, undefined, "뺐어요");
+  };
+  return (
+    <Disclosure
+      defaultOpen={testers.length > 0}
+      sub={testers.length > 0 ? `${testers.length}개` : "학생에게 열기 전에 운영진이 앱에서 질문을 보내 볼 때 써요."}
+      title="먼저 써 보는 계정"
+    >
+      <p className="mb-4 text-sm leading-relaxed text-slate-500">여기에 넣은 계정은 [질문 받기]를 켜지 않아도 앱에 질문 탭이 보여요. 앱 버전 1.1.0부터 보이고, 그 계정에 교재가 등록되어 있어야 해요.</p>
+      <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => void add(event)}>
+        <Field className="w-[180px]" label="앱 회원 번호">
+          <input className={`${FIELD_CLASS} tabular-nums`} disabled={busy} inputMode="numeric" onChange={(event) => setNumber(event.target.value.replace(/\D/g, "").slice(0, 12))} placeholder="예: 12" value={number} />
+        </Field>
+        <button className="btn-secondary !px-4 !py-2.5" disabled={busy || !number} type="submit">넣기</button>
+      </form>
+      <p className="mt-2 text-[13px] text-slate-500">번호는 [학생·문의]에서 그 계정을 찾으면 나와요.</p>
+      <ErrorNote className="mt-3" error={errorAt("tester")} />
+      <ul className="mt-2 divide-y divide-slate-100">
+        {testers.map((tester) => (
+          <li className="flex items-center justify-between gap-3 py-3 text-sm" key={tester.studentNo}>
+            <span className="text-slate-800"><strong className="font-semibold">학생 {tester.studentNo}</strong> · {formatDate(tester.createdAt)}에 넣음</span>
+            <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={busy} onClick={() => void remove(tester)} type="button">빼기</button>
+          </li>
+        ))}
+      </ul>
+    </Disclosure>
   );
 }
 
