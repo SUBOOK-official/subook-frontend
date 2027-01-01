@@ -993,10 +993,25 @@ export function mapOrderToDisplayOrder(order) {
     order.status !== "refunded";
   const canReturn = order.status === "delivered" && !order.confirmed_at;
 
+  // 주문 당시 배송지 (2027-01-02). 주소록(배송지 관리)과 다를 수 있어 주문에 저장된 값만 쓴다.
+  // 주소가 없으면 null — 주문 상세 창이 배송지 칸을 그리지 않는다.
+  const shippingAddressLine1 = String(order.shipping_address_line1 ?? "").trim();
+  const shipping = shippingAddressLine1
+    ? {
+        recipientName: order.shipping_recipient_name ?? null,
+        recipientPhone: order.shipping_recipient_phone ?? null,
+        postalCode: String(order.shipping_postal_code ?? "").trim() || null,
+        addressLine1: shippingAddressLine1,
+        addressLine2: String(order.shipping_address_line2 ?? "").trim() || null,
+        memo: String(order.shipping_memo ?? "").trim() || null,
+      }
+    : null;
+
   return {
     id: order.id,
     reference: order.order_number,
     recipientName: order.shipping_recipient_name ?? null,
+    shipping,
     paymentStatus: order.payment_status ?? null,
     paymentMethod: order.payment_method ?? null,
     // 결제 확인 시각: paid_at(2026-07-13부터 무통장 입금확인·PG 승인 공통 트리거 스탬프) 우선,

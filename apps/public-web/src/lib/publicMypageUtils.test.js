@@ -112,6 +112,38 @@ test("mapOrderToDisplayOrder exposes payment detail fields for the order detail 
   assert.equal(order.totalAmount, 24000);
 });
 
+test("mapOrderToDisplayOrder exposes the shipping address saved on the order", () => {
+  const order = mapOrderToDisplayOrder({
+    id: "order-1",
+    status: "preparing",
+    shipping_recipient_name: "홍길동",
+    shipping_recipient_phone: "010-1234-5678",
+    shipping_postal_code: "04107",
+    shipping_address_line1: " 서울 마포구 예시로 1 ",
+    shipping_address_line2: "  ",
+    shipping_memo: "문 앞에 놓아주세요",
+    items: [],
+  });
+
+  assert.deepEqual(order.shipping, {
+    recipientName: "홍길동",
+    recipientPhone: "010-1234-5678",
+    postalCode: "04107",
+    addressLine1: "서울 마포구 예시로 1",
+    addressLine2: null,
+    memo: "문 앞에 놓아주세요",
+  });
+  // 입금자명 안내가 쓰는 수령인 이름은 그대로 둔다.
+  assert.equal(order.recipientName, "홍길동");
+});
+
+test("mapOrderToDisplayOrder hides the shipping block when the order carries no address", () => {
+  // 주소 필드가 없는 응답(서버 함수 반영 전)에서도 주문 상세 창이 깨지지 않아야 한다.
+  const order = mapOrderToDisplayOrder({ id: "order-1", status: "preparing", shipping_recipient_name: "홍길동", items: [] });
+  assert.equal(order.shipping, null);
+  assert.equal(order.recipientName, "홍길동");
+});
+
 test("mapOrderToDisplayOrder keeps the ordered option label separate from the condition grade", () => {
   const order = mapOrderToDisplayOrder({
     id: "order-option",

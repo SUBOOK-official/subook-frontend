@@ -187,6 +187,11 @@ function OrderDetailSheet({ order, onClose }) {
   // paid_at은 2026-07-13부터 입금확인·PG 승인 시 트리거로 기록된다. 그 이전의
   // 무통장 주문은 결제 시각이 어디에도 없으므로 '주문일시'로 라벨링해 허위 시각을 피한다.
   const paidAt = order.paidAt || null;
+  // 주문 당시 배송지 — 주소가 내려오지 않은 주문은 결제 정보만 보여 준다
+  const shipping = order.shipping ?? null;
+  const shippingAddress = shipping
+    ? [shipping.postalCode ? `[${shipping.postalCode}]` : null, shipping.addressLine1, shipping.addressLine2].filter(Boolean).join(" ")
+    : "";
 
   return (
     <ResponsiveSheet
@@ -200,8 +205,39 @@ function OrderDetailSheet({ order, onClose }) {
       eyebrow="주문 상세"
       onClose={onClose}
       open={Boolean(order)}
-      title="결제 정보"
+      title={shipping ? "배송·결제 정보" : "결제 정보"}
     >
+      {shipping ? (
+        <>
+          <h3 className="public-mypage-order-detail__heading">배송지</h3>
+          <dl className="public-mypage-order-detail public-mypage-order-detail--shipping">
+            {shipping.recipientName ? (
+              <div className="public-mypage-order-detail__row">
+                <dt>받는 분</dt>
+                <dd>{shipping.recipientName}</dd>
+              </div>
+            ) : null}
+            {shipping.recipientPhone ? (
+              <div className="public-mypage-order-detail__row">
+                <dt>연락처</dt>
+                <dd>{shipping.recipientPhone}</dd>
+              </div>
+            ) : null}
+            <div className="public-mypage-order-detail__row">
+              <dt>주소</dt>
+              <dd>{shippingAddress}</dd>
+            </div>
+            {shipping.memo ? (
+              <div className="public-mypage-order-detail__row">
+                <dt>배송 요청사항</dt>
+                <dd>{shipping.memo}</dd>
+              </div>
+            ) : null}
+          </dl>
+          <div className="public-mypage-order-detail__divider public-mypage-order-detail__divider--section" aria-hidden="true" />
+          <h3 className="public-mypage-order-detail__heading">결제 정보</h3>
+        </>
+      ) : null}
       <dl className="public-mypage-order-detail">
         {order.reference ? (
           <div className="public-mypage-order-detail__row">

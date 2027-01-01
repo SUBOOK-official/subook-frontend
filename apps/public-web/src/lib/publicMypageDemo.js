@@ -3,7 +3,7 @@ import { getSettlementInfo } from "../../../../packages/shared-domain/src/settle
 import { buildMemberDashboardSummarySnapshot, mapOrderToDisplayOrder } from "./publicMypageUtils.js";
 import { buildMockProductCover } from "./publicStoreMockData.js";
 
-export const DEMO_VERSION = 5;
+export const DEMO_VERSION = 6;
 export const DEMO_MEMBER_USER = {
   id: "demo-member-v3",
   email: "demo@example.com",
@@ -54,6 +54,9 @@ export function createDemoPortalSeed(profileOverride = {}, now = new Date()) {
       id: "demo-order-" + key, order_number: "DEMO-" + monthCode + "-" + key, status,
       created_at: ago(days), paid_at: status === "pending" || status === "cancelled" ? null : ago(days - 0.01),
       payment_method: "card", payment_status: "paid", shipping_recipient_name: profile.name,
+      // 주문 상세 창의 배송지 칸 — 아래 배송지 관리의 예시 주소와 같은 값
+      shipping_recipient_phone: profile.phone, shipping_postal_code: "00000",
+      shipping_address_line1: "데모시 데모구 예시로 123", shipping_address_line2: "101동 101호",
       shipping_fee: 3000, subtotal, total_amount: subtotal + 3000, items,
       tracking_number: ["shipping", "delivered", "confirmed"].includes(status) ? "000000000000" : null,
       confirmed_at: status === "confirmed" ? ago(days - 5) : null,
