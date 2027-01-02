@@ -9,7 +9,10 @@ function fail(error, fallback) {
   throw new Error(error?.message || fallback);
 }
 
-/** 사이트에서 팔 상품과 재고를 만들고 이 학습지에 잇는다(숨긴 채로 만든다. 사이트에 보이게 하는 일은 4단계에서 한다). */
+/**
+ * 사이트에서 팔 상품을 만들고 이 학습지에 잇는다(숨긴 채로 만든다. 사이트에 보이게 하는 일은 4단계에서 한다).
+ * 재고 수량은 없다: 일성월심은 재고 제한 없이 팔고, 세트는 주문할 때 서버가 만든다.
+ */
 export async function createStoreProduct({ appProductCode, form, coverUrl, tax }) {
   const { data, error } = await supabase.rpc("admin_create_ilseong_store_product", {
     p_payload: {
@@ -21,11 +24,10 @@ export async function createStoreProduct({ appProductCode, form, coverUrl, tax }
       original_price: form.originalPrice,
       discount_type: form.discountType,
       discount_value: form.discountType === "none" ? null : form.discountValue,
-      quantity: form.quantity,
       cover_image_url: coverUrl,
       listed: false,
       extra_option: form.extraOn
-        ? { label: form.extraLabel.trim(), price_add: form.extraPrice, quantity: form.extraQuantity }
+        ? { label: form.extraLabel.trim(), price_add: form.extraPrice }
         : null,
       tax: { taxable_cost: tax.taxableCost, tax_free_cost: tax.taxFreeCost },
     },
@@ -56,9 +58,10 @@ export async function unlinkStoreProduct(productId) {
 }
 
 /**
- * 수북 상품들의 가격·표지·재고. 재고는 한 세트가 한 줄(books)이고, 도착편처럼 더한 구성은 같은 상품의 다른 옵션이다.
+ * 수북 상품들의 가격·표지·팔 수 있는 세트. 한 세트가 한 줄(books)이고, 도착편처럼 더한 구성은 같은 상품의 다른 옵션이다.
+ * 세트는 서버가 여유분을 늘 채워 두므로(재고 제한 없음) 세트 수는 "지금 살 수 있는가"를 볼 때만 쓴다.
  * @returns {{ [상품 번호]: { price, originalPrice, cover, onSale, visible, options: { label, price, original_price, on_sale, visible }[] } }}
- *          onSale = 팔 수 있는 재고, visible = 그 가운데 사이트에 보이는 것
+ *          onSale = 팔 수 있는 세트, visible = 그 가운데 사이트에 보이는 것
  */
 export async function readStoreStock(productIds) {
   const { data, error } = await supabase.rpc("admin_get_ilseong_store_stock", { p_product_ids: productIds });
@@ -66,14 +69,17 @@ export async function readStoreStock(productIds) {
   return Object.fromEntries(productIds.map((id) => [id, storeStockOf(data?.[id])]));
 }
 
-/** 이미 있는 구성에 재고를 더한다. 가격과 표지는 그 구성의 것을 그대로 쓴다. */
-export async function addStoreStock({ productId, option, quantity }) {
+/**
+ * 팔 수 있는 세트가 하나도 없게 된 구성을 다시 살 수 있게 한다. 가격과 표지는 그 구성의 가장 최근 세트를 따른다.
+ * 평소에는 서버가 스스로 채우므로 부를 일이 없다. 수량 인자는 서버가 쓰지 않는다(예전 화면과 같은 함수).
+ */
+export async function refillStoreStock({ productId, option }) {
   const { error } = await supabase.rpc("admin_add_ilseong_store_stock", {
     p_product_id: productId,
     p_option_label: option,
-    p_quantity: Number(quantity),
+    p_quantity: 1,
   });
-  if (error) fail(error, "재고를 더하지 못했어요.");
+  if (error) fail(error, "다시 살 수 있게 하지 못했어요.");
 }
 
 /**

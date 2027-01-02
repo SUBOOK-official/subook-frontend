@@ -22,7 +22,7 @@ export function finalPrice({ originalPrice, discountType, discountValue }) {
   return null;
 }
 
-/** 판매 상품을 만들 때 고쳐야 할 것. 없으면 null. */
+/** 판매 상품을 만들 때 고쳐야 할 것. 없으면 null. 재고 수량은 묻지 않는다(재고 제한 없이 판다). */
 export function storeProductProblem(form) {
   if (!String(form.title || "").trim()) return "상품 이름을 넣어 주세요.";
   const original = Number(form.originalPrice);
@@ -36,22 +36,16 @@ export function storeProductProblem(form) {
     const value = Number(form.discountValue);
     if (!value || value >= 100) return "할인율은 1–99 사이로 넣어 주세요.";
   }
-  const quantity = Number(form.quantity);
-  if (!quantity) return "재고가 몇 세트인지 넣어 주세요.";
-  if (quantity > 5000) return "재고는 한 번에 5000세트까지 만들 수 있어요.";
   if (form.extraOn) {
     const label = String(form.extraLabel || "").trim();
     if (!label) return "추가 구성의 이름을 넣어 주세요.";
     if (label.includes(",")) return "추가 구성의 이름에는 쉼표를 넣을 수 없어요.";
     if (!Number(form.extraPrice)) return "추가 구성의 금액을 넣어 주세요.";
-    const extraQuantity = Number(form.extraQuantity);
-    if (!extraQuantity) return "추가 구성까지 든 세트가 몇 세트인지 넣어 주세요.";
-    if (extraQuantity > 5000) return "재고는 한 번에 5000세트까지 만들 수 있어요.";
   }
   return null;
 }
 
-/** 구성(옵션)별 재고를 상품 하나의 가격·재고로 묶는다. 가격은 기본 구성의 것이다. */
+/** 구성(옵션)별 정보를 상품 하나로 묶는다. 가격은 기본 구성의 것이고, onSale·visible은 팔 수 있는 세트 수다. */
 export function storeStockOf(entry) {
   const options = entry?.options ?? [];
   const base = options.find((option) => option.label === "") ?? options[0];

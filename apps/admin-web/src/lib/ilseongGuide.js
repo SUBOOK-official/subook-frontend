@@ -108,7 +108,8 @@ export function sellBlockers({ sales, stock }) {
     blockers.push({ key: "cover", dev: false, text: "표지 이미지가 없어요. 표지가 있어야 사이트에 보여요." });
   }
   if (stock && stock.onSale === 0) {
-    blockers.push({ key: "stock", dev: false, text: "팔 수 있는 재고가 없어요." });
+    // 재고 제한 없이 파는 상품이라 평소에는 생기지 않는다. 3단계의 [다시 살 수 있게 하기]로 푼다
+    blockers.push({ key: "stock", dev: false, text: "지금 살 수 있는 세트가 없어요. 3단계에서 [다시 살 수 있게 하기]를 눌러 주세요." });
   }
   return blockers;
 }

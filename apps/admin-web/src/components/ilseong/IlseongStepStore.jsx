@@ -9,7 +9,6 @@ import { formatCount, formatDateTime } from "../../lib/ilseongFormat";
 import { sellBlockers } from "../../lib/ilseongGuide";
 import { finalPrice, storeProductProblem } from "../../lib/ilseongProducts";
 import {
-  addStoreStock,
   cancelSchedule,
   createStoreProduct,
   deleteTaxRule,
@@ -18,6 +17,7 @@ import {
   readGuideTemplateStatus,
   readStoreStock,
   readTaxRules,
+  refillStoreStock,
   saveTaxRule,
   scheduleSelling,
   setTestBuyer,
@@ -37,10 +37,14 @@ import { Badge, ErrorNote, FIELD_CLASS, Field, SMALL_BUTTON, WarnNote, useIlseon
 const onlyDigits = (text, max = 9) => text.replace(/\D/g, "").slice(0, max);
 const won = (value) => (value === null || value === undefined ? "—" : `${formatCount(value)}원`);
 
-// 재고를 더하면 이 신호로 3·4단계가 함께 다시 읽는다
+// 세트를 다시 채우면 이 신호로 3·4단계가 함께 다시 읽는다
 const STOCK_CHANGED = "subook:ilseong-stock-changed";
 
-/** 이 학습지에 이어진 수북 상품들의 가격·표지·재고. { [상품 번호]: 재고 정보 } */
+/**
+ * 이 학습지에 이어진 수북 상품들의 가격·표지·팔 수 있는 세트. { [상품 번호]: 상품 정보 }
+ * 일성월심은 재고 제한 없이 판다(주문할 때 서버가 세트를 만든다). 세트 수는 화면에 보여 주지 않고,
+ * 팔 수 있는 세트가 하나도 없는 드문 경우를 알아채는 데만 쓴다.
+ */
 function useStoreStock(store) {
   const ids = store.map((item) => item.product_id).join(",");
   const [state, setState] = useState({ ids: "", stock: {}, error: null });
@@ -104,8 +108,8 @@ function ProductLine({ item, stock, tax = null }) {
         </p>
         <p className="mt-1 text-sm tabular-nums text-slate-600">
           {stock
-            ? <>판매가 {won(stock.price)}{stock.originalPrice && stock.originalPrice !== stock.price ? <span className="text-slate-400"> (정가 {won(stock.originalPrice)})</span> : null} · 재고 {formatCount(stock.onSale)}세트</>
-            : "가격과 재고를 확인하는 중이에요."}
+            ? <>판매가 {won(stock.price)}{stock.originalPrice && stock.originalPrice !== stock.price ? <span className="text-slate-400"> (정가 {won(stock.originalPrice)})</span> : null}</>
+            : "가격을 확인하는 중이에요."}
         </p>
         {stock?.options.length > 1 ? <OptionLines options={stock.options} /> : null}
         {tax}
@@ -114,12 +118,15 @@ function ProductLine({ item, stock, tax = null }) {
   );
 }
 
-/** 구성(옵션)마다의 가격과 재고. */
+/** 구성(옵션)마다의 가격. 팔 수 있는 세트가 없는 구성만 따로 알린다. */
 function OptionLines({ options }) {
   return (
     <ul className="mt-1 space-y-0.5 text-[13px] tabular-nums text-slate-500">
       {options.map((option) => (
-        <li key={option.label}>{option.label || "기본 구성"} · {won(option.price)} · {formatCount(option.on_sale)}세트</li>
+        <li key={option.label}>
+          {option.label || "기본 구성"} · {won(option.price)}
+          {option.on_sale === 0 ? <span className="font-semibold text-amber-700"> · 지금 살 수 없어요</span> : null}
+        </li>
       ))}
     </ul>
   );
@@ -134,7 +141,6 @@ export function StoreStep({ series, progress, onChanged }) {
   const { rules, loaded: rulesLoaded, error: rulesError } = useTaxRules(progress.store);
   const [linking, setLinking] = useState(false);
   const [taxEditing, setTaxEditing] = useState(null);
-  const [stockAdding, setStockAdding] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -150,7 +156,7 @@ export function StoreStep({ series, progress, onChanged }) {
   const unlink = async (item) => {
     const ok = await confirm({
       title: `'${item.title}' 상품을 이 학습지에서 뗄까요?`,
-      message: "이 상품을 사도 앱에 교재가 등록되지 않게 돼요. 이미 결제된 주문은 그대로 등록돼요.\n상품과 재고는 지워지지 않아요.",
+      message: "이 상품을 사도 앱에 교재가 등록되지 않게 돼요. 이미 결제된 주문은 그대로 등록돼요.\n상품은 지워지지 않아요.",
       confirm: "떼기",
       danger: true,
     });
@@ -161,6 +167,24 @@ export function StoreStep({ series, progress, onChanged }) {
       await unlinkStoreProduct(item.product_id);
       toast("학습지에서 뗐어요");
       onChanged();
+    } catch (requestError) {
+      setError(requestError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // 팔 수 있는 세트가 하나도 없게 된 구성을 다시 살린다(평소에는 서버가 스스로 채워서 쓸 일이 없다)
+  const refill = async (item) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      for (const option of stock[item.product_id].options.filter((entry) => entry.on_sale === 0)) {
+        await refillStoreStock({ productId: item.product_id, option: option.label });
+      }
+      toast("다시 살 수 있게 했어요");
+      window.dispatchEvent(new Event(STOCK_CHANGED));
     } catch (requestError) {
       setError(requestError);
     } finally {
@@ -188,7 +212,7 @@ export function StoreStep({ series, progress, onChanged }) {
         </p>
         <StoreProductForm onCreated={onChanged} series={series} />
         <p className="text-sm text-slate-500">
-          상품 재고에 이미 만들어 둔 상품이 있나요?{" "}
+          [상품 재고]에 이미 만들어 둔 상품이 있나요?{" "}
           <button className="font-semibold text-brand hover:underline" onClick={() => setLinking(true)} type="button">그 상품을 이 학습지에 잇기</button>
         </p>
         {linkDialog}
@@ -207,15 +231,17 @@ export function StoreStep({ series, progress, onChanged }) {
               <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={!rulesLoaded} onClick={() => setTaxEditing(item)} type="button">
                 {rules[item.product_id] ? "과세·면세 원가 고치기" : "과세·면세 원가 넣기"}
               </button>
-              <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={!stock[item.product_id]?.options.length} onClick={() => setStockAdding(item)} type="button">재고 더하기</button>
-              <Link className={`btn-secondary ${SMALL_BUTTON}`} to={`/admin/products?product=${item.product_id}`}>가격·표지·재고 고치기</Link>
+              {stock[item.product_id]?.options.some((option) => option.on_sale === 0) ? (
+                <button className={`btn-secondary ${SMALL_BUTTON}`} disabled={busy} onClick={() => void refill(item)} type="button">다시 살 수 있게 하기</button>
+              ) : null}
+              <Link className={`btn-secondary ${SMALL_BUTTON}`} to={`/admin/products?product=${item.product_id}`}>가격·표지 고치기</Link>
               <button className={`btn-danger-weak ${SMALL_BUTTON}`} disabled={busy} onClick={() => void unlink(item)} type="button">학습지에서 떼기</button>
             </span>
           </li>
         ))}
       </ul>
       <p className="text-[13px] leading-relaxed text-slate-500">
-        가격·표지·재고·상세 사진은 [상품 재고] 화면에서 고쳐요.{" "}
+        가격·표지·상세 사진은 [상품 재고] 화면에서 고쳐요.{" "}
         <button className="font-semibold text-brand hover:underline" onClick={() => setLinking(true)} type="button">다른 상품도 이 학습지에 잇기</button>
       </p>
       {linkDialog}
@@ -232,78 +258,7 @@ export function StoreStep({ series, progress, onChanged }) {
           rule={rules[taxEditing.product_id] ?? null}
         />
       ) : null}
-      {stockAdding ? (
-        <StockDialog
-          item={stockAdding}
-          onClose={() => setStockAdding(null)}
-          onSaved={() => {
-            setStockAdding(null);
-            window.dispatchEvent(new Event(STOCK_CHANGED));
-          }}
-          options={stock[stockAdding.product_id].options}
-        />
-      ) : null}
     </div>
-  );
-}
-
-/** 이미 있는 구성에 재고를 더하는 창. 가격·표지는 그 구성의 것을 그대로 쓴다. */
-function StockDialog({ item, options, onClose, onSaved }) {
-  const { toast } = useIlseongFeedback();
-  const formId = useId();
-  const [label, setLabel] = useState(options[0].label);
-  const [quantity, setQuantity] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  const problem = Number(quantity) > 5000 ? "재고는 한 번에 5000세트까지 더할 수 있어요." : null;
-
-  const save = async (event) => {
-    event.preventDefault();
-    if (busy || !Number(quantity) || problem) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await addStoreStock({ productId: item.product_id, option: label, quantity });
-      toast(`재고 ${formatCount(quantity)}세트를 더했어요`);
-      onSaved();
-    } catch (requestError) {
-      setError(requestError);
-      setBusy(false);
-    }
-  };
-
-  return (
-    <AdminDialog
-      busy={busy}
-      footer={
-        <div className="flex justify-end gap-2">
-          <button className="btn-secondary !px-4 !py-2" disabled={busy} onClick={onClose} type="button">닫기</button>
-          <button className="btn-primary !w-auto !px-5 !py-2" disabled={busy || !Number(quantity) || Boolean(problem)} form={formId} type="submit">
-            {busy ? <BusyText>더하는 중</BusyText> : "재고 더하기"}
-          </button>
-        </div>
-      }
-      onClose={onClose}
-      open
-      size="md"
-      title="재고 더하기"
-    >
-      <form className="space-y-4 px-6 py-5" id={formId} onSubmit={save}>
-        <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-        {options.length > 1 ? (
-          <Field label="어느 구성?">
-            <select className={FIELD_CLASS} onChange={(event) => setLabel(event.target.value)} value={label}>
-              {options.map((option) => <option key={option.label} value={option.label}>{option.label || "기본 구성"} (지금 {formatCount(option.on_sale)}세트)</option>)}
-            </select>
-          </Field>
-        ) : null}
-        <Field className="max-w-[14rem]" label="더할 세트 수">
-          <input autoFocus className={`${FIELD_CLASS} tabular-nums`} inputMode="numeric" onChange={(event) => { setError(null); setQuantity(onlyDigits(event.target.value, 4)); }} placeholder="예: 50" value={quantity} />
-        </Field>
-        {problem ? <WarnNote>{problem}</WarnNote> : null}
-        <ErrorNote error={error} />
-      </form>
-    </AdminDialog>
   );
 }
 
@@ -423,11 +378,9 @@ function StoreProductForm({ series, onCreated }) {
     originalPrice: "",
     discountType: "none",
     discountValue: "",
-    quantity: "",
     extraOn: false,
     extraLabel: "",
     extraPrice: "",
-    extraQuantity: "",
     taxableCost: "",
     taxFreeCost: "",
   });
@@ -509,10 +462,6 @@ function StoreProductForm({ series, onCreated }) {
         사이트에서 팔리는 값: <strong className="font-bold tabular-nums text-slate-900">{price === null ? "—" : `${formatCount(price)}원`}</strong>
       </p>
 
-      <Field className="max-w-[14rem]" label="재고 몇 세트?">
-        <input className={`${FIELD_CLASS} tabular-nums`} inputMode="numeric" onChange={(event) => set("quantity")(onlyDigits(event.target.value, 4))} placeholder="예: 300" value={form.quantity} />
-      </Field>
-
       <div className="space-y-3">
         <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
           <input checked={form.extraOn} onChange={(event) => set("extraOn")(event.target.checked)} type="checkbox" />
@@ -520,20 +469,17 @@ function StoreProductForm({ series, onCreated }) {
         </label>
         {form.extraOn ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field label="구성 이름">
                 <input className={FIELD_CLASS} maxLength={60} onChange={(event) => set("extraLabel")(event.target.value)} placeholder="예: 도착편 워크북 포함" value={form.extraLabel} />
               </Field>
               <Field label="더 받는 금액(원)">
                 <input className={`${FIELD_CLASS} tabular-nums`} inputMode="numeric" onChange={(event) => set("extraPrice")(onlyDigits(event.target.value))} placeholder="예: 15000" value={form.extraPrice} />
               </Field>
-              <Field label="이 구성은 몇 세트?">
-                <input className={`${FIELD_CLASS} tabular-nums`} inputMode="numeric" onChange={(event) => set("extraQuantity")(onlyDigits(event.target.value, 4))} placeholder="예: 100" value={form.extraQuantity} />
-              </Field>
             </div>
-            <p className="text-[13px] leading-relaxed text-slate-500">
-              이 구성의 재고는 위의 재고와 따로 세요.{price !== null && Number(form.extraPrice) ? ` 판매가는 ${won(price + Number(form.extraPrice))}이에요.` : ""}
-            </p>
+            {price !== null && Number(form.extraPrice) ? (
+              <p className="text-[13px] leading-relaxed text-slate-500">이 구성의 판매가는 {won(price + Number(form.extraPrice))}이에요.</p>
+            ) : null}
           </>
         ) : null}
       </div>
@@ -589,7 +535,7 @@ function StoreProductForm({ series, onCreated }) {
         <p className="mt-2 text-[13px] text-slate-500">사이트의 검색과 고르기에 쓰는 분류예요. 여러 과목을 묶은 상품은 과목을 '기타'로 두면 돼요.</p>
       </details>
 
-      {problem && (form.originalPrice || form.quantity) ? <WarnNote>{problem}</WarnNote> : null}
+      {problem && form.originalPrice ? <WarnNote>{problem}</WarnNote> : null}
       <ErrorNote error={error} />
       <button className="btn-primary !w-auto !px-6" disabled={saving || uploading || Boolean(problem)} type="submit">
         {saving ? <BusyText>만드는 중</BusyText> : "판매 상품 만들기"}
@@ -865,7 +811,7 @@ export function SellStep({ series, progress, sales, onChanged }) {
     if (ok) await run(() => stopSelling({ productIds: listed.map((item) => item.product_id) }), "판매를 멈췄어요");
   };
 
-  // 사이트에 보이게 했는데 표지·재고가 모자라 실제로는 한 세트도 보이지 않는 경우
+  // 사이트에 보이게 했는데 표지가 없거나 팔 수 있는 세트가 없어 실제로는 한 세트도 보이지 않는 경우
   const invisible = stocks.find((entry) => entry.item.is_listed && entry.stock?.visible === 0)?.item ?? null;
 
   return (
@@ -882,8 +828,8 @@ export function SellStep({ series, progress, sales, onChanged }) {
         {stocks.map(({ item, stock: itemStock }) => (
           <CheckLine key={item.product_id} ok={Boolean(itemStock?.cover) && itemStock.onSale > 0}>
             {itemStock
-              ? <>판매 상품 <strong className="font-semibold">{item.title}</strong> · {won(itemStock.price)} · 재고 {formatCount(itemStock.onSale)}세트{itemStock.cover ? "" : " · 표지 없음"}</>
-              : "판매 상품의 가격과 재고를 확인하는 중이에요."}
+              ? <>판매 상품 <strong className="font-semibold">{item.title}</strong> · {won(itemStock.price)}{itemStock.cover ? "" : " · 표지 없음"}</>
+              : "판매 상품의 가격을 확인하는 중이에요."}
             {itemStock?.options.length > 1 ? <OptionLines options={itemStock.options} /> : null}
           </CheckLine>
         ))}
@@ -902,14 +848,14 @@ export function SellStep({ series, progress, sales, onChanged }) {
             {blocker.text}{" "}
             {blocker.dev
               ? <span className="text-slate-600">개발자에게 알려 주세요.</span>
-              : lacking ? <Link className="font-semibold text-brand hover:underline" to={`/admin/products?product=${lacking.product_id}`}>상품 재고에서 고치기</Link> : null}
+              : blocker.key === "cover" && lacking ? <Link className="font-semibold text-brand hover:underline" to={`/admin/products?product=${lacking.product_id}`}>상품 재고에서 고치기</Link> : null}
           </CheckLine>
         ))}
       </ul>
 
       {invisible ? (
         <WarnNote>
-          {invisible.title}: 판매를 시작했지만 사이트에는 보이지 않아요. 표지 이미지와 재고가 있어야 보여요.{" "}
+          {invisible.title}: 판매를 시작했지만 사이트에는 보이지 않아요. 표지 이미지와 팔 수 있는 세트가 있어야 보여요.{" "}
           <Link className="font-semibold underline" to={`/admin/products?product=${invisible.product_id}`}>상품 재고에서 확인하기</Link>
         </WarnNote>
       ) : null}
