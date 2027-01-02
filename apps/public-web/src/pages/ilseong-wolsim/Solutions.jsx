@@ -1,5 +1,6 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { trackTabChange } from "../../lib/analytics";
+import { useInViewOnce } from "../../lib/useInViewOnce";
 import SectionTitle from "./SectionTitle";
 import { solutions, solutionsIntro, solutionsTitle } from "./solutionSamples";
 import { subjects } from "./subjects";
@@ -31,17 +32,28 @@ function RedPencil({ area: [top, height] }) {
   );
 }
 
+// 처음에는 문제만 보여 주고, 답을 고르면 이유와 해설을 연다.
 function Sample({ id }) {
-  const { week, number, page, solutionPage, questionSize, solutionSize, picked: firstPick, answers } = solutions[id];
-  const [picked, setPicked] = useState(firstPick);
-  const [verdict, reasons, area] = answers[picked - 1];
+  const { week, number, page, solutionPage, questionSize, solutionSize, answers } = solutions[id];
+  const [picked, setPicked] = useState(null);
+  const pickRef = useRef(null);
+  const verdictRef = useRef(null);
+  const [verdict, reasons, area] = picked ? answers[picked - 1] : [];
   const book = `${subjects[id].label} ${week}주차`;
+
+  // 답을 누르자마자 해설이 보이도록 버튼이 화면에 들어올 때 그림을 미리 받아 둔다.
+  useInViewOnce(pickRef, () => { new Image().src = picture(`${id}-solution`); });
+
+  useEffect(() => {
+    if (picked) verdictRef.current?.scrollIntoView({ block: "nearest" });
+  }, [picked]);
+
   return (
-    <div className="ilseong-solution" data-subject={id} id="solution-sample">
-      <Sheet book={book} kind="문제" name={`${id}-question`} number={number} page={page} size={questionSize} />
-      <div className="ilseong-solution__answer">
-        <div aria-labelledby="solution-pick" className="ilseong-solution__pick" role="group">
-          <p id="solution-pick">{picked}번을 골랐다면?</p>
+    <div className={`ilseong-solution${picked ? " is-answered" : ""}`} data-subject={id} id="solution-sample">
+      <div className="ilseong-solution__problem">
+        <Sheet book={book} kind="문제" name={`${id}-question`} number={number} page={page} size={questionSize} />
+        <div aria-labelledby="solution-pick" className="ilseong-solution__pick" ref={pickRef} role="group">
+          <p id="solution-pick">몇 번을 골랐나요?</p>
           {answers.map((_, index) => (
             <button
               aria-label={`${index + 1}번`}
@@ -54,14 +66,20 @@ function Sample({ id }) {
             </button>
           ))}
         </div>
-        <div aria-live="polite" className="ilseong-solution__verdict">
-          <h3>{verdict}</h3>
-          <p>{reasons.map((sentence) => <span key={sentence}>{sentence} </span>)}</p>
+        <div aria-live="polite" className="ilseong-solution__verdict" ref={verdictRef}>
+          {picked && (
+            <>
+              <h3>{verdict}</h3>
+              <p>{reasons.map((sentence) => <span key={sentence}>{sentence} </span>)}</p>
+            </>
+          )}
         </div>
+      </div>
+      {picked && (
         <Sheet book={book} kind="해설" name={`${id}-solution`} number={number} page={solutionPage} size={solutionSize}>
           <RedPencil area={area} key={picked} />
         </Sheet>
-      </div>
+      )}
     </div>
   );
 }

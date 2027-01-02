@@ -52,8 +52,8 @@ export function renderIlseongBody(offer) {
   </section>
   <section id="solutions"><h2>${solutionsTitle.join(" ")}</h2>
     <p>${e(solutionsIntro.map((parts) => parts.join("")).join(" "))}</p>
-    ${pairs(Object.entries(solutions).map(([id, { week, number, picked, answers }]) =>
-      [`${subjects[id].label} ${week}주차 ${number}`, `${answers[picked - 1][0]}. ${answers[picked - 1][1].join(" ")}`]))}
+    ${pairs(Object.entries(solutions).map(([id, { week, number, trap, answers }]) =>
+      [`${subjects[id].label} ${week}주차 ${number}`, `${answers[trap - 1][0]}. ${answers[trap - 1][1].join(" ")}`]))}
   </section>
   <section id="questions"><h2>2028 수능 개정, 융합형 변형 문항</h2>
     ${pairs(Object.entries(questions).map(([id, { page, connections }]) =>
