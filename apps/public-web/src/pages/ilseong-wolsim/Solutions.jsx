@@ -40,9 +40,8 @@ function Sample({ id }) {
   const pickRef = useRef(null);
   const verdictRef = useRef(null);
   const opened = picked !== null;
-  const [verdict, reasons, area] = picked
-    ? answers[picked - 1]
-    : [`${trap}번을 고르기 쉬운 문제예요`, [`왜 ${trap}번이 아닌지는 동그라미 친 곳에 있어요.`], answers[trap - 1][2]];
+  // 바로 보기에서는 가장 빠지기 쉬운 오답을 골랐을 때의 설명을 보여 준다.
+  const [verdict, reasons, area] = answers[(picked || trap) - 1];
   const book = `${subjects[id].label} ${week}주차`;
 
   // 답을 누르자마자 해설이 보이도록 버튼이 화면에 들어올 때 그림을 미리 받아 둔다.
@@ -79,8 +78,9 @@ function Sample({ id }) {
         <div aria-live="polite" className="ilseong-solution__verdict" ref={verdictRef} tabIndex={-1}>
           {opened && (
             <>
+              {picked === 0 && <p className="ilseong-solution__assume">헷갈리기 쉬운 {trap}번을 골랐다면</p>}
               <h3>{verdict}</h3>
-              <p>{reasons.map((sentence) => <span key={sentence}>{sentence} </span>)}</p>
+              <p className="ilseong-solution__reasons">{reasons.map((sentence) => <span key={sentence}>{sentence} </span>)}</p>
             </>
           )}
         </div>

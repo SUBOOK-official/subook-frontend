@@ -99,13 +99,21 @@
   text-wrap: balance;
 }
 
-.ilseong-solution__verdict p {
+.ilseong-solution__assume {
+  margin-top: 5.6cqw;
+  color: #475069;
+  font-weight: 700;
+}
+
+.ilseong-solution__assume + h3 { margin-top: 1.2cqw; }
+
+.ilseong-solution__reasons {
   margin-top: 2cqw;
   color: #475069;
   line-height: 1.65;
 }
 
-.ilseong-solution__verdict p span {
+.ilseong-solution__reasons span {
   display: block;
   text-wrap: balance;
 }
@@ -184,7 +192,9 @@
   .ilseong-solution__pick p { margin-bottom: 4px; }
   .ilseong-solution__peek { margin-top: 14px; }
   .ilseong-solution__verdict h3 { margin-top: 26px; font-size: 26px; }
-  .ilseong-solution__verdict p { margin-top: 10px; }
+  .ilseong-solution__assume { margin-top: 26px; }
+  .ilseong-solution__assume + h3 { margin-top: 6px; }
+  .ilseong-solution__reasons { margin-top: 10px; }
   .ilseong-solution__sheet { padding: 24px 28px 32px; border-radius: 18px; }
   .ilseong-solution__sheet figcaption { margin-bottom: 22px; }
 }
