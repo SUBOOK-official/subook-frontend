@@ -32,24 +32,42 @@ function RedPencil({ area: [top, height] }) {
 }
 
 function Sample({ id }) {
-  const { week, number, page, solutionPage, questionSize, solutionSize, ring, mistake, answer } = solutions[id];
+  const { week, number, page, solutionPage, questionSize, solutionSize, picked: firstPick, answers } = solutions[id];
+  const [picked, setPicked] = useState(firstPick);
+  const [verdict, reasons, area] = answers[picked - 1];
   const book = `${subjects[id].label} ${week}주차`;
   return (
     <div className="ilseong-solution" data-subject={id} id="solution-sample">
-      <div className="ilseong-solution__mistake" aria-live="polite">
-        <h3>{mistake}</h3>
-        <p>{answer}</p>
-      </div>
       <Sheet book={book} kind="문제" name={`${id}-question`} number={number} page={page} size={questionSize} />
-      <Sheet book={book} kind="해설" name={`${id}-solution`} number={number} page={solutionPage} size={solutionSize}>
-        <RedPencil area={ring} />
-      </Sheet>
+      <div className="ilseong-solution__answer">
+        <div aria-labelledby="solution-pick" className="ilseong-solution__pick" role="group">
+          <p id="solution-pick">{picked}번을 골랐다면?</p>
+          {answers.map((_, index) => (
+            <button
+              aria-label={`${index + 1}번`}
+              aria-pressed={index + 1 === picked}
+              key={index}
+              onClick={() => setPicked(index + 1)}
+              type="button"
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite" className="ilseong-solution__verdict">
+          <h3>{verdict}</h3>
+          <p>{reasons.map((sentence) => <span key={sentence}>{sentence} </span>)}</p>
+        </div>
+        <Sheet book={book} kind="해설" name={`${id}-solution`} number={number} page={solutionPage} size={solutionSize}>
+          <RedPencil area={area} key={picked} />
+        </Sheet>
+      </div>
     </div>
   );
 }
 
 export default function Solutions() {
-  const [selected, setSelected] = useState("korean");
+  const [selected, setSelected] = useState("math");
 
   function choose(id) {
     if (id === selected) return;
