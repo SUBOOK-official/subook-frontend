@@ -1,18 +1,55 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { trackTabChange } from "../../lib/analytics";
-import DetailDialog from "./DetailDialog";
 import SectionTitle from "./SectionTitle";
-import { solutionPageCount, solutions } from "./solutionSamples";
+import { solutions, solutionsIntro, solutionsTitle } from "./solutionSamples";
 import { subjects } from "./subjects";
+import { useEntranceRef } from "./useEntranceRef";
 import "./Solutions.css";
 
 const picture = (name) => new URL(`../../assets/ilseong-wolsim/solutions/${name}.webp`, import.meta.url).href;
 
+function Sheet({ kind, name, book, number, page, size, children }) {
+  return (
+    <figure className="ilseong-solution__sheet">
+      <figcaption><strong>{kind}</strong>{book} {page}쪽</figcaption>
+      <div className="ilseong-solution__picture">
+        <img alt={`${book} ${number} ${kind}`} height={size[1]} loading="lazy" src={picture(name)} width={size[0]} />
+        {children}
+      </div>
+    </figure>
+  );
+}
+
+function RedPencil({ area: [top, height] }) {
+  const ref = useEntranceRef();
+  return (
+    <span aria-hidden="true" className="ilseong-solution__ring" ref={ref} style={{ top: `${top}%`, height: `${height}%` }}>
+      <svg preserveAspectRatio="none" viewBox="0 0 100 100">
+        <path d="M9 7C32-3 72-2 95 5c6 14 5 70 1 87-24 11-68 10-92 3C-1 78-1 25 4 10 12 3 24 1 40-1" />
+      </svg>
+    </span>
+  );
+}
+
+function Sample({ id }) {
+  const { week, number, page, solutionPage, questionSize, solutionSize, ring, mistake, answer } = solutions[id];
+  const book = `${subjects[id].label} ${week}주차`;
+  return (
+    <div className="ilseong-solution" data-subject={id} id="solution-sample">
+      <div className="ilseong-solution__mistake" aria-live="polite">
+        <h3>{mistake}</h3>
+        <p>{answer}</p>
+      </div>
+      <Sheet book={book} kind="문제" name={`${id}-question`} number={number} page={page} size={questionSize} />
+      <Sheet book={book} kind="해설" name={`${id}-solution`} number={number} page={solutionPage} size={solutionSize}>
+        <RedPencil area={ring} />
+      </Sheet>
+    </div>
+  );
+}
+
 export default function Solutions() {
   const [selected, setSelected] = useState("korean");
-  const [open, setOpen] = useState(false);
-  const { week, number, page, solutionPage, questionSize, solutionSize, summary } = solutions[selected];
-  const book = `${subjects[selected].label} ${week}주차`;
 
   function choose(id) {
     if (id === selected) return;
@@ -22,13 +59,17 @@ export default function Solutions() {
 
   return (
     <section aria-labelledby="solutions-title" className="ilseong-section ilseong-solutions" id="solutions">
-      <SectionTitle compact id="solutions-title">정답과 해설 미리보기</SectionTitle>
+      <SectionTitle id="solutions-title">
+        <span>{solutionsTitle[0]}</span><br />{solutionsTitle[1]}
+      </SectionTitle>
       <p className="ilseong-copy ilseong-copy--lines" data-read="">
-        국어·수학·통합사회·통합과학 32권에<br />
-        <span className="ilseong-ink">해설이 모두 {solutionPageCount}쪽</span> 들어 있어요.<br />
-        학습지에 실린 문제와 해설을 그대로 보여 드려요.
+        {solutionsIntro.map(([before, ink, after], index) => (
+          <Fragment key={index}>
+            {index > 0 && <br />}{before}{ink && <span className="ilseong-ink">{ink}</span>}{after}
+          </Fragment>
+        ))}
       </p>
-      <div aria-label="해설 미리보기 과목" className="ilseong-tabs ilseong-subjects" role="group">
+      <div aria-label="해설 과목" className="ilseong-tabs ilseong-subjects" role="group">
         {Object.keys(solutions).map((id) => (
           <button
             aria-controls="solution-sample"
@@ -41,52 +82,7 @@ export default function Solutions() {
           </button>
         ))}
       </div>
-      <div className="ilseong-solution" data-subject={selected} id="solution-sample" key={selected}>
-        <figure className="ilseong-solution__sheet">
-          <figcaption><strong>문제</strong>{book} {page}쪽</figcaption>
-          <img
-            alt={`${book} ${number} 문제`}
-            height={questionSize[1]}
-            loading="lazy"
-            src={picture(`${selected}-question`)}
-            width={questionSize[0]}
-          />
-        </figure>
-        <div className="ilseong-solution__answer">
-          <figure className="ilseong-solution__sheet">
-            <figcaption><strong>해설</strong>{book} {solutionPage}쪽</figcaption>
-            <img
-              alt={`${book} ${number} 해설`}
-              height={solutionSize[1]}
-              loading="lazy"
-              src={picture(`${selected}-solution`)}
-              width={solutionSize[0]}
-            />
-          </figure>
-          <p>{summary}</p>
-          <button aria-haspopup="dialog" onClick={() => setOpen(true)} type="button">
-            해설 {solutionPage}쪽 전체 보기
-          </button>
-        </div>
-      </div>
-      {open && (
-        <DetailDialog
-          name="ilseong_solution_page"
-          contentId={selected}
-          surface="ilseong_solutions"
-          title={`${book} 해설 ${solutionPage}쪽`}
-          onClose={() => setOpen(false)}
-        >
-          <div aria-label={`해설 ${solutionPage}쪽`} className="ilseong-solution__page" role="group" tabIndex={0}>
-            <img
-              alt={`${book} 해설 ${solutionPage}쪽 전체`}
-              height={2033}
-              src={picture(`${selected}-page`)}
-              width={1440}
-            />
-          </div>
-        </DetailDialog>
-      )}
+      <Sample id={selected} key={selected} />
     </section>
   );
 }
