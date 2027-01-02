@@ -21,14 +21,56 @@ function Sheet({ kind, name, book, number, page, size, children }) {
   );
 }
 
-function RedPencil({ area: [top, height] }) {
+// 해설 그림 위의 빨간 펜 자국 하나. 그림과 같은 픽셀 단위로 그려야 늘어나거나 찌그러지지 않는다.
+function PenMark({ kind, picture, box: [x, y, width, height], order, path }) {
   const ref = useEntranceRef();
+  const percent = (value, whole) => `${(value / whole) * 100}%`;
   return (
-    <span aria-hidden="true" className="ilseong-solution__ring" ref={ref} style={{ top: `${top}%`, height: `${height}%` }}>
-      <svg preserveAspectRatio="none" viewBox="0 0 100 100">
-        <path d="M9 7C32-3 72-2 95 5c6 14 5 70 1 87-24 11-68 10-92 3C-1 78-1 25 4 10 12 3 24 1 40-1" />
-      </svg>
+    <span
+      aria-hidden="true"
+      className={`ilseong-solution__mark ilseong-solution__mark--${kind}`}
+      ref={ref}
+      style={{
+        "--order": order,
+        left: percent(x, picture[0]),
+        top: percent(y, picture[1]),
+        width: percent(width, picture[0]),
+        height: percent(height, picture[1]),
+      }}
+    >
+      <svg viewBox={`0 0 ${width} ${height}`}><path d={path} pathLength="1" /></svg>
     </span>
+  );
+}
+
+// 오답 번호에는 동그라미, 이유가 적힌 말에는 밑줄
+function RedPen({ picture, lines, numberY }) {
+  return (
+    <>
+      {numberY && (
+        <PenMark
+          box={[-10, numberY - 29, 58, 58]}
+          kind="circle"
+          order={0}
+          path="M39 1C15-6-3 14 0 32c3 19 19 28 33 26 18-3 27-19 24-35C54 7 38-3 20 2"
+          picture={picture}
+        />
+      )}
+      {lines.map(([from, to, y], index) => {
+        const width = to - from;
+        const bow = Math.min(5, width / 60);
+        return (
+          <PenMark
+            box={[from, y - 6, width, 12]}
+            key={y}
+            kind="line"
+            order={index + (numberY ? 1 : 0)}
+            path={`M0 6C${width * 0.3} ${6 - bow} ${width * 0.68} ${6 + bow * 0.6} ${width} 4C${width * 0.7} ${11 + bow * 0.6} ${width * 0.3} ${12 - bow} 0 6Z`}
+            picture={picture}
+          />
+        );
+      })}
+    </>
   );
 }
 
@@ -41,7 +83,7 @@ function Sample({ id }) {
   const verdictRef = useRef(null);
   const opened = picked !== null;
   // 바로 보기에서는 가장 빠지기 쉬운 오답을 골랐을 때의 설명을 보여 준다.
-  const [verdict, reasons, area] = answers[(picked || trap) - 1];
+  const [verdict, reasons, lines, numberY] = answers[(picked || trap) - 1];
   const book = `${subjects[id].label} ${week}주차`;
 
   // 답을 누르자마자 해설이 보이도록 버튼이 화면에 들어올 때 그림을 미리 받아 둔다.
@@ -87,7 +129,7 @@ function Sample({ id }) {
       </div>
       {opened && (
         <Sheet book={book} kind="해설" name={`${id}-solution`} number={number} page={solutionPage} size={solutionSize}>
-          <RedPencil area={area} key={picked} />
+          <RedPen key={picked} lines={lines} numberY={numberY} picture={solutionSize} />
         </Sheet>
       )}
     </div>

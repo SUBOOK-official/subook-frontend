@@ -149,15 +149,13 @@
   height: auto;
 }
 
-/* 해설에서 오답을 짚는 줄에 빨간 색연필로 두른 동그라미 */
-.ilseong-solution__ring {
+/* 해설에서 오답을 짚는 빨간 펜: 번호에 동그라미, 이유에 밑줄 */
+.ilseong-solution__mark {
   position: absolute;
-  left: -2.5%;
-  width: 105%;
   pointer-events: none;
 }
 
-.ilseong-solution__ring svg {
+.ilseong-solution__mark svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -165,19 +163,30 @@
   fill: none;
   stroke: #f0323c;
   stroke-linecap: round;
-  stroke-width: 3px;
+  stroke-linejoin: round;
+  stroke-width: 7;
 }
 
-.ilseong-solution__ring path { vector-effect: non-scaling-stroke; }
+/* 가운데가 조금 굵고 끝이 가는 밑줄 */
+.ilseong-solution__mark--line svg {
+  fill: #f0323c;
+  stroke-width: 5;
+}
 
 /* 가려 둔 요소는 화면에 들어와도 보이지 않는 것으로 계산된다. 바깥 틀로 재고 안쪽 그림만 가린다. */
 @media (prefers-reduced-motion: no-preference) {
   .ilseong-solution__problem { transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1); }
   .ilseong-solution__problem + .ilseong-solution__sheet { animation: ilseong-solution-open 400ms 150ms ease-out backwards; }
-  .ilseong-solution__ring svg { clip-path: inset(-20% 100% -20% -5%); }
-  .ilseong-solution__ring.is-visible svg {
-    clip-path: inset(-20% -5% -20% -5%);
-    transition: clip-path 700ms 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  .ilseong-solution__mark { --delay: calc(200ms + var(--order) * 300ms); }
+  .ilseong-solution__mark--circle path { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
+  .ilseong-solution__mark--circle.is-visible path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 420ms var(--delay) ease-in-out;
+  }
+  .ilseong-solution__mark--line svg { clip-path: inset(-100% 103% -100% -3%); }
+  .ilseong-solution__mark--line.is-visible svg {
+    clip-path: inset(-100% -3% -100% -3%);
+    transition: clip-path 420ms var(--delay) cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
