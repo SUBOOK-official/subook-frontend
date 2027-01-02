@@ -164,6 +164,19 @@ function AdminProductMastersPage() {
   const [directSaleBusy, setDirectSaleBusy] = useState(false);
   const [appPackage, setAppPackage] = useState(null);
   const [appPackageBusy, setAppPackageBusy] = useState(false);
+  // 일성월심 앱 상품은 재고 제한 없이 판다(2027-01-02) — 목록의 재고 칸에 세트 수 대신 '제한 없음'을 보여 준다.
+  // 읽지 못하면 빈 집합이라 예전처럼 숫자가 보인다
+  const [unlimitedIds, setUnlimitedIds] = useState(() => new Set());
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+    let stale = false;
+    supabase.from("ilseong_app_products").select("product_id").then(({ data }) => {
+      if (!stale && Array.isArray(data)) setUnlimitedIds(new Set(data.map((row) => Number(row.product_id))));
+    });
+    return () => {
+      stale = true;
+    };
+  }, []);
   // 수정 모달 (제목/가격/사진 — 2026-07-06 피드백)
   const [editTarget, setEditTarget] = useState(null);
   const requestIdRef = useRef(0);
@@ -1120,8 +1133,14 @@ function AdminProductMastersPage() {
                       {priceRangeLabel(product.min_price, product.max_price)}
                     </td>
                     <td className="px-3 py-3 text-center">
-                      <span className="font-bold text-slate-900">{product.inventory_count ?? 0}</span>
-                      <span className="text-xs text-slate-400"> · 노출 {product.public_count ?? 0}</span>
+                      {unlimitedIds.has(Number(product.id)) ? (
+                        <span className="font-bold text-slate-900" title="재고 제한 없이 파는 상품이에요. 세트는 주문할 때 만들어져요">제한 없음</span>
+                      ) : (
+                        <>
+                          <span className="font-bold text-slate-900">{product.inventory_count ?? 0}</span>
+                          <span className="text-xs text-slate-400"> · 노출 {product.public_count ?? 0}</span>
+                        </>
+                      )}
                       {Array.isArray(product.locations) && product.locations.length > 0 ? (
                         <div className="mt-0.5 font-mono text-[11px] font-semibold text-indigo-600">
                           {product.locations.join(" · ")}
