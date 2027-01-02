@@ -32,24 +32,31 @@ function RedPencil({ area: [top, height] }) {
   );
 }
 
-// 처음에는 문제만 보여 주고, 답을 고르면 이유와 해설을 연다.
+// 처음에는 문제만 보여 주고, 답을 고르거나 바로 보기를 누르면 해설을 연다.
 function Sample({ id }) {
-  const { week, number, page, solutionPage, questionSize, solutionSize, answers } = solutions[id];
+  const { week, number, page, solutionPage, questionSize, solutionSize, trap, answers } = solutions[id];
+  // null: 아직 안 엶, 0: 답을 고르지 않고 바로 보기, 1~5: 고른 답
   const [picked, setPicked] = useState(null);
   const pickRef = useRef(null);
   const verdictRef = useRef(null);
-  const [verdict, reasons, area] = picked ? answers[picked - 1] : [];
+  const opened = picked !== null;
+  const [verdict, reasons, area] = picked
+    ? answers[picked - 1]
+    : [`${trap}번을 고르기 쉬운 문제예요`, [`왜 ${trap}번이 아닌지는 동그라미 친 곳에 있어요.`], answers[trap - 1][2]];
   const book = `${subjects[id].label} ${week}주차`;
 
   // 답을 누르자마자 해설이 보이도록 버튼이 화면에 들어올 때 그림을 미리 받아 둔다.
   useInViewOnce(pickRef, () => { new Image().src = picture(`${id}-solution`); });
 
   useEffect(() => {
-    if (picked) verdictRef.current?.scrollIntoView({ block: "nearest" });
-  }, [picked]);
+    if (!opened) return;
+    verdictRef.current?.scrollIntoView({ block: "nearest" });
+    // 바로 보기 버튼은 누르면 사라지므로, 키보드로 보던 자리를 이어 준다.
+    if (picked === 0) verdictRef.current?.focus({ preventScroll: true });
+  }, [opened, picked]);
 
   return (
-    <div className={`ilseong-solution${picked ? " is-answered" : ""}`} data-subject={id} id="solution-sample">
+    <div className={`ilseong-solution${opened ? " is-opened" : ""}`} data-subject={id} id="solution-sample">
       <div className="ilseong-solution__problem">
         <Sheet book={book} kind="문제" name={`${id}-question`} number={number} page={page} size={questionSize} />
         <div aria-labelledby="solution-pick" className="ilseong-solution__pick" ref={pickRef} role="group">
@@ -66,8 +73,11 @@ function Sample({ id }) {
             </button>
           ))}
         </div>
-        <div aria-live="polite" className="ilseong-solution__verdict" ref={verdictRef}>
-          {picked && (
+        {!opened && (
+          <button className="ilseong-solution__peek" onClick={() => setPicked(0)} type="button">해설 바로 보기</button>
+        )}
+        <div aria-live="polite" className="ilseong-solution__verdict" ref={verdictRef} tabIndex={-1}>
+          {opened && (
             <>
               <h3>{verdict}</h3>
               <p>{reasons.map((sentence) => <span key={sentence}>{sentence} </span>)}</p>
@@ -75,7 +85,7 @@ function Sample({ id }) {
           )}
         </div>
       </div>
-      {picked && (
+      {opened && (
         <Sheet book={book} kind="해설" name={`${id}-solution`} number={number} page={solutionPage} size={solutionSize}>
           <RedPencil area={area} key={picked} />
         </Sheet>
