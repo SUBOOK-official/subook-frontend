@@ -9,6 +9,7 @@ import DetailDialog from "./DetailDialog";
 import Goods from "./Goods";
 import PackageContents from "./PackageContents";
 import SectionTitle from "./SectionTitle";
+import Solutions from "./Solutions";
 import { questions, subjects } from "./subjects";
 import "./ProductSections.css";
 
@@ -204,6 +205,7 @@ export default function ProductSections() {
         onSelectGood={(good) => setSelectedGood({ ...good, surface: "ilseong_package" })}
       />
       <Curriculum onSelect={chooseSubject} selected={subject} />
+      <Solutions />
       <ExamQuestions />
       <AppPreview onChooseBook={chooseSubject} />
       <Goods item={selectedGood} onSelect={setSelectedGood} />

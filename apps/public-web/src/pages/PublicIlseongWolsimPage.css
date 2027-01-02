@@ -206,7 +206,7 @@
   top: var(--header-height);
   z-index: 8;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   height: var(--section-menu-height);
   padding-inline: max(2%, 50% - 380px);
   background: white;
@@ -215,6 +215,11 @@
   font-size: clamp(13px, 3.7cqw, 16px);
   letter-spacing: -0.025em;
   white-space: nowrap;
+}
+
+/* 좁은 화면에서는 글자 길이대로 나눠 메뉴끼리 붙지 않게 한다. */
+@media (max-width: 359px) {
+  .ilseong-section-menu { grid-template-columns: repeat(5, auto); }
 }
 
 .ilseong-section-menu a {

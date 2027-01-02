@@ -6,6 +6,7 @@ import { faqGroups } from "../src/pages/ilseong-wolsim/faqGroups.js";
 import {
   authorsIntro, nameMeanings, orderItems, recommendations, routineSteps, setBenefits,
 } from "../src/pages/ilseong-wolsim/packageText.js";
+import { solutionPageCount, solutions } from "../src/pages/ilseong-wolsim/solutionSamples.js";
 import { questions, subjects } from "../src/pages/ilseong-wolsim/subjects.js";
 import { ILSEONG_SHIPPING_FEE } from "../../../packages/shared-domain/src/shipping.js";
 import { applyPageMeta, escapeHtml as e } from "./sellGuideHtml.js";
@@ -48,6 +49,11 @@ export function renderIlseongBody(offer) {
       <p>${e(description)}</p>
       ${pairs(schedule)}
     </section>`).join("\n    ")}
+  </section>
+  <section id="solutions"><h2>정답과 해설 미리보기</h2>
+    <p>국어·수학·통합사회·통합과학 32권에 해설이 모두 ${solutionPageCount}쪽 들어 있어요. 학습지에 실린 문제와 해설을 그대로 보여 드려요.</p>
+    ${pairs(Object.entries(solutions).map(([id, { week, number, solutionPage, summary }]) =>
+      [`${subjects[id].label} ${week}주차 ${number} 해설 ${solutionPage}쪽`, summary]))}
   </section>
   <section id="questions"><h2>2028 수능 개정, 융합형 변형 문항</h2>
     ${pairs(Object.entries(questions).map(([id, { page, connections }]) =>

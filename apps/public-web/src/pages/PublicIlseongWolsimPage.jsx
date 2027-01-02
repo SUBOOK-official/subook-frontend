@@ -47,8 +47,12 @@ const sectionLinks = [
   ["overview", "학습지 소개"],
   ["authors", "집필진 소개"],
   ["routine", "커리큘럼"],
+  ["solutions", "정답과 해설"],
   ["goods", "한정 굿즈"],
 ];
+
+// 화면에 놓인 순서. 메뉴에 없는 융합형 문항(questions)과 추천(recommend)부터는 아무 메뉴도 선택하지 않는다.
+const sectionOrder = ["overview", "authors", "routine", "solutions", "questions", "goods", "recommend"];
 
 function IlseongHeader() {
   const [open, setOpen] = useState(false);
@@ -151,9 +155,7 @@ function SectionMenu() {
   const [active, setActive] = useState(sectionLinks[0][0]);
 
   useEffect(() => {
-    // 추천 섹션부터는 네 메뉴 중 어느 것도 선택하지 않는다.
-    const ids = [...sectionLinks.map(([id]) => id), "recommend"];
-    const sections = ids.reverse().map((id) => document.getElementById(id));
+    const sections = sectionOrder.map((id) => document.getElementById(id)).reverse();
     let frame = 0;
     function update() {
       frame = 0;
