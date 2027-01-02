@@ -5,8 +5,8 @@
 
 .ilseong-recommend .ilseong-heading mark {
   --mark-color: #ffd9eb;
-  --mark-top: 0.12em;
-  --mark-trim: 0.2em;
+  --mark-offset: -0.11em;
+  --mark-text-height: 1em;
 }
 
 .ilseong-recommend__art {

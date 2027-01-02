@@ -133,8 +133,8 @@
 
 .ilseong-hero p mark {
   --mark-color: white;
-  --mark-top: 0.04em;
-  padding-inline: 0.05em;
+  --mark-offset: 0em;
+  --mark-text-height: 0.9em;
   white-space: nowrap;
   text-shadow: none;
 }

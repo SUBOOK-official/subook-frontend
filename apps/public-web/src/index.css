@@ -4261,6 +4261,29 @@ img {
   line-height: 1.5;
 }
 
+.public-auth-brand-lockup--signup {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  justify-items: center;
+}
+
+.public-auth-brand-lockup--signup .public-auth-back-link {
+  margin-bottom: 0;
+}
+
+.public-auth-brand-lockup--signup .public-auth-brand {
+  max-width: 100%;
+}
+
+.public-auth-brand-lockup--signup .public-auth-brand__logo {
+  height: auto;
+  max-height: 40px;
+}
+
+.public-auth-brand-lockup--signup .public-auth-brand-lockup__tagline {
+  grid-column: 1 / -1;
+}
+
 .public-auth-card__heading {
   display: flex;
   flex-direction: column;

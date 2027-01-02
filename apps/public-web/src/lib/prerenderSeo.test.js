@@ -10,7 +10,7 @@ import { buildIlseongPage } from "../../build/ilseongHtml.js";
 import { buildSellGuidePages } from "../../build/sellGuideHtml.js";
 import { faqGroups } from "../pages/ilseong-wolsim/faqGroups.js";
 import { orderItems } from "../pages/ilseong-wolsim/packageText.js";
-import { subjects } from "../pages/ilseong-wolsim/subjects.js";
+import { questions as examQuestions, subjects } from "../pages/ilseong-wolsim/subjects.js";
 import { ILSEONG_PAGE_META, ilseongJsonLd } from "./ilseongPageMeta.js";
 import { SELL_GUIDE_META, SELL_GUIDE_FAQS } from "./sellGuideContent.js";
 
@@ -185,6 +185,10 @@ test("일성월심 검색 문서는 화면과 같은 본문과 지금의 가격�
   for (const texts of orderItems) for (const text of texts) assert.ok(res.body.includes(text), text);
   for (const { title, description } of Object.values(subjects)) {
     assert.ok(res.body.includes(title) && res.body.includes(description), title);
+  }
+  for (const { choices = [], answer, explanation } of Object.values(examQuestions)) {
+    assert.ok(res.body.includes(`정답 ${answer}`));
+    for (const text of [...choices, ...explanation]) assert.ok(res.body.includes(text), text);
   }
   // 앱 이름은 「일성월심 앱」 하나만 쓴다.
   assert.doesNotMatch(res.body, /수북 앱|수북 APP|전용 앱|전용 APP/);

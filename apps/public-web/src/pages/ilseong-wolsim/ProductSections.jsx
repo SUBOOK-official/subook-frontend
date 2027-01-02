@@ -138,6 +138,24 @@ function Curriculum({ selected, onSelect }) {
   );
 }
 
+function QuestionDetails({ label, answer, children }) {
+  return (
+    <details
+      className="ilseong-question__details"
+      onToggle={({ currentTarget }) => {
+        if (currentTarget.open) currentTarget.scrollIntoView({ block: "nearest" });
+      }}
+    >
+      <summary>
+        {label}
+        {answer && <span>{answer}</span>}
+        <ChevronRightIcon size={20} />
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 function ExamQuestions() {
   const [selected, setSelected] = useState("korean");
   const question = questions[selected];
@@ -161,12 +179,18 @@ function ExamQuestions() {
       </p>
       <div aria-label="융합 문항 과목" className="ilseong-tabs ilseong-subjects" role="group">
         {Object.keys(questions).map((id) => (
-          <button aria-pressed={id === selected} key={id} onClick={() => choose(id)} type="button">
+          <button
+            aria-controls="question-preview question-explanation"
+            aria-pressed={id === selected}
+            key={id}
+            onClick={() => choose(id)}
+            type="button"
+          >
             {subjects[id].label}
           </button>
         ))}
       </div>
-      <div className="ilseong-question">
+      <div className="ilseong-question" id="question-preview">
         <h3 aria-live="polite">{title}</h3>
         <figure>
           <div className="ilseong-question__sheet" data-subject={selected} key={selected}>
@@ -176,14 +200,28 @@ function ExamQuestions() {
             <img alt={`${title} 융합형 문항`} loading="lazy" src={questionImages[selected]} />
           </div>
         </figure>
+        {question.choices && (
+          <QuestionDetails label="선택지">
+            <ol>
+              {question.choices.map((choice, index) => (
+                <li key={choice}><span>{"①②③④⑤"[index]}</span>{choice}</li>
+              ))}
+            </ol>
+          </QuestionDetails>
+        )}
       </div>
-      <p className="ilseong-question__summary" aria-live="polite">
-        {question.connections.map(([subject, detail], index) => (
-          <Fragment key={subject}>
-            {index > 0 && " "}<strong>{subject}</strong>{detail}
-          </Fragment>
-        ))}
-      </p>
+      <div className="ilseong-question__summary" id="question-explanation">
+        <p aria-live="polite">
+          {question.connections.map(([subject, detail], index) => (
+            <Fragment key={subject}>
+              {index > 0 && " "}<strong>{subject}</strong>{detail}
+            </Fragment>
+          ))}
+        </p>
+        <QuestionDetails key={selected} label="정답과 해설" answer={question.answer}>
+          {question.explanation.map((text) => <p key={text}>{text}</p>)}
+        </QuestionDetails>
+      </div>
     </section>
   );
 }

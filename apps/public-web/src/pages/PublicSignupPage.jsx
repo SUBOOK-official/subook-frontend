@@ -924,31 +924,30 @@ function PublicSignupPage() {
       <main className="public-auth-route">
         <div className="public-auth-shell">
           <section aria-labelledby="public-signup-heading" className="public-auth-card public-auth-card--signup">
-            <button
-              aria-label="이전 페이지로 돌아가기"
-              className="public-auth-back-link"
-              onClick={() => {
-                // GA4 form_abandon — 가입 폼을 명시적으로 빠져나간 시점(어느 단계에서 포기했는지)
-                trackFormAbandon("signup", {
-                  stage: verificationStatus,
-                  uiAction: "back_button",
-                });
+            <header className="public-auth-brand-lockup public-auth-brand-lockup--signup">
+              <button
+                aria-label="이전 페이지로 돌아가기"
+                className="public-auth-back-link"
+                onClick={() => {
+                  // GA4 form_abandon — 가입 폼을 명시적으로 빠져나간 시점(어느 단계에서 포기했는지)
+                  trackFormAbandon("signup", {
+                    stage: verificationStatus,
+                    uiAction: "back_button",
+                  });
 
-                if (window.history.length > 1) {
-                  navigate(-1);
-                  return;
-                }
+                  if (window.history.length > 1) {
+                    navigate(-1);
+                    return;
+                  }
 
-                navigate("/login", { state: loginState });
-              }}
-              type="button"
-            >
-              <svg aria-hidden="true" className="public-auth-back-link__chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8.3685 12L13.1162 3.03212L14.8838 3.9679L10.6315 12L14.8838 20.0321L13.1162 20.9679L8.3685 12Z" />
-              </svg>
-            </button>
-
-            <div className="public-auth-brand-lockup">
+                  navigate("/login", { state: loginState });
+                }}
+                type="button"
+              >
+                <svg aria-hidden="true" className="public-auth-back-link__chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8.3685 12L13.1162 3.03212L14.8838 3.9679L10.6315 12L14.8838 20.0321L13.1162 20.9679L8.3685 12Z" />
+                </svg>
+              </button>
               {/* 일성월심을 주문하다 온 사람에게는 나가는 링크를 두지 않는다. */}
               {orderPath ? (
                 <span className="public-auth-brand">
@@ -960,7 +959,7 @@ function PublicSignupPage() {
                 </Link>
               )}
               <p className="public-auth-brand-lockup__tagline">수능을 위한 가장 똑똑한 선택</p>
-            </div>
+            </header>
 
             <div className="public-auth-card__heading">
               <h1 className="public-auth-card__title" id="public-signup-heading">

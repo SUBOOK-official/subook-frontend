@@ -56,8 +56,15 @@ export function renderIlseongBody(offer) {
       [`${subjects[id].label} ${week}주차 ${number}`, `${answers[trap - 1][0]}. ${answers[trap - 1][1].join(" ")}`]))}
   </section>
   <section id="questions"><h2>2028 수능 개정, 융합형 변형 문항</h2>
-    ${pairs(Object.entries(questions).map(([id, { page, connections }]) =>
-      [`${subjects[id].label} 8주차 ${page}쪽`, connections.map((parts) => parts.join("")).join(" ")]))}
+    ${Object.entries(questions).map(([id, { page, connections, choices, answer, explanation }]) => `<section>
+      <h3>${e(subjects[id].label)} 8주차 ${page}쪽</h3>
+      <p>${e(connections.map((parts) => parts.join("")).join(" "))}</p>
+      ${choices ? `<details><summary>선택지</summary><ol>${choices.map((choice) => `<li>${e(choice)}</li>`).join("")}</ol></details>` : ""}
+      <details><summary>정답과 해설</summary>
+        <p>정답 ${e(answer)}</p>
+        ${explanation.map((text) => `<p>${e(text)}</p>`).join("")}
+      </details>
+    </section>`).join("\n    ")}
   </section>
   <section id="recommend"><h2>이런 학생들에게 추천해요</h2>
     <table><thead><tr><th scope="col">이런 고민이 있다면?</th><th scope="col">일성월심 학습지</th></tr></thead>

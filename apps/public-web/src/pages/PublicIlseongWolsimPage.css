@@ -85,11 +85,14 @@
   scroll-margin-top: calc(var(--sticky-height) + min(7cqw, 40px));
 }
 
-/* 본문 글꼴은 한글이 글꼴 상자보다 높게 그려진다. 그만큼 위를 넓혀 강조색이 글자 위까지 덮게 한다.
-   글꼴이 다른 곳은 --mark-top(위로 넓힐 높이)과 --mark-trim(아래에서 덜 칠할 높이)으로 맞춘다. */
+/* 행간 대신 글꼴별 글자 높이에 상하좌우 같은 여백을 더한다. 기본값은 LINE Seed 한글 기준. */
 .ilseong-page :is(mark, .ilseong-ink) {
-  --iw-mark-band: center top / 100% calc(100% - var(--mark-trim, 0em)) no-repeat;
-  padding-block: var(--mark-top, 0.24em) 0.02em;
+  --iw-mark-padding: max(1px, 0.06em);
+  --iw-mark-band: center calc(50% + var(--mark-offset, 0.04em)) /
+    100% calc(var(--mark-text-height, 0.94em) + 2 * var(--iw-mark-padding)) no-repeat;
+  padding: 0.13em var(--iw-mark-padding); /* 기존 블록 높이 유지 */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .ilseong-page mark {
@@ -455,6 +458,9 @@
 .ilseong-story__promise span { display: inline-block; }
 
 .ilseong-story__copy strong {
+  /* 쉼표 아래까지 강조색이 이어지도록 한다. */
+  --mark-text-height: 1em;
+  --mark-offset: 0.06em;
   color: #173c92;
 }
 
@@ -940,8 +946,9 @@
 
 .ilseong-overview__duration mark {
   --mark-color: white;
+  --mark-text-height: 0.88em;
+  --mark-offset: 0.02em;
   display: inline-block;
-  padding-inline: 0.06em;
   color: var(--bright-pink);
   font-weight: inherit;
   line-height: 1;
@@ -956,7 +963,7 @@
   content: "";
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 0.29em); /* 강조색 띠 바로 위 */
+  bottom: calc(100% + 0.04em); /* 강조색 띠 바로 위 */
   translate: -50% 0;
   width: 0.17em;
   aspect-ratio: 1;
